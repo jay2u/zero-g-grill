@@ -56,6 +56,14 @@ Zero-G Grill is JW's game. He came up with it, played it on his phone as it grew
 
 ![The About page, with the JW neon sign](docs/about.jpg)
 
+## License
+
+The code is released under the [MIT License](LICENSE), © 2026 Jan-Willem Korver. You're welcome to reuse and build on it, as long as the copyright notice comes along.
+
+Most of the code was written by an AI, Claude, to JW's design and direction.
+
+The fonts Bungee, Pixelify Sans and Rubik are not covered by the MIT License. They're used under the SIL Open Font License 1.1: see the files in [`licenses/`](licenses). Three.js is MIT licensed by the Three.js authors. Space Quest is a trademark of its owners; this game is an homage and contains nothing from it.
+
 ## Source
 
 Parts are joined by `build.sh` into one `index.html`:

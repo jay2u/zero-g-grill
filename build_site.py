@@ -10,6 +10,8 @@ for f,n,ws in[('bungee','Bungee',[400]),('pixelify-sans','Pixelify Sans',[500,70
         o=f'{f}-{w}.woff2';shutil.copy(f'node_modules/@fontsource/{f}/files/{f}-latin-{w}-normal.woff2',S+o);fonts.append(o)
         faces+=f"@font-face{{font-family:'{n}';font-weight:{w};font-display:swap;src:url({o}) format('woff2')}}\n"
 shutil.copy('node_modules/three/build/three.min.js',S+'three-0.159.0.min.js')
+# the fonts' licenses travel with the fonts
+for f in('bungee','pixelify-sans','rubik'):shutil.copy(f'node_modules/@fontsource/{f}/LICENSE',S+f'OFL-{f}.txt')
 i=h.index('<link rel="stylesheet" href="https://fonts.googleapis.com');j=h.index('>',i)+1
 h=h[:i]+'''<meta name="description" content="Run a burger grill on a run-down space station. Build orders on a conveyor belt, grill, fry, pour and wash up.">
 <meta name="theme-color" content="#86dcc6">

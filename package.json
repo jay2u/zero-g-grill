@@ -1,6 +1,8 @@
 {
   "name": "zero-g-grill",
   "private": true,
+  "license": "MIT",
+  "author": "Jan-Willem Korver",
   "description": "Burger conveyor-belt browser game, inspired by Space Quest IV",
   "scripts": {
     "build": "sh build.sh",
