@@ -1,0 +1,290 @@
+/* ---------- helpers ---------- */
+const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,cr=v=>(v<0?'−':'')+Math.abs(Math.round(v))+' cr';
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rngOf=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const pick=(r,a)=>a[Math.floor(r()*a.length)],esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ---------- what things are ---------- */
+const DAYS=10,DUR=115;
+/* c: price each, d: first day on sale, h: layer height, t: how it reads */
+const ING={
+ patty:{n:'Patty',c:3,d:1,h:7,t:'Beef-adjacent.'},
+ cheese:{n:'Cheese',c:2,d:1,h:2,t:'Melts politely.'},
+ lettuce:{n:'Lettuce',c:1,d:1,h:4,t:'Grown in the shower.'},
+ tomato:{n:'Tomato',c:1,d:1,h:4,t:'Round in all gravities.'},
+ sauce:{n:'Sauce',c:1,d:1,h:2,t:'Red. That is the recipe.'},
+ onion:{n:'Onion',c:1,d:3,h:3,t:'Makes robots cry.'},
+ pickle:{n:'Pickle',c:1,d:3,h:3,t:'Expiry date: yes.'},
+ bacon:{n:'Bacon',c:3,d:5,h:3,t:'From a pig, allegedly.'},
+ jelly:{n:'Glow jelly',c:2,d:5,h:6,t:'Glows. Do not ask.'},
+ /* st: only sold at that station */
+ frost:{n:'Frost cap',c:2,d:1,h:5,st:1,t:'A mushroom. Bites back, coldly.'},
+ truffle:{n:'Moon truffle',c:4,d:1,h:4,st:2,t:'Tastes of dust and money.'}
+},IDS=Object.keys(ING),BINS=[...IDS,'top'],H={...Object.fromEntries(IDS.map(i=>[i,ING[i].h])),bun:8,top:16},BUNC=1;
+for(let i=0;i<5;i++)H['patty'+i]=H.patty;
+const SAUCE={mayo:{n:'Mayo'},ketchup:{n:'Ketchup'},peanut:{n:'Peanut'}},SAUCES=Object.keys(SAUCE);
+const DRINK={lemonade:{n:'Lemonade',c:'#ffe24a'},cola:{n:'Cola',c:'#5c2412'},orange:{n:'Orange',c:'#ff8a1c'},nova:{n:'Blue Nova',c:'#3f86ff'}},DRINKS=Object.keys(DRINK);
+const EXTRA={fries:'Fries',potato:'Frozen fries',cup:'Cups',ice:'Ice',pie:'Frozen pies'},PIES=['Apple pie','Frostberry pie','Gold-dust pie'];
+const NAME=i=>i==='slice'?PIES[S.st]:i==='top'?'Top bun':i==='bun'?'Bun':EXTRA[i]||(SAUCE[i]||DRINK[i]||ING[i]).n;
+/* w: taste per ingredient, b: budget, i: how many layers they like */
+const WHO={
+ Hauler:{w:{patty:.4,cheese:.2,tomato:.05,sauce:.1,onion:.1,pickle:.05,bacon:.35,jelly:-.3,truffle:.1},b:16,i:5,pat:62,sp:34,dn:2,fr:.75,tag:'Wants meat, and then more meat.'},
+ Gloop:{w:{sauce:.35,jelly:.45,tomato:.25,cheese:.1,lettuce:-.05,patty:.05,onion:-.2,bacon:-.2,frost:.25},b:14,i:4,pat:70,sp:24,dn:1,fr:.4,tag:'Likes anything wetter than itself.'},
+ Quill:{w:{lettuce:.35,tomato:.2,pickle:.25,onion:.15,cheese:.1,patty:-.3,bacon:-.4,jelly:.1,frost:.15,truffle:.3},b:15,i:4,pat:56,sp:34,dn:2,fr:.5,tag:'Strictly greens. Keeps receipts.'},
+ Zib:{w:{cheese:.35,sauce:.25,patty:.2,pickle:-.25,onion:-.35,lettuce:-.15,bacon:.15,jelly:.3,frost:-.1,truffle:-.2},b:11,i:3,pat:52,sp:38,dn:3,fr:.85,tag:'Small eater, small pocket money.'},
+ Unit:{w:{onion:.3,pickle:.3,bacon:.3,patty:.1,sauce:-.3,tomato:-.05,lettuce:.15,jelly:-.2,frost:.2,truffle:.05},b:17,i:5,pat:80,sp:30,dn:3,fr:.35,tag:'Eats for the crunch. Has no stomach.'},
+ Flurf:{w:{patty:.3,frost:.4,bacon:.25,cheese:.2,sauce:.1,lettuce:-.25,tomato:-.1,jelly:-.2,onion:.05},b:18,i:5,pat:75,sp:26,dn:1,fr:.6,tag:'Two metres of fur. Prefers it barely cooked.'},
+ Drift:{w:{truffle:.45,jelly:.3,tomato:.15,lettuce:.1,cheese:.15,sauce:.1,pickle:-.1,onion:-.3,patty:-.05},b:20,i:4,pat:60,sp:28,dn:1,fr:.35,tag:'Floats in, judges everything.'}
+},SP=Object.keys(WHO);
+const CR=(n,h,g,q,z,u)=>({n,h:[h,g,q,z,u]});
+/* the stations: five species each, their crowds, and a quirk */
+const STN=[
+ {n:'Rust Belt',sp:['Hauler','Gloop','Quill','Zib','Unit'],t:'Where it all started. Leaks a little.',q:'No surprises. A good place to learn the job.',cr:[CR('Ore freighter in dock',6,1,1,1,2),CR('School shuttle stopover',1,1,2,6,1),CR('Swamp moon pilgrims',2,6,1,1,1),CR('Tax auditors aboard',1,1,6,1,2),CR('Robot maintenance day',2,1,1,1,6),CR('A bit of everyone',3,2,2,2,1)]},
+ {n:'Frostbite Dock',new:['Flurf','frost'],sp:['Hauler','Gloop','Flurf','Zib','Unit'],t:'An ice moon with a view of more ice.',q:'Stock never spoils and hot combos count double, but the grill heats slowly and nobody likes to queue in the cold.',cr:[CR('Ice drillers off shift',6,1,2,1,1),CR('Slime spa weekend',1,6,1,1,1),CR('Flurf family reunion',1,1,6,2,1),CR('Snowball championship',1,1,2,6,1),CR('Thaw crew, all robots',1,1,2,1,6),CR('A bit of everyone',2,2,3,2,1)]},
+ {n:'Casino Nova',new:['Drift','truffle'],sp:['Drift','Gloop','Quill','Zib','Unit'],t:'All that glitters is sticky.',q:'People pay more and tip double. The rent is steep too, and mistakes get talked about.',cr:[CR('High rollers in town',6,1,2,1,1),CR('Jelly wrestling night',2,6,1,1,1),CR('Accountants’ jackpot tour',1,1,6,1,2),CR('Lost school trip',1,1,1,6,1),CR('Card-counting robots',2,1,1,1,6),CR('A bit of everyone',3,2,2,1,2)]}
+],here=()=>STN[S.st];
+/* what the order of the layers does. up: b lies directly on a; by: they touch */
+const up=(l,a,b)=>l.some((x,i)=>x===a&&l[i+1]===b),by=(l,a,b)=>up(l,a,b)||up(l,b,a);
+const COMBO=[
+ {id:'melt',n:'Proper melt',t:'cheese right on the patty',v:.12,hot:1,f:l=>up(l,'patty','cheese')},
+ {id:'juicy',n:'Juicy',t:'sauce right on the patty',v:.08,hot:1,f:l=>up(l,'patty','sauce')},
+ {id:'fresh',n:'Garden fresh',t:'lettuce touching tomato',v:.08,f:l=>by(l,'lettuce','tomato')},
+ {id:'crunch',n:'Big crunch',t:'onion touching pickle',v:.1,f:l=>by(l,'onion','pickle')},
+ {id:'smoky',n:'Smoky melt',t:'bacon touching cheese',v:.1,hot:1,f:l=>by(l,'bacon','cheese')},
+ {id:'thaw',n:'Slow thaw',t:'frost cap right on the patty',v:.1,hot:1,st:1,f:l=>up(l,'patty','frost')},
+ {id:'rich',n:'High roller',t:'moon truffle touching cheese',v:.12,st:2,f:l=>by(l,'truffle','cheese')},
+ {id:'sweet',n:'Sweet and sour',t:'glow jelly touching pickle',v:.12,f:l=>by(l,'jelly','pickle')},
+ {id:'soggy',n:'Soggy bun',t:'something wet right on the bottom bun',v:-.12,f:l=>['sauce','tomato','jelly'].includes(l[0])},
+ {id:'wilt',n:'Wilted lettuce',t:'a hot patty on the lettuce',v:-.08,f:l=>up(l,'lettuce','patty')},
+ {id:'boil',n:'Boiling jelly',t:'glow jelly touching the patty',v:-.1,f:l=>by(l,'jelly','patty')}
+];
+const local=q=>q.st===undefined||q.st===S.st,combos=l=>COMBO.filter(c=>c.f(l)),comboV=c=>c.v*(c.hot&&S.st===1?2:1);
+const DN=['Raw','Rare','Medium','Well done','Burnt'];
+const has=(l,...a)=>a.some(i=>l.includes(i));
+/* regulars: serve their wish perfectly twice and they do you a favour */
+const REG=[
+ {id:'rosa',n:'Big Rosalind',k:'Hauler',v:.1,w:'Meat, and nothing that ever grew in soil.',ok:l=>has(l,'patty','bacon')&&!has(l,'lettuce','tomato','onion','pickle'),s:['“Forty years hauling ore. First lunch that didn’t taste of it.”','“I told my supplier about you. He owes me for the incident.”'],r:'Patties now cost 1 cr less.'},
+ {id:'blup',n:'Blup',k:'Gloop',v:.5,w:'Sauce touching tomato or jelly. Wet on wet.',ok:l=>by(l,'sauce','tomato')||by(l,'sauce','jelly'),s:['“Blup.” You sense this was a long and moving story.','“Blup blup.” It leaves some of itself behind. People find it soothing.'],r:'Queues stay patient a quarter longer.'},
+ {id:'thrace',n:'Inspector Thrace',k:'Quill',v:.9,w:'Exactly four layers. No meat.',ok:l=>l.length===4&&!has(l,'patty','bacon'),s:['“I shall note the bucket as decorative.”','“I have misfiled your rent assessment. Do not thank me. Ever.”'],r:'Docking rent drops by 30%.'},
+ {id:'pim',n:'Pim',k:'Zib',v:.4,w:'Three layers at most, with cheese on top.',ok:l=>l.length<=3&&l[l.length-1]==='cheese',s:['“I paid with my own money. It was mum’s, but I was holding it.”','“I gave a talk about you in class. I got a six.”'],r:'More visitors, most of them short.'},
+ {id:'toast',n:'TOAST-4',k:'Unit',v:.1,w:'The same from top to bottom as from bottom to top. Three layers or more.',ok:l=>l.length>2&&l.every((x,i)=>x===l[l.length-1-i]),s:['“SYMMETRY DETECTED. EMOTION DETECTED. INVESTIGATING.”','“I HAVE SPOKEN TO YOUR BELT. IT WILL BEHAVE.”'],r:'The belt gives you 12% more time.'},
+ {id:'morten',n:'Old Morten',k:'Flurf',v:.2,w:'Frost cap right on a patty.',ok:l=>up(l,'patty','frost'),s:['“Tastes like the avalanche of ’62. Good avalanche.”','“Here, some of my winter coat. For the customers’ chairs.”'],r:'Tips go up by 30%.'},
+ {id:'umbra',n:'Madame Umbra',k:'Drift',v:.6,w:'Five layers or more, all different, for at least 16 cr. Cheap is suspicious.',ok:(l,p)=>l.length>4&&new Set(l).size===l.length&&p>=16,s:['“Adequate. Darling, I never say adequate.”','“I have mentioned you. To whom, you needn’t know.”'],r:'People will pay a little more here.'}
+];
+const GEAR={
+ burner:{n:'Smart burners',c:55,g:1,t:'Patties on the grill can’t burn any more.'},
+ dishes:{n:'Three extra plates',c:40,p:1,t:'Eight plates in all instead of five, so the washer can lag behind.'},
+ steam:{n:'Steam washer',c:55,p:1,t:'A wash takes three seconds instead of ten.'},
+ soda:{n:'High-pressure taps',c:45,d:1,t:'Cups fill in under a second.'},
+ fryer:{n:'Bigger fryer baskets',c:50,f:1,t:'Six scoops from each basket instead of four.'},
+ lamps:{n:'Heat lamps',c:40,t:'People in the queue stay patient 40% longer.'},
+ brake:{n:'Belt brake',c:45,t:'Hold it to stop the belt for up to 6 seconds. It recharges.'},
+ fridge:{n:'Working fridge',c:50,warm:1,t:'Leftover stock survives the night. Now 40% doesn’t.'},
+ screen:{n:'Order screen',c:35,s:1,t:'Shows which extras the next two customers want, while they’re still queueing.'},
+ neon:{n:'Fix the last neon letter',c:65,t:'A quarter more customers find you.'},
+ belt:{n:'Second belt',c:110,t:'Two more trays at once. More money, more sweat.'}
+};
+/* ---------- pacing: every number here is checked against simulated human players ----------
+   travel = seconds a tray gives you; a drag takes a person roughly 1.2 to 2.3 s */
+const PACE=[{n:'Slow',s:44,tip:.7},{n:'Steady',s:34,tip:1},{n:'Brisk',s:25,tip:1.5}];
+/* two belts run slower each, so the work per minute stays human */
+/* every station you run yourself slows the belt a little, so the work per minute stays human */
+const ease=()=>(S.grill?1.28:1)*(S.fries?1.18:1)*(S.drinks?1.12:1)*(S.plates?1.05:1)*(S.oven?1.06:1)*(S.st===1&&S.grill?1.12:1);
+const travel=()=>Math.max(20,PACE[S.pace].s*(1-.012*Math.min(S.day-1,15)))*(S.gear.belt?1.5:1)*ease()*(S.perk.toast?1.12:1);
+
+let S,D=null,phase='plan',basket={},paused=false;
+const fresh=(grill=true,fries=true,drinks=true,plates=true,st=0,oven=true)=>({v:1,begun:0,st,grill,fries,drinks,plates,oven,fp:5,dp:4,pp:6,seed:Math.floor(Math.random()*1e6),day:1,cash:70,rep:50,pace:1,gear:{},perk:{},reg:{},tired:{},found:{},bestRun:0,earned:0,endless:0,
+ stock:{bun:0,potato:0,cup:0,pie:0,...Object.fromEntries(IDS.map(i=>[i,0]))},hist:[],
+ menu:[{n:'The Regular',l:['patty','cheese','lettuce','sauce'],p:13},{n:'Garden Variety',l:['lettuce','tomato','cheese','sauce'],p:11}]});
+/* games saved before grills, fries and stations existed carry on exactly as they were */
+const fill=s=>{const f=fresh(false,false,false,false,0,false),o={...f,...s,stock:{...f.stock,...s.stock}};if(!STN[o.st])o.st=0;if(s.begun===undefined)o.begun=o.old=1;if(s.drinks===undefined){o.nod=1;if(!o.begun)o.drinks=true}if(s.plates===undefined){o.nop=1;if(!o.begun)o.plates=true}if(s.oven===undefined){o.noo=1;if(!o.begun)o.oven=true}return o};
+const KEY='zero-g-grill-1',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===1?fill(s):null}catch{return null}};
+const best=n=>{try{const K=KEY+'-best'+(S.st||''),b=+localStorage.getItem(K)||0;if(n>b)localStorage.setItem(K,n);return Math.max(b,n)}catch{return n}};
+const open4=d=>IDS.filter(i=>ING[i].d<=d&&local(ING[i])),price=i=>i==='bun'||i==='potato'||i==='cup'?1:i==='pie'?3:ING[i].c-(i==='patty'&&S.perk.rosa?1:0);
+const cost=()=>Object.keys(basket).reduce((a,k)=>a+basket[k]*price(k),0),have=k=>S.stock[k]+(basket[k]||0);
+const made=b=>BUNC+b.l.reduce((a,i)=>a+price(i),0);
+const crowdOf=d=>{const a=here().cr,c=d===1?a[5]:a[Math.floor(rngOf(S.seed+d*101)()*6)];return{n:c.n,w:Object.fromEntries(here().sp.map((k,i)=>[k,c.h[i]]))}};
+const rent=d=>(d<=DAYS?8+d*3:38+(d-DAYS)*11)*(S.perk.thrace?.7:1)*(S.st===2?2.5:1);
+/* fashion: every three days one ingredient is in and another is out */
+function trend(d=S.day){if(d<3)return null;const p=Math.floor((d-3)/3),r=rngOf(S.seed*3+p*77),a=open4(3+p*3).filter(i=>i!=='patty'),hot=pick(r,a);return{hot,cold:pick(r,a.filter(i=>i!==hot)),till:5+p*3}}
+/* species tire of the same ingredients, whatever you call the burger */
+const sig=(k,l)=>k+'|'+[...new Set(l)].sort().join(),bored=(k,l)=>S.tired[sig(k,l)]||0;
+function appeal(sp,l){const w=WHO[sp].w,seen={},t=trend();let a=.2;for(const i of l){const v=w[i]||0;a+=seen[i]?v*.3:v;seen[i]=1}for(const c of combos(l))a+=comboV(c);if(t){if(seen[t.hot])a+=.15;if(seen[t.cold])a-=.1}return clamp(a-.07*Math.abs(l.length-WHO[sp].i)-bored(sp,l),0,1)}
+const worth=(sp,b,k=1)=>WHO[sp].b*k*(.45+.75*appeal(sp,b.l))*(.91+S.rep*.0018)*(S.st===2?1.15:1)*(S.perk.umbra?1.07:1);
+const visits=()=>.7+S.rep*.006+(S.gear.neon?.25:0)+(S.perk.pim?.14:0);
+const gap=()=>Math.max(6.4,10.4-.3*S.day)*(S.gear.belt?.84:1)*(S.grill?1.06:1)*(S.fries?1.06:1)*(S.drinks?1.04:1)/visits();
+/* [how often they want one, favourites first, how often with ice] */
+const THIRST={Hauler:[.6,'cola lemonade orange nova',.7],Gloop:[.75,'nova orange lemonade cola',.3],Quill:[.5,'lemonade orange cola nova',.5],Zib:[.8,'orange nova cola lemonade',.6],Unit:[.35,'nova cola lemonade orange',1],Flurf:[.5,'lemonade cola orange nova',1],Drift:[.7,'nova orange lemonade cola',.5]};
+const drinkOdds=k=>S.drinks?clamp(THIRST[k][0]*(1.7-S.dp/5.5),0,.85):0;
+const SWEET={Hauler:.35,Gloop:.5,Quill:.45,Zib:.85,Unit:.15,Flurf:.45,Drift:.6},pieOdds=k=>S.oven?clamp(SWEET[k]*(1.7-S.pp/8.5),0,.85):0;
+const friesOdds=k=>S.fries?clamp(WHO[k].fr*(1.75-S.fp/6.5),0,.9):0;
+const regOf=d=>{if(d<2)return null;const l=REG.filter(q=>here().sp.includes(q.k)&&!S.perk[q.id]);return l.length?l[(d+S.seed)%l.length]:null};
+/* who would buy what today */
+function forecast(){
+ const c=crowdOf(S.day).w,tot=Object.values(c).reduce((a,b)=>a+b),n=DUR*.9/gap(),f=S.menu.map(()=>0);let buy=0;
+ for(const sp in c)for(let i=0;i<9;i++){const k=.86+i*.035,v=S.menu.map(b=>b.l.length?worth(sp,b,k)-b.p:-1),m=Math.max(...v);if(m>=0){const q=n*c[sp]/tot/9;f[v.indexOf(m)]+=q;buy+=q}}
+ let fr=0,dr=0,pi=0;for(const sp in c){pi+=pieOdds(sp)*c[sp]/tot;fr+=friesOdds(sp)*c[sp]/tot;dr+=drinkOdds(sp)*c[sp]/tot}return{pi:Math.round(buy*pi),dr:Math.round(buy*dr),n:Math.round(n),buy:Math.round(buy),f,fr:Math.round(buy*fr)};
+}
+function need(){const q={bun:0};if(S.fries)q.potato=0;if(S.drinks)q.cup=0;if(S.oven)q.pie=0;for(const i of IDS)q[i]=0;const f=forecast().f;S.menu.forEach((b,k)=>{const n=f[k]*1.2;q.bun+=n;for(const i of b.l)q[i]+=n});if(S.fries)q.potato=Math.ceil(forecast().fr*1.3)*2+2;if(S.drinks)q.cup=Math.ceil(forecast().dr*1.3)+2;if(S.oven)q.pie=Math.ceil(forecast().pi*1.25/SLICES)+1;for(const k in q)q[k]=Math.ceil(q[k]);return q}
+
+function openDay(){
+ const spent=cost();S.cash-=spent;for(const k in basket)S.stock[k]+=basket[k];basket={};
+ D={w:crowdOf(S.day),r:rngOf(S.seed*7+S.day),t:0,ppl:[],q:[],trays:[],next:.4,hand:null,brake:1,braking:false,grill:S.grill?[null,null,null,null]:[],fry:S.fries?[0,0]:[],tub:0,tap:S.drinks?[0,0,0,0]:[],oven:S.oven?[null,null]:[],plates:S.plates?{clean:S.gear.dishes?8:5,dirty:0,wash:null,back:[]}:null,rep:[],pop:null,run1:0,top1:0,news:[],sp:{},reg:regOf(S.day),regT:16+Math.random()*26,sold:0,perfect:0,rev:0,tips:0,spent,why:{},by:S.menu.map(()=>0),msg:S.day===1?(S.grill?'Tap the patty bin to start grilling. The belt waits for you on the first burger.':'Match the ticket from the bottom up. The belt waits for you on the first one.'):'Open for business. Try to look hygienic.',msgT:7,rep0:S.rep,id:0};
+ phase='day';paused=false;ui();
+}
+/* ---------- customers ---------- */
+const DOOR=[-84,22],QX=i=>[-16-i*18,9],PX=i=>[8+i*19,9];
+const blame=k=>D.why[k]=(D.why[k]||0)+1,say=(t,s=4)=>{D.msg=t;D.msgT=s},react=(p,m)=>{p.mood=m;p.mt=2.4};
+const pattiesOut=()=>D.grill.filter(q=>q&&done(q)<4).length;
+const inStock=b=>{const q={bun:1};for(const i of b.l)q[i]=(q[i]||0)+1;for(const t of D.trays)if(!t.fly){for(const i of t.ord)if(i!=='top'&&q[i]!==undefined)q[i]+=1;for(const i of t.lay)if(q[i]!==undefined&&t.ord.includes(i))q[i]-=1}return Object.keys(q).every(i=>S.stock[i]+(i==='patty'?pattiesOut():0)+(making(i)?REPN:0)>=q[i])};
+function choose(p){let m=-1,w=-1;if(p.reg){S.menu.forEach((b,k)=>{if(b.l.length&&p.reg.ok(b.l,b.p)&&inStock(b)){const v=worth(p.kind,b,1);if(v>m){m=v;w=k}}});return w}S.menu.forEach((b,k)=>{if(!b.l.length||!inStock(b))return;const v=worth(p.kind,b,p.k)-b.p;if(v>m&&v>=0){m=v;w=k}});return w}
+/* what goes next to the burger, decided in the queue so the order screen can tell. Two extras at most, for everyone's sake */
+function extras(p){const w={};if(S.day<2&&p.id<2)return w;
+ if(D.r()<friesOdds(p.kind)){const q=D.r(),a=[...SAUCES].sort(()=>D.r()-.5);w.fr={s:a.slice(0,S.day<2?1:q<.22?0:q<.75?1:2),n:0,got:[]}}
+ if(D.r()<drinkOdds(p.kind)){const q=D.r(),t=THIRST[p.kind],l=t[1].split(' ');w.dr={k:l[q<.45?0:q<.75?1:q<.9?2:3],ice:D.r()<t[2],cup:null,gi:0}}
+ if(D.r()<pieOdds(p.kind))w.pi={got:0};if(w.fr&&w.dr&&w.pi)delete w[['fr','dr','pi'][Math.floor(D.r()*3)]];return w}
+function spawn(reg){
+ const r=D.r,w=D.w.w;let n=r()*Object.values(w).reduce((a,b)=>a+b),kind=here().sp[0];for(const k in w)if((n-=w[k])<0){kind=k;break}if(reg)kind=reg.k;
+ const p={id:++D.id,kind,reg,v:reg?reg.v:r(),x:DOOR[0]-8,y:DOOR[1],f:r()*4,st:'in',k:.86+r()*.28,dir:[1,0],mt:0};p.pat=p.max=WHO[kind].pat*(.9+r()*.25)*(S.gear.lamps?1.4:1)*(S.perk.blup?1.25:1)*(S.grill?1.15:1)*(S.fries?1.15:1)*(S.drinks?1.1:1)*(S.oven?1.05:1)*(S.st===1?.85:1)*(reg?1.6:1);
+ p.want=choose(p);
+ /* nobody should start their first day looking at an empty belt */
+ if(S.day===1&&p.id===1)for(let i=0;p.want<0&&i<40;i++){p.kind=pick(r,here().sp);p.k=.9+r()*.24;p.want=choose(p)}
+ if(p.want<0)p.st='look';else if(D.q.length>=4&&!reg){p.st='look';p.full=1}else{p.wish=extras(p);D.q.push(p)}
+ D.ppl.push(p);
+}
+function walk(p,tx,ty,dt){const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);if(d<.8){p.x=tx;p.y=ty;p.f=0;return true}const m=Math.min(d,WHO[p.kind].sp*dt);p.x+=dx/d*m;p.y+=dy/d*m;p.f+=m/6;p.dir=[dx/d,dy/d];return false}
+const who=p=>p.reg?p.reg.n:p.kind;
+const UP=[0,-1],lanes=()=>S.gear.belt?2:1;
+function freeLane(){for(let l=0;l<lanes();l++){const a=D.trays.filter(t=>t.lane===l&&!t.fly);if(a.length<2&&a.every(t=>t.u>.72)&&!D.trays.some(t=>!t.fly&&t.u<.25))return l}return-1}
+function order(p){
+ if(!inStock(S.menu[p.want])){p.want=choose(p);if(p.want<0){blame('Sold out');say(`${who(p)}: “Sold out? It’s a burger place.”`);react(p,'bad');D.q.shift();p.st='out';return}}
+ const l=freeLane();if(l<0)return;if(D.plates){if(!D.plates.clean){if(!(D.np>D.t)){D.np=D.t+7;say(D.plates.wash?'No clean plates yet. The washer is on it.':D.plates.dirty?'No clean plates! Tap the washer.':'All plates are out with customers.',4)}return}D.plates.clean--}
+ const b=S.menu[p.want],ord=[...b.l];let mod='';const{fr=null,dr=null,pi=null}=p.wish;
+ if(S.day>1&&!p.reg&&D.r()<.26&&ord.length>2){const i=Math.floor(D.r()*ord.length),x=ord[i];
+  if(D.r()<.6){ord.splice(i,1);mod=`no ${ING[x].n.toLowerCase()}`;mod=ord.includes(x)?`less ${ING[x].n.toLowerCase()}`:mod}else if(S.stock[x]>2&&ord.length<6){ord.splice(i,0,x);mod=`double ${ING[x].n.toLowerCase()}`}}
+ ord.push('top');S.stock.bun--;D.q.shift();p.st='wait';let s=0;while(D.ppl.some(o=>o.st==='wait'&&o!==p&&o.slot===s))s++;p.slot=s;
+ const dn=S.grill&&S.day>2?WHO[p.kind].dn:0;
+ D.trays.push({id:p.id,lane:l,u:0,c:p,ord,fr,dr,pi,od:ord.map(i=>i==='patty'?dn:0),lay:[],dn:[],an:[],name:b.n,mod,b:p.want,fly:0,first:S.day===1&&!D.trays.length&&!D.sold});D.by[p.want]++;snd('bell');
+}
+/* ---------- the belt ---------- */
+const wants=t=>t.lay.length<t.ord.length?t.ord[t.lay.length]:null;
+const right=t=>t.lay.every((v,i)=>v===t.ord[i]&&t.dn[i]!==4);
+/* doneness counts the side that has had least heat, so after flipping there is no rush until it burns */
+const SIDE=[2,4,7],BURN=21,done=q=>Math.max(q.s[0],q.s[1])>BURN?4:SIDE.filter(x=>Math.min(q.s[0],q.s[1])>=x).length;
+const frOk=t=>!t.fr||t.fr.n>=2&&t.fr.got.length===t.fr.s.length&&t.fr.s.every(i=>t.fr.got.includes(i)),frBad=t=>t.fr&&t.fr.got.some((i,k)=>!t.fr.s.includes(i)||t.fr.got.indexOf(i)!==k);
+const drOk=t=>!t.dr||t.dr.cup===t.dr.k&&!!t.dr.gi===t.dr.ice,drBad=t=>t.dr&&(t.dr.cup&&t.dr.cup!==t.dr.k||t.dr.gi&&!t.dr.ice);
+const piOk=t=>!t.pi||!!t.pi.got,ready=t=>t.lay[t.lay.length-1]==='top'&&frOk(t)&&drOk(t)&&piOk(t);
+function lay1(q){if(S.stock.patty<1&&!grab('patty'))return false;if(q<0||D.grill[q]){say('The grill is full. Take one off first.');return false}S.stock.patty--;D.grill[q]={s:[0,0],u:0,fl:0};snd('sizzle');if(S.day===1&&!D.tg){D.tg=1;say('Wait for the bar, then tap the patty to flip it.')}return true}
+function flip(q){const p=D.grill[q];if(!p)return;if(done(p)===4){D.grill[q]=null;say('Scraped off the burnt one. It was brave.');snd('peel');return}if(p.s[p.u]<1)return;p.u^=1;p.fl=1;snd('sizzle');if(S.day===1&&!D.tf){D.tf=1;say('Now drag it onto the bun when it’s done.')}}
+const scoops=()=>S.gear.fryer?6:4,GOLD=5,DARK=17;
+function basket1(q){const t=D.fry[q];if(!t){if(S.stock.potato<1&&!grab('potato',q))return;const n=Math.min(scoops(),S.stock.potato);S.stock.potato-=n;D.fry[q]=.001;D['fn'+q]=n;snd('sizzle');if(S.day===1&&!D.tb){D.tb=1;say('Fries are in the oil. Tap the basket again when they turn golden.')}}
+ else if(t<GOLD)say('Still pale. Give them a moment.',2);else if(t>DARK){D.fry[q]=0;say('Those are charcoal now. Charcoal is not a side dish.');snd('bad')}else if(D.tub>=10)say('The fries container is full. Scoop some out first.',2);else{D.tub+=D['fn'+q];D.fry[q]=0;snd('ok')}}
+/* fries go in the carton by the scoop, then the sauce on top */
+function side(t,i){const f=t&&!t.fly&&t.fr;if(!f){if(t)say(i==='fries'?'They didn’t order fries.':'Sauces go on the fries.',2);return false}
+ if(i==='fries'){if(D.tub<1){say('No fries in the container yet. Tap a basket.',2);return false}if(f.n>=2)return false;D.tub--;f.n++;snd('plop')}
+ else{if(f.n<2){say('Fill the carton first: two scoops.',2);return false}if(f.got.length>2)return false;f.got.push(i);const ok=!frBad(t);snd(ok?'plop':'bad');if(!ok)say('Wrong sauce. Tap the carton to start it again.',3)}
+ f.an=0;if(ready(t)){t.fly=.001;t.first=false}return true}
+/* plates come back dirty. One tap loads and starts the washer, one tap unloads it */
+const WASH=()=>S.gear.steam?3:10;
+function wash1(){const p=D.plates;if(!p)return;if(p.wash){if(p.wash.t<1)return say('Still washing. It’s thinking about the sauce.',2);p.clean+=p.wash.n;p.wash=null;snd('plates')}
+ else if(p.dirty){const n=Math.min(3,p.dirty);p.dirty-=n;p.wash={n,t:0};snd('slosh')}else say('Nothing to wash. Enjoy it while it lasts.',2)}
+function dishes(dt){const p=D.plates;if(!p)return;if(!p.clean)D.dry=(D.dry||0)+dt;for(let i=p.back.length;i--;)if((p.back[i]-=dt)<=0){p.back.splice(i,1);p.dirty++;snd('clink');if(S.day===1&&!D.tw){D.tw=1;say('The first dirty plate is back. Tap the washer to clean it, and again to unload.',6)}}
+ if(p.wash&&p.wash.t<1){p.wash.t=Math.min(1,p.wash.t+dt/WASH());if(p.wash.t===1)snd('ding')}}
+/* drinks: a tap fills its cup and stops by itself, so you can pour ahead */
+const FILL=()=>S.gear.soda?.8:2.8;
+function tap1(q){if(D.tap[q])return;if(S.stock.cup<1&&!grab('cup',q))return;S.stock.cup--;D.tap[q]=.001;snd('fizz');if(S.day===1&&!D.td){D.td=1;say('The tap stops by itself. Then drag the cup next to the burger.')}}
+function drink(t,i,q){const d=t&&!t.fly&&t.dr;if(!d){if(t)say(i==='ice'?'Ice goes in a drink.':'They didn’t order a drink.',2);return false}
+ if(i==='ice'){if(!d.cup){say('Drink first, then the ice.',2);return false}if(d.gi)return false;d.gi=1;snd('ice')}
+ else{if(d.cup)return false;d.cup=i;if(q!==undefined)D.tap[q]=0;snd('plop')}
+ if(drBad(t)){snd('bad');say(d.cup!==d.k?`That’s ${NAME(d.cup).toLowerCase()}. Tap the cup to pour it away.`:'No ice, the ticket says. Tap the cup to start over.',3)}
+ d.an=0;if(ready(t)){t.fly=.001;t.first=false}return true}
+/* pies bake slowly, keep for a while, then burn. Out of the oven a pie is three slices that never go off */
+const BAKE=25,CHAR=58,SLICES=3,PIEQ=['Pie doesn’t care about your schedule.','Still baking. Try looking busy.'];
+function oven1(q){const o=D.oven[q];if(!o){if(S.stock.pie<1&&!grab('pie',q))return;S.stock.pie--;D.oven[q]={t:.001,n:0};snd('door');if(S.day===1&&!D.to){D.to=1;say('The pie needs a while. Tap the oven again when it’s golden.')}}
+ else if(o.n)say('Drag a slice onto a tray.',2);else if(o.t<BAKE)say(pick(D.r,PIEQ),2);else if(o.t>CHAR){D.oven[q]=null;say('That pie is now a roof tile.');snd('peel')}else{o.n=SLICES;snd('door')}}
+function slice(t,q){const o=D.oven[q],p=t&&!t.fly&&t.pi;if(!p){if(t)say('They didn’t order pie. Their loss.',2);return false}if(p.got||!o||!o.n&&(o.t<BAKE||o.t>CHAR))return false;
+ if(!o.n)o.n=SLICES;if(!--o.n)D.oven[q]=null;p.got=1;p.an=0;snd('plop');if(ready(t)){t.fly=.001;t.first=false}return true}
+function dumpCup(t){const d=t&&!t.fly&&t.dr;if(d&&d.cup){d.cup=null;d.gi=0;snd('peel')}}
+function dump(t){const f=t&&!t.fly&&t.fr;if(f&&f.n){f.n=0;f.got=[];snd('peel')}}
+const live1=()=>D.trays.filter(t=>!t.fly).sort((a,b)=>b.u-a.u);
+/* take one from a bin. An empty bin asks the replicator for four more, at double price. It makes one batch at a time, and
+   the few seconds it needs are exactly as long as the animation */
+const REPT=4.5,REPN=4,QUIP=['Please stand clear of the onions.','It used to be the neighbour’s electricity.','Atoms supplied by you.','Side effects may include lunch.'];
+const making=i=>D.rep.find(j=>j.i===i),nameOf=i=>NAME(i).toLowerCase();
+function grab(i,at=0){
+ if(i==='top'||S.stock[i]>0)return true;if(!EXTRA[i]&&!open4(S.day).includes(i))return false;
+ if(making(i)){say('It’s on its way. Reality takes a moment.',2);return false}
+ const c=price(i)*REPN*2;if(S.cash<c){say(`Out of ${nameOf(i)}, and the replicator wants ${c} cr. Awkward.`);snd('bad');return false}
+ S.cash-=c;D.spent+=c;D.rep.push({i,at,t:0,s:0});say(D.rep.length>1?`${NAME(i)} is next in line, for ${c} cr.`:`Replicating ${REPN} × ${nameOf(i)} for ${c} cr. ${pick(D.r,QUIP)}`);return false}
+function replicate(dt){const j=D.rep[0];if(D.pop){D.pop.t+=dt*2.2;if(D.pop.t>1)D.pop=null}if(!j)return;if(!j.t)snd('hum');j.t+=dt/REPT;
+ /* a rising shimmer, a few notes at a time so pausing pauses it too */
+ if(j.t*22>j.s){j.s++;snd('spark',j.t)}
+ if(j.t>=1){S.stock[j.i]+=REPN;D.rep.shift();D.pop={i:j.i,at:j.at,t:0};snd('done')}}
+function put1(t,i,c){
+ if(!t||t.fly||t.lay.length>=9||t.lay[t.lay.length-1]==='top')return false;const hot=S.grill&&i==='patty';
+ if(hot&&!(c>0)){say('That’s still raw. Grill it first, both sides.',3);return false}if(hot&&c===4){say('Burnt. Even the robots say no.',3);return false}
+ if(i!=='top'&&!hot){if(S.stock[i]<1)return false;S.stock[i]--}
+ const ok=right(t)&&wants(t)===i,k=t.lay.length;t.lay.push(i);t.dn.push(hot?c:0);t.an.push(0);snd(ok?'plop':'bad');
+ if(ok&&hot&&t.od[k]&&t.od[k]!==c)say(`${who(t.c)} asked for ${DN[t.od[k]].toLowerCase()}, this one is ${DN[c].toLowerCase()}. Close, but no tip.`,3);
+ if(!ok&&S.day<=2)say('That isn’t the next one on the ticket. Tap the burger to peel it off.');
+ if(i==='top'&&ready(t)){t.fly=.001;t.first=false}return true}
+function peel(t){if(!t||t.fly||!t.lay.length)return;const i=t.lay.pop(),c=t.dn.pop();t.an.pop();t.off={i:c?'patty'+c:i,t:0};snd('peel')}
+function dist(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const q=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]!==b[j-1]));p=q}}return d[b.length]}
+const LOVE=['“Five stars. All visible from here.”','“I have eaten worse in better places.”','“My compliments to the belt.”','“I’ll tell the whole hive.”','“Structurally sound. Delicious.”'],BAD=['“I ordered food.”','“Is this a puzzle?”','“My lawyer also eats here.”'];
+const mult=()=>1+Math.min(D.run1,6)*.25;
+function serve(t){
+ const p=t.c,b=S.menu[t.b],r=D.r,f=t.fr,dk=t.dr,pe=t.pi,tot=t.ord.length+(f?1+f.s.length:0)+(dk?1+dk.ice:0)+(pe?1:0),per=b.p+(f?S.fp:0)+(dk?S.dp:0)+(pe?S.pp:0);let off=dist(t.lay,t.ord);
+ t.lay.forEach((i,k)=>{if(i==='patty'&&t.ord[k]==='patty'&&t.od[k]&&t.od[k]!==t.dn[k])off+=.5});
+ if(f)off+=f.n<2?1+f.s.length:f.s.filter(i=>!f.got.includes(i)).length+f.got.filter(i=>!f.s.includes(i)).length;
+ if(pe&&!pe.got)off++;
+ if(dk)off+=dk.cup!==dk.k?1+dk.ice:+(!!dk.gi!==dk.ice);
+ const acc=clamp(1-off/tot,0,1),harsh=S.st===2?1.5:1;D.trays.splice(D.trays.indexOf(t),1);if(D.plates)D.plates.back.push(5+r()*3);p.st='out';p.food=t.lay.length?1:0;let pay=0;
+ if(acc===1){D.run1++;D.top1=Math.max(D.top1,D.run1);S.bestRun=Math.max(S.bestRun,D.run1);
+  const tip=Math.max(1,Math.round(per*(.09+.13*clamp(1.1-t.u,0,1))*PACE[S.pace].tip*mult()*(S.perk.morten?1.3:1)*(S.st===2?2:1)));D.tips+=tip;S.cash+=tip;pay=per;S.rep+=.9;D.perfect++;react(p,'heart');
+  for(const c of combos(b.l))if(!S.found[c.id]){S.found[c.id]=1;D.news.push(`Discovered: ${c.n} (${c.t}). ${c.v>0?'People love it.':'People do not love it.'}`);say(`You discovered “${c.n}”: ${c.t}.`,6)}
+  if(p.reg){const n=S.reg[p.reg.id]=(S.reg[p.reg.id]||0)+1;say(`${p.reg.n}: ${p.reg.s[Math.min(n,2)-1]}`,8);if(n>=2){S.perk[p.reg.id]=1;D.news.push(`${p.reg.n} did you a favour. ${p.reg.r}`)}else D.news.push(`${p.reg.n} left happy. One more perfect visit and you’ll have a friend.`)}
+  else if(D.run1===3||D.run1===6)say(`${D.run1} perfect in a row. Tips are now ×${mult()}.`,4);else if(r()<.35||S.day===1)say(`${p.kind}: ${pick(r,LOVE)}`)}
+ else if(acc>=.7){pay=per;react(p,'good');say(`${who(p)}: “Close enough.”`)}
+ else if(acc>=.4){pay=Math.round(per/2);S.rep-=2*harsh;blame('Wrong order');react(p,'meh');say(t.lay.includes('top')?`${who(p)}: “This isn’t what I ordered.” Pays half.`:`${who(p)}: “An open sandwich. How modern.” Pays half.`)}
+ else{S.rep-=4*harsh;blame(t.u>=1?'Fell off the belt':'Wrong order');react(p,'bad');say(`${who(p)}: ${pick(r,BAD)} No payment.`)}
+ if(acc<1&&D.run1>2&&acc<.7)say(`There goes a streak of ${D.run1}.`,3);if(acc<.7)D.run1=0;
+ const k=sig(p.kind,b.l);D.sp[k]=(D.sp[k]||0)+1;D.sold++;if(f)D.fsold=(D.fsold||0)+1;if(dk)D.dsold=(D.dsold||0)+1;if(pe)D.psold=(D.psold||0)+1;D.rev+=pay;S.cash+=pay;snd(acc===1?'coin':acc<.7?'bad':'ok');
+}
+function step(dt){
+ D.t+=dt;if(D.msgT>0)D.msgT-=dt;else D.msg='';
+ D.next-=dt;if(D.next<=0&&D.t<DUR){spawn();D.next=gap()*(.7+D.r()*.6)}
+ if(D.reg&&D.t>D.regT){const q=D.reg;D.reg=null;spawn(q);say(`${q.n} just walked in.`,3)}
+ replicate(dt);dishes(dt);for(const o of D.oven)if(o&&!o.n){const a=o.t;o.t+=dt;if(a<BAKE&&o.t>=BAKE)snd('oven');if(a<CHAR-9&&o.t>=CHAR-9)snd('warn')}
+ for(let i=0;i<D.tap.length;i++)if(D.tap[i]&&D.tap[i]<1){D.tap[i]=Math.min(1,D.tap[i]+dt/FILL());if(D.tap[i]===1)snd('full')}
+ for(const q of D.grill)if(q){const a=q.s[q.u];q.s[q.u]=Math.min(S.gear.burner?BURN-.1:99,a+dt*(S.st===1?.72:1));for(const x of[SIDE[1],BURN-4])if(a<x&&q.s[q.u]>=x&&!(x>9&&S.gear.burner))snd(x>9?'warn':'ding')}for(let i=0;i<D.fry.length;i++)if(D.fry[i]){const a=D.fry[i];D.fry[i]+=dt;if(a<GOLD&&D.fry[i]>=GOLD)snd('ding');if(a<DARK-4&&D.fry[i]>=DARK-4)snd('warn')}
+ for(const p of[...D.ppl]){
+  if(p.mt>0)p.mt-=dt;
+  if(p.st==='look'){if(walk(p,-58,24,dt)){p.st='out';if(p.reg){react(p,'meh');say(`${p.reg.n}: “Nothing for me?” (${p.reg.w})`,7);D.news.push(`${p.reg.n} found nothing suitable. The wish: ${p.reg.w}`)}else if(p.full){blame('Queue too long');react(p,'meh')}else{const any=S.menu.some(b=>b.l.length&&worth(p.kind,b,p.k*1.35)>=b.p&&inStock(b)),so=S.menu.some(b=>b.l.length&&!inStock(b));blame(any?'Too expensive':so?'Sold out':'Nothing they like');react(p,any?'price':'bad')}}}
+  else if(p.st==='in'){const i=D.q.indexOf(p),[x,y]=QX(i);p.here=walk(p,x,y,dt);if(p.here){p.dir=i?[1,0]:UP;if(!i)order(p)}
+   if(p.st==='in'){p.pat-=dt*(p.here&&!i?.5:1);if(p.pat<=0){D.q.splice(i,1);p.st='out';S.rep-=1.5;blame('Waited too long');react(p,'bad');say(`${who(p)} gave up and will eat a vending machine instead.`);snd('bad')}}}
+  else if(p.st==='wait'){const[x,y]=PX(p.slot);if(walk(p,x,y,dt))p.dir=UP}
+  else{if(p.y<21&&p.x>-60)walk(p,p.x-5,23,dt);else if(walk(p,DOOR[0]-9,DOOR[1]+2,dt))D.ppl.splice(D.ppl.indexOf(p),1)}
+ }
+ /* brake, belt, finished burgers floating off */
+ if(D.braking&&S.gear.brake&&D.brake>0){D.brake=Math.max(0,D.brake-dt/6);if(!D.brake)D.braking=false}else{D.braking=false;D.brake=Math.min(1,D.brake+dt/22)}
+ const v=D.braking?0:.8/travel();D.run=v>0;
+ for(const t of[...D.trays]){
+  for(let i=0;i<t.an.length;i++)t.an[i]=Math.min(1,t.an[i]+dt*5);if(t.fr)t.fr.an=Math.min(1,(t.fr.an??1)+dt*5);if(t.dr)t.dr.an=Math.min(1,(t.dr.an??1)+dt*5);if(t.pi)t.pi.an=Math.min(1,(t.pi.an??1)+dt*5);if(t.off&&(t.off.t+=dt*2)>1)t.off=null;
+  if(t.fly){t.fly+=dt/.95;if(t.fly>=1)serve(t);continue}
+  if(t.first&&t.u>.42){t.held=1;continue}
+  t.u+=t.u<.2?dt*.22:v*dt;
+  if(t.u>=1){t.first=false;serve(t)}
+ }
+ S.rep=clamp(S.rep,0,100);if(D.t>=DUR&&!D.ppl.length&&!D.trays.length)endDay();
+}
+function endDay(){
+ phase='night';for(const j of D.rep)S.stock[j.i]+=REPN;D.rent=Math.round(rent(S.day));for(const k in S.tired){S.tired[k]-=.07;if(S.tired[k]<=.01)delete S.tired[k]}for(const k in D.sp)S.tired[k]=Math.min(.32,(S.tired[k]||0)+.035*D.sp[k]);S.cash-=D.rent;D.rot=0;if(!S.gear.fridge&&S.st!==1)for(const k in S.stock){const n=Math.floor(S.stock[k]*.4);D.rot+=n;S.stock[k]-=n}
+ const net=D.rev+D.tips-D.spent-D.rent;S.hist.push(net);S.earned+=D.rev+D.tips;S.day++;
+ if(S.endless&&(S.cash<0||S.rep<10))D.over=1;
+ else if(S.cash<25){D.gift=25-Math.floor(S.cash);S.cash+=D.gift}
+ save();ui();
+}
+/* ---------- sound ---------- */
+let ac,mute=true;
+function snd(n,v0=0){if(mute)return;try{ac=ac||new AudioContext();const t=ac.currentTime,b=(f,d,w,u,v=.06,to=f)=>{const o=ac.createOscillator(),a=ac.createGain();o.type=w;o.frequency.setValueAtTime(f,t+u);o.frequency.linearRampToValueAtTime(to,t+u+d);a.gain.setValueAtTime(v,t+u);a.gain.exponentialRampToValueAtTime(.0005,t+u+d);o.connect(a).connect(ac.destination);o.start(t+u);o.stop(t+u+d)};
+ ({coin(){b(880,.08,'square',0,.03);b(1320,.16,'square',.07,.03)},plop(){b(420,.09,'sine',0,.14,170)},peel(){b(200,.12,'sawtooth',0,.03,520)},take(){b(640,.04,'triangle',0,.07)},ok(){b(523,.1,'triangle',0);b(784,.16,'triangle',.1)},bad(){b(220,.22,'square',0,.03,130)},fizz(){for(let i=0;i<9;i++)b(3200+Math.random()*2600,.04,'triangle',i*.07,.01);b(260,2,'sine',0,.035,620)},clink(){b(2350,.09,'triangle',0,.05);b(3120,.07,'sine',.03,.03)},plates(){for(let i=0;i<3;i++)b(1900+i*260,.09,'triangle',i*.07,.05)},slosh(){for(let i=0;i<7;i++)b(300+Math.random()*260,.13,'sine',i*.09,.05,180+Math.random()*120)},full(){b(990,.12,'sine',0,.05);b(1320,.16,'sine',.08,.04)},ice(){b(2100,.06,'triangle',0,.09);b(2700,.05,'triangle',.06,.07)},hum(){b(70,4.2,'sine',0,.07,210);b(105,4.2,'triangle',0,.025,318)},spark(){const q=[523,587,698,784,932,1047,1175,1397,1568,1865],k=Math.min(9,Math.floor(v0*7+Math.random()*3));b(q[k],.34,'sine',0,.035,q[k]*1.01);b(q[k]*2.01,.22,'sine',.05,.016)},done(){b(784,.5,'sine',0,.06);b(1175,.6,'sine',.07,.05);b(1568,.9,'sine',.15,.045);b(3136,.5,'sine',.2,.012)},door(){b(150,.12,'triangle',0,.12,90);b(1250,.05,'square',.02,.012)},oven(){b(1319,.5,'sine',0,.07);b(1760,.8,'sine',.16,.06)},ding(){b(1760,.18,'triangle',0,.05)},warn(){b(880,.09,'square',0,.025);b(880,.09,'square',.14,.025)},sizzle(){for(let i=0;i<5;i++)b(2600+Math.random()*1800,.05,'sawtooth',i*.05,.012)},bell(){b(1480,.4,'triangle',0,.05)}})[n]()}catch{}}

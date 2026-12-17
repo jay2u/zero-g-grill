@@ -1,0 +1,1 @@
+for j in "0 0" "0 1" "1 0" "2 0"; do set -- $j; (ST=$1 SCR=$2 timeout 400 node bot.js 2>&1 | bash cut.sh > /tmp/o$1$2) & done; wait 2>/dev/null; for k in 00 01 10 20; do echo "== station ${k:0:1} screen ${k:1:1}"; cut -c1-225 /tmp/o$k; done

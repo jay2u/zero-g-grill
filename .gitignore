@@ -1,0 +1,6 @@
+node_modules/
+site/
+index.html
+*.png
+*.f32
+aud.html

@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));const u='file://'+__dirname+'/../index.html#test';await p.goto(u);
+await p.evaluate(()=>{const s=JSON.parse(JSON.stringify(T.S));delete s.drinks;delete s.dp;delete s.stock.cup;s.begun=1;s.grill=true;s.fries=true;s.day=5;s.cash=222;localStorage.setItem('zero-g-grill-1',JSON.stringify(s))});await p.reload();await p.waitForTimeout(300);
+console.log('evening save:',await p.evaluate(()=>[T.S.day,T.S.cash,T.S.grill,T.S.fries,T.S.drinks,T.S.stock.cup].join()));await p.click('[data-t=gear]');await p.click('#fresh');await p.click('#fresh');console.log('new game:',await p.evaluate(()=>[T.S.grill,T.S.fries,T.S.drinks].join()));
+/* music really runs, and pausing stops it */
+await p.click('#snd');await p.click('[data-u="0"]');await p.mouse.click(3,3);await p.click('#begin');await p.click('#open');await p.waitForTimeout(100);await p.click('#open');await p.waitForTimeout(1500);await b.close()})()

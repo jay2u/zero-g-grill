@@ -1,0 +1,13 @@
+/* every station: setup, planning, a busy day. args: modern, phone */
+const {chromium}=require('playwright');(async()=>{const modern=process.argv.includes('modern'),phone=process.argv.includes('phone'),only=process.argv.find(a=>/^\d$/.test(a)),tag=(modern?'m':'r')+(phone?'p':'d');
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:800},deviceScaleFactor:phone?2:1});p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').split('\n').slice(1,3).join('|')));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,400)));
+await p.route(/three\.min\.js/,r=>r.fulfill({path:'node_modules/three/build/three.min.js',contentType:'text/javascript'}));await p.route(/fonts\.g/,r=>r.fulfill({path:'fonts.css',contentType:'text/css'}));
+await p.goto('file://'+__dirname+'/../index.html#test');await p.waitForTimeout(400);await p.evaluate(()=>Promise.all(['700 20px "Pixelify Sans"','400 20px Bungee','700 20px Rubik'].map(f=>document.fonts.load(f))));await p.evaluate(()=>{self.HOLD=1});
+if(modern){await p.evaluate(()=>T.setLook('modern'));await p.waitForFunction(()=>T.three,{timeout:120000}).catch(()=>console.log('no three'));await p.waitForTimeout(300)}
+const R=async f=>{await p.evaluate(()=>{T.fit();T.render(1/30);T.render(1/30)});await p.screenshot({path:`st-${tag}-${f}.png`,timeout:120000})};
+for(const st of only?[+only]:[0,1,2]){await p.evaluate(()=>{T.S.begun=0;T.S.day=1;T.ui()});await p.click(`[data-st="${st}"]`);await R(st+'a');await p.click('#begin');
+await p.evaluate(st=>{const S=T.S;S.seed=5;S.day=4;S.cash=400;S.gear={};S.menu=[{n:'House special',l:st===1?['patty','frost','cheese','bacon']:st===2?['patty','truffle','cheese','lettuce']:['patty','cheese','lettuce'],p:13},{n:'Local light',l:st===1?['frost','cheese','sauce']:st===2?['truffle','tomato','cheese']:['cheese','tomato'],p:9}];T.ui()},st);await R(st+'b');
+await p.evaluate(()=>{T.preset();T.openDay()});await p.evaluate(()=>{for(let i=0;i<30*26;i++){T.fit();T.tick(1/30)}const t=T.live1()[0];T.lay1(0);T.lay1(1);if(t){t.fr={s:['mayo'],n:1,got:[]};t.dr={k:'nova',ice:true,cup:'nova',gi:1,an:1};while(t.lay.length<t.ord.length-1){const i=T.wants(t);T.S.stock[i]++;if(!T.put1(t,i,2))break}}for(let i=0;i<40;i++)T.tick(1/30)});await R(st+'c');await p.evaluate(()=>{T.D.t=999;T.D.ppl=[];T.D.trays=[];T.tick(1/20);T.tick(1/20)});await p.evaluate(()=>T.back&&T.back())
+await p.click('#anew').catch(()=>{});await p.waitForTimeout(450);await p.click('#anew').catch(()=>{})}
+await b.close()})()

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zero-G Grill</title>
+<meta name="claude:search" content="Zero-G Grill is an original burger-assembly management game in a run-down space station diner. The player designs burgers, buys stock and kitchen gear, then drags ingredients onto buns riding a conveyor belt to match alien customers' tickets, with an optional grill, fries and drinks station, over a ten-day season and an endless mode. It switches between isometric pixel art and a glossy modern 3D look, in mint, ketchup red and mustard. Also: restaurant tycoon, burger stacking game, conveyor belt cooking game, retro sci-fi minigame.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Pixelify+Sans:wght@500;700&family=Rubik:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1b1438;--base:#86dcc6;--red:#f23d2c;--must:#ffc531;--paper:#fff6e4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--base);color:var(--ink);font:500 16px/1.42 Rubik,system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:Bungee,Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+button,input{font:700 16px/1.1 Rubik,system-ui,sans-serif;color:var(--ink);background:var(--paper);border:3px solid var(--ink);min-height:44px;padding:8px 12px;border-radius:0}
+button{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.go{background:var(--red);color:#fff;font-size:18px;min-height:54px;width:100%;box-shadow:0 4px 0 var(--ink)}
+button.go:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+img{image-rendering:pixelated;display:block}.modern img{image-rendering:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#smenu{position:fixed;z-index:30;display:grid;gap:6px;width:210px;padding:8px;background:var(--base);border:3px solid var(--ink);box-shadow:0 5px 0 #1b143866}#smenu[hidden]{display:none}
+#smenu button{text-align:left;display:block;padding:7px 11px}#smenu b{display:block;font-size:15px}#smenu small{font-size:13px;font-weight:500}#smenu [aria-pressed=true]{background:var(--ink);color:var(--paper)}#tools #snd.on{background:var(--ink);color:var(--paper)}#tools #snd{min-width:104px}
+.modern #smenu{border:0;border-radius:15px;box-shadow:0 8px 26px #1b143877}
+#tools #anew{min-width:108px}#tools #anew.ask{background:var(--red);color:#fff}
+@media(max-width:820px) and (orientation:portrait){.play header h1{display:none}.play #hday{margin-right:auto}header div{white-space:nowrap}}
+@media(max-width:385px){#app header{padding:6px 10px;gap:3px 9px}#app header h1{font-size:16px}#app header div{font-size:14px;gap:5px}}
+@media(max-width:429px){#tools button{font-size:13px;padding-left:8px;padding-right:8px}#tools #anew{min-width:92px}}
+.stns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.stns button{padding:10px 4px;line-height:1.15}.new{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px 10px;align-items:center;margin-top:10px}.new b{display:block}.new img{justify-self:center}
+body[data-st="1"]{--base:#a5d6ee}body[data-st="2"]{--base:#e3b0d4}
+.modern[data-st="1"] header{background:linear-gradient(#c4e7f8,#93cbe8)}.modern[data-st="1"] #side{background:linear-gradient(#b8e0f4,#8cc5e3)}.modern[data-st="2"] header{background:linear-gradient(#f3cbe6,#d99ac8)}.modern[data-st="2"] #side{background:linear-gradient(#eebfe0,#cf8fc0)}
+#jw{background:none;border:0;box-shadow:none;padding:4px 2px;min-height:0;color:var(--ink);line-height:0;margin-right:-8px}#jw svg,#jw img{width:60px;height:auto;display:block}#jw img{image-rendering:pixelated}#jw [hidden],.sign [hidden]{display:none}#jw:hover{color:var(--red)}
+@media(max-width:820px) and (orientation:portrait){#jw{order:9;margin:0 0 0 auto;padding:10px 0}#jw svg,#jw img{width:50px}#app:not(.play) #pause{display:none}}
+#about{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px;border:4px solid var(--ink);background:var(--base);color:var(--ink);box-shadow:0 8px 0 #1b143866}#about::backdrop{background:#120a2acc}
+#about h2{margin:16px 0 2px}#about p{margin:0}#about dl{margin:2px 0 18px;display:block}#about dt{font-size:14px;font-weight:700;margin-top:12px}#about dd{margin:0}
+.sign{background:#2a1636;border:4px solid var(--ink);padding:20px 12px;text-align:center;line-height:0}.sign svg{width:min(250px,74%);overflow:visible}.sign path{fill:#ffb02e14;stroke:#ffd27a;stroke-width:1.05;stroke-linejoin:round;filter:drop-shadow(0 0 1px #ff9a12) drop-shadow(0 0 3.4px #ff7a12)}.sign img{margin:0 auto;width:min(252px,76%);image-rendering:pixelated}
+.modern #about{border:0;border-radius:20px;box-shadow:0 18px 60px #0c0620aa}.modern .sign{border:0;border-radius:13px;background:radial-gradient(circle at 50% 55%,#5a2340,#24102f 70%);box-shadow:inset 0 2px 12px #0008}
+.sign{position:relative}.sign>*{position:relative}.sign::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 52%,#ff8a2a52,#ff5a1a1f 45%,transparent 72%)}
+/* it strikes when the page opens, then hums along with the odd tired moment. Reduced motion keeps it simply on */
+@media(prefers-reduced-motion:no-preference){.sign path,.sign img,.sign::before{animation:strike 1.9s linear both,hum 11s 1.9s linear infinite}
+@keyframes strike{0%,16%{opacity:.07}17%,21%{opacity:.85}22%,47%{opacity:.1}48%,57%{opacity:.7}58%,76%{opacity:.28}79%{opacity:1}86%{opacity:.8}100%{opacity:1}}
+@keyframes hum{0%,23%{opacity:1}23.6%,24.4%{opacity:.5}25%,58%{opacity:1}58.5%{opacity:.35}59.6%{opacity:.8}60.3%,61%{opacity:.3}62.5%,88%{opacity:1}90%{opacity:.82}92%,100%{opacity:1}}}
+@media(max-width:349px){header h1{display:none}#app #hday{margin-right:auto}#tools button{padding-left:6px;padding-right:6px}#app #tools #snd,#app #tools #anew{min-width:78px}#app #jw svg,#app #jw img{width:40px}}
+#upnext{position:absolute;right:8px;width:118px;padding:4px 6px 5px;background:#10241f;border:3px solid var(--ink);color:#8dffe0;pointer-events:none;box-shadow:inset 0 0 0 1px #2fb8a8}#upnext[hidden]{display:none}#upnext b{display:block;font-size:12px;line-height:1.2}#upnext p{margin:2px 0 0;height:22px;display:flex;align-items:center;gap:1px}#upnext i{font-style:normal;font-size:12px;color:#8dffe0;margin-left:4px}#upnext img{margin:0;max-width:none;flex:none}#upnext span{display:flex;justify-content:center;align-items:center;width:38px;height:22px;overflow:hidden}#upnext .dk{width:26px}
+.modern #upnext{border:0;border-radius:10px;background:linear-gradient(#12302c,#0a1a1c);box-shadow:0 0 0 2px #59657c,0 0 16px #2fffc055,0 4px 12px #0008}.modern #upnext b{text-shadow:0 0 8px #2fffc0}
+@media(max-width:860px){#upnext{width:104px;padding:2px 5px 3px;right:6px}#upnext p{height:19px;margin-top:1px}#upnext span{width:35px;height:19px}#upnext .dk{width:23px}#upnext b,#upnext i{font-size:11px}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 396px}
+#app.play{grid-template-columns:minmax(0,1fr) 0}#app.play #side{display:none}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:9px 16px;border-bottom:4px solid var(--ink)}
+header h1{font-size:25px;margin-right:auto}
+header div{display:flex;align-items:center;gap:7px;font-weight:800;font-variant-numeric:tabular-nums}
+#tools button{padding:4px 10px;min-width:44px}
+button.on,button[aria-pressed=true],button[aria-selected=true]{background:var(--ink)!important;color:var(--paper)!important}
+#stage{position:relative;overflow:hidden;background:#171034}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#cv{image-rendering:pixelated}.play #cv{touch-action:none}#gl{display:none}.modern #gl{display:block}
+#bar{position:absolute;left:12px;right:12px;display:flex;gap:8px;align-items:center;pointer-events:none}
+#bar>*{pointer-events:auto}#look,#pace{display:flex}#look button+button,#pace button+button{border-left:0}
+#bar button{font-size:15px;padding:6px 11px;white-space:nowrap}#bar [aria-pressed=true]{background:var(--red)!important;color:#fff!important}
+#brake{margin-left:auto;touch-action:none;background:linear-gradient(90deg,var(--must) var(--q,100%),var(--paper) var(--q,100%))}
+#brake[hidden],#pace[hidden]{display:none}
+#say{position:absolute;top:10px;left:12px;max-width:min(400px,calc(100% - 24px));background:var(--paper);border:3px solid var(--ink);padding:7px 12px;font-weight:700;pointer-events:none}
+#say:empty{display:none}
+#side{border-left:4px solid var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#tabs{display:flex;padding:14px 16px 0}#tabs:empty{display:none}#tabs button{flex:1;padding:6px 4px}#tabs button+button{border-left:0}
+#body{overflow:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:14px;grid-row:2}
+#foot{padding:12px 16px 18px;border-top:3px solid var(--ink);grid-row:3}
+#body>*{flex:none}#body h2{font-size:22px}
+.card{background:var(--paper);border:3px solid var(--ink);padding:10px 12px}
+.row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:2px solid #1b143833}
+.row b{display:block;font-weight:800}small{font-size:13.5px;display:block}
+.step{display:flex;align-items:center;gap:4px}.step button{width:44px;padding:0;font-size:21px}
+.step output{min-width:44px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.menu button{text-align:left;padding:8px 10px;overflow-wrap:anywhere}.menu small{font-weight:500;margin-top:3px}
+.lay{display:flex;flex-direction:column;gap:3px}.lay button,.lay p{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;padding:2px 10px;text-align:left;font-weight:700}
+.lay button{border-width:2px}.lay p{padding:2px 12px}
+#lay{position:relative}.ly{display:grid;grid-template-columns:48px minmax(0,1fr) 44px 44px;align-items:center;gap:6px;padding:0 2px 0 10px;background:var(--paper);border:2px solid var(--ink);font-weight:700;cursor:grab;user-select:none;-webkit-user-select:none;position:relative}.ly img{pointer-events:none}
+.ly button{border:0;background:none;box-shadow:none;padding:0;width:44px;font-size:22px}.grip{cursor:grab;touch-action:none;display:grid;place-items:center}.grip i{width:18px;height:12px;border-block:3px solid;position:relative}.grip i::after{content:"";position:absolute;inset:1.5px 0 auto;border-top:3px solid}
+.mv .ly{transition:transform .13s}.mv .ly.up{transition:none;z-index:2;cursor:grabbing;box-shadow:0 6px 0 #1b143855;background:var(--must)}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}.pal button{padding:5px 2px;font-size:13.5px;display:grid;justify-items:center;gap:3px}
+.who{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:13.5px;font-weight:700}.who span{display:grid;justify-items:center;gap:2px}
+.sum{display:flex;justify-content:space-between;gap:10px;font-weight:700;align-items:center}.sum b{font-weight:800;font-variant-numeric:tabular-nums}
+.big{font:400 40px/1 Bungee,sans-serif}
+.gr{display:grid;grid-template-columns:132px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}.gr i{display:block;height:16px;background:var(--red);border:2px solid var(--ink)}.opt{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;gap:12px;align-items:center;text-align:left;padding:12px}.opt b{display:block;font-size:17px}.opt small{font-weight:500;margin-top:4px;line-height:1.35}.opt em{font:400 18px Bungee,sans-serif;text-align:right}
+.reg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center}.reg b{font-weight:800}
+input{width:100%}
+@media(max-width:860px){
+ #app{grid-template:auto minmax(180px,34%) minmax(0,1fr)/minmax(0,1fr)}
+ #app.play{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+ #side{border-left:0;border-top:4px solid var(--ink)}header{padding:6px 12px;gap:3px 12px}header h1{font-size:19px}header div{font-size:15px}
+ #tabs{padding-top:10px}#foot{padding:9px 16px 12px}#bar{gap:6px;left:8px;right:8px}.play #bar button{font-size:13px;padding:5px 7px}#say{font-size:15px;padding:5px 10px}
+}
+.modern header{border-bottom:0;box-shadow:0 2px 14px #1b143855;z-index:2;background:linear-gradient(#9be8d3,#78d5bd)}.modern #side{border:0;box-shadow:0 0 18px #1b143855;z-index:1;background:linear-gradient(#93e3ce,#6fcfb7)}
+.modern button,.modern input{border:0;border-radius:11px;background:linear-gradient(#fff,#ffeecf);box-shadow:0 1px 0 #fff inset,0 2px 7px #0c4a4d55}
+.modern .ly{border:0;border-radius:11px;background:linear-gradient(#fff,#ffeecf);box-shadow:0 2px 7px #0c4a4d55}.modern .mv .ly.up{background:linear-gradient(#ffe08a,#ffc531);box-shadow:0 9px 18px #0c4a4d88}.modern .ly button{background:none;box-shadow:none}
+.modern button.go{background:linear-gradient(#ff6b54,#df2a1a)}.modern .card,.modern #say{border:0;border-radius:14px;box-shadow:0 2px 9px #0c4a4d55}
+.modern #brake{background:linear-gradient(90deg,var(--must) var(--q,100%),var(--paper) var(--q,100%))}
+.modern #foot{border:0}.modern .gr i{border:0;border-radius:6px}
+</style>
+<div id="app">
+ <header>
+  <button id="jw" aria-label="JW. About this game" title="About this game"><svg viewBox="1 .8 47.4 22.8" aria-hidden="true"><path fill="currentColor" d="M23.91 0.99L12.04 0.99L12.04 14.54L12.02 15.17L12.01 15.47L11.95 16.01L11.86 16.48L11.74 16.90L11.67 17.08L11.59 17.24L11.51 17.39L11.41 17.53L11.31 17.65L11.20 17.76L11.08 17.86L10.95 17.95L10.82 18.03L10.67 18.09L10.52 18.14L10.36 18.18L10.19 18.21L10.01 18.23L9.82 18.24L9.59 18.23L9.38 18.21L9.19 18.17L9.01 18.11L8.85 18.04L8.71 17.95L8.62 17.88L8.37 17.63L8.22 17.45L8.16 17.36L7.99 17.04L7.86 16.69L7.79 16.42L7.71 15.93L7.66 15.35L7.64 14.67L1.15 15.55L1.19 15.97L1.24 16.38L1.29 16.78L1.36 17.16L1.45 17.54L1.54 17.90L1.64 18.25L1.76 18.59L1.88 18.92L2.02 19.24L2.17 19.54L2.33 19.84L2.50 20.12L2.69 20.39L2.88 20.65L3.09 20.90L3.31 21.14L3.54 21.36L3.78 21.58L4.04 21.78L4.30 21.97L4.58 22.15L4.87 22.31L5.17 22.47L5.48 22.61L5.82 22.74L6.18 22.86L6.55 22.97L6.95 23.06L7.37 23.15L7.81 23.21L8.28 23.27L8.76 23.31L9.26 23.35L9.79 23.36L10.33 23.37L10.85 23.36L11.35 23.33L11.84 23.29L12.31 23.22L12.76 23.13L13.20 23.03L13.63 22.91L14.03 22.76L14.43 22.60L14.80 22.42L15.16 22.23L15.51 22.01L15.84 21.78L16.14 21.54L16.43 21.29L16.71 21.03L16.96 20.76L17.19 20.49L17.41 20.21L17.60 19.92L17.78 19.62L17.94 19.31L18.08 19.00L18.20 18.68L18.31 18.34L18.40 17.97L18.49 17.58L18.57 17.17L18.64 16.73L18.70 16.26L18.75 15.77L18.79 15.25L18.85 14.15L18.86 12.94L18.86 7.36L22.34 23.00L29.00 23.00L32.84 9.14L36.70 23.00L43.38 23.00L48.23 0.99L41.80 0.99L39.46 13.29L36.04 0.99L29.63 0.99L26.23 13.27Z"/></svg><img alt="" hidden></button>
+  <h1>Zero-G Grill</h1>
+  <div id="hday"></div><div id="hcash" title="Credits"></div><div id="hrep" title="Reputation"></div>
+  <div id="tools"><button id="pause" aria-label="Pause">II</button><button id="snd" aria-expanded="false" title="Sound and music">Sound off</button><button id="anew">New game</button></div>
+ </header>
+ <main id="stage"><canvas id="gl" aria-hidden="true"></canvas><canvas id="cv" role="img" aria-label="An isometric space station diner, with a close-up of the burger conveyor belt below it"></canvas>
+  <div id="upnext" role="img" aria-label="Order screen" hidden></div>
+  <p id="say" role="status"></p>
+  <div id="bar"><div id="look" role="group" aria-label="Graphics style"><button data-l="retro" aria-pressed="true">Old skool</button><button data-l="modern" aria-pressed="false">Modern</button></div>
+  <div id="pace" role="group" aria-label="Belt speed" hidden><button data-s="0">Slow</button><button data-s="1">Steady</button><button data-s="2">Brisk</button></div><button id="brake" hidden>Brake</button></div></main>
+ <dialog id="about" aria-labelledby="abh"><div class="sign"><svg viewBox="-3 -3 55.6 30.8" role="img" aria-label="JW"><path d="M23.91 0.99L12.04 0.99L12.04 14.54L12.02 15.17L12.01 15.47L11.95 16.01L11.86 16.48L11.74 16.90L11.67 17.08L11.59 17.24L11.51 17.39L11.41 17.53L11.31 17.65L11.20 17.76L11.08 17.86L10.95 17.95L10.82 18.03L10.67 18.09L10.52 18.14L10.36 18.18L10.19 18.21L10.01 18.23L9.82 18.24L9.59 18.23L9.38 18.21L9.19 18.17L9.01 18.11L8.85 18.04L8.71 17.95L8.62 17.88L8.37 17.63L8.22 17.45L8.16 17.36L7.99 17.04L7.86 16.69L7.79 16.42L7.71 15.93L7.66 15.35L7.64 14.67L1.15 15.55L1.19 15.97L1.24 16.38L1.29 16.78L1.36 17.16L1.45 17.54L1.54 17.90L1.64 18.25L1.76 18.59L1.88 18.92L2.02 19.24L2.17 19.54L2.33 19.84L2.50 20.12L2.69 20.39L2.88 20.65L3.09 20.90L3.31 21.14L3.54 21.36L3.78 21.58L4.04 21.78L4.30 21.97L4.58 22.15L4.87 22.31L5.17 22.47L5.48 22.61L5.82 22.74L6.18 22.86L6.55 22.97L6.95 23.06L7.37 23.15L7.81 23.21L8.28 23.27L8.76 23.31L9.26 23.35L9.79 23.36L10.33 23.37L10.85 23.36L11.35 23.33L11.84 23.29L12.31 23.22L12.76 23.13L13.20 23.03L13.63 22.91L14.03 22.76L14.43 22.60L14.80 22.42L15.16 22.23L15.51 22.01L15.84 21.78L16.14 21.54L16.43 21.29L16.71 21.03L16.96 20.76L17.19 20.49L17.41 20.21L17.60 19.92L17.78 19.62L17.94 19.31L18.08 19.00L18.20 18.68L18.31 18.34L18.40 17.97L18.49 17.58L18.57 17.17L18.64 16.73L18.70 16.26L18.75 15.77L18.79 15.25L18.85 14.15L18.86 12.94L18.86 7.36L22.34 23.00L29.00 23.00L32.84 9.14L36.70 23.00L43.38 23.00L48.23 0.99L41.80 0.99L39.46 13.29L36.04 0.99L29.63 0.99L26.23 13.27Z"/></svg><img alt="JW" hidden></div>
+  <h2 id="abh">Zero-G Grill</h2><p>Burgers for people who are a long way from home.</p>
+  <dl><dt>Made by</dt><dd>JW. Idea, design and direction, by someone who was coding assembly on a C64 at fifteen.</dd><dt>Made with</dt><dd>Claude, by Anthropic. It wrote the code, drew the pixels and composed the tunes. It has never tasted a burger.</dd><dt>Inspired by</dt><dd>The burger job in Space Quest IV, by Sierra On-Line</dd><dt>Thanks to</dt><dd>Three.js, and the fonts Bungee, Pixelify Sans and Rubik</dd></dl>
+  <button class="go" id="abx">Back to the grill</button></dialog>
+ <div id="smenu" role="group" aria-label="Sound and music" hidden></div>
+ <section id="side"><div id="tabs"></div><div id="body"></div><div id="foot"></div></section>
+</div>
+<script>
+{

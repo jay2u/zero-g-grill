@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');const serve=require('./serve.js'),fs=require('fs');(async()=>{let srv=serve('site',8123);
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const p=await c.newPage();const out=[];p.on('request',r=>{if(!r.url().startsWith('http://localhost:8123')&&!/^(data|blob)/.test(r.url()))out.push(r.url())});p.on('pageerror',e=>console.log('ERR',e.message));
+const u='http://localhost:8123/';await p.goto(u);await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForTimeout(1500);
+const s=await c.newCDPSession(p);const m=await s.send('Page.getAppManifest');console.log('manifest errors',JSON.stringify(m.errors),'install problems',JSON.stringify((await s.send('Page.getInstallabilityErrors')).installabilityErrors.map(e=>e.errorId)));
+console.log('cached',await p.evaluate(async()=>{const k=await caches.keys();return k.join()+' '+(await(await caches.open(k[0])).keys()).length}));
+await p.click('#begin');await p.evaluate(()=>{});await srv.stop();
+await p.reload({timeout:15000});await p.waitForTimeout(600);console.log('OFFLINE title',await p.title(),'| day',await p.textContent('#hday'),'| tabs',await p.textContent('#tabs'),'| fonts',await p.evaluate(async()=>{await Promise.all(['400 20px Bungee','700 20px "Pixelify Sans"','800 20px Rubik'].map(f=>document.fonts.load(f)));return[...document.fonts].filter(f=>f.status==='loaded').length}));
+await p.click('[data-l=modern]');await p.waitForFunction(()=>document.body.classList.contains('modern'),null,{timeout:90000});console.log('OFFLINE modern look works');await p.waitForTimeout(1500);await p.screenshot({path:'pwa-off.png',timeout:60000});
+/* a new version arrives */
+fs.cpSync('site','/tmp/site2',{recursive:true});fs.writeFileSync('/tmp/site2/index.html',fs.readFileSync('site/index.html','utf8').replace('<h1>Zero-G Grill</h1>','<h1>Version Two</h1>'));fs.writeFileSync('/tmp/site2/sw.js',fs.readFileSync('site/sw.js','utf8').replace(/VERSION='\w+'/,"VERSION='two'"));srv=serve('/tmp/site2',8123);
+await p.click('[data-l=retro]');await p.reload();await p.waitForTimeout(2500);console.log('after update:',await p.textContent('h1'),'| saved game kept:',await p.evaluate(()=>JSON.parse(localStorage.getItem('zero-g-grill-1')).begun),'| caches',await p.evaluate(async()=>(await caches.keys()).join()));
+console.log('requests to other hosts:',out.length);
+/* install card */
+await p.evaluate(()=>{const e=new Event('beforeinstallprompt');e.prompt=()=>{window.asked=1};dispatchEvent(e)});await p.click('[data-t=gear]');console.log('install button',await p.locator('#install').count());await p.click('#install');console.log('prompted',await p.evaluate(()=>window.asked),'button after',await p.locator('#install').count());
+const i=await b.newContext({viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'});const q=await i.newPage();await q.goto(u);await q.waitForTimeout(300);console.log('iPhone card:',/Add to Home Screen/.test(await q.textContent('#body')));
+await b.close();await srv.stop()})()
