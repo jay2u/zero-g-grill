@@ -1,21 +1,75 @@
 # Zero-G Grill
 
-A burger conveyor-belt management game for the browser, inspired by the burger job in Space Quest IV. Build orders on a belt in a run-down space station diner, in old skool pixels or modern 3D. Three stations, optional grill, fries, drinks, dish and dessert stations, and an installable offline app.
+**Burgers for people who are a long way from home.**
 
-Idea, design and direction by JW. Code, art and music written with Claude (Anthropic).
+A burger conveyor-belt management game for the browser, in the spirit of the burger job in Space Quest IV. You run a small diner on a run-down space station: design the menu, buy the stock, then build every order on a moving belt before it disappears through the hatch. Grill the patties, fry, pour, wash up and bake pies, for customers who are rarely human.
 
-Play it at https://zero-g-grill.pages.dev
+**Play it at https://zero-g-grill.pages.dev.** It works on a phone and can be installed as an app that plays offline.
+
+![The Rust Belt diner in the modern look, with a burger, drink and slice of pie on the belt](docs/modern-rust-belt.jpg)
+
+## Two looks, one game
+
+Switch at any moment between **old skool**, hand-placed pixel art that would feel at home on a 16-bit machine, and **modern**, a glossy 3D diner lit like a food commercial. Both are drawn by the game itself, with no image files: every sprite, model, texture and tune is generated in code.
+
+![The same diner in old skool pixels and in modern 3D](docs/two-looks.jpg)
+
+## Three stations
+
+| Frostbite Dock | Casino Nova |
+|---|---|
+| ![Frostbite Dock](docs/modern-frostbite-dock.jpg) | ![Casino Nova](docs/modern-casino-nova.jpg) |
+| An ice moon with northern lights. Stock never spoils, but the grill heats slowly and Flurfs want their patties rare. | A gilded diner above a neon city. Customers pay more and tip double, but the rent is steep and mistakes get talked about. |
+
+Rust Belt, the original diner, is where it all started. Each station has its own customers, local ingredient, regular with a wish, and pie.
+
+## What you do
+
+- **Design the menu** and drag the layers into an order that people like. Some combinations are loved, others are not. You find out by selling them.
+- **Run the kitchen**, as much of it as you like. The grill, fries, drinks, dish washing and dessert oven can each be switched off at the start of a game, and the belt slows down for every station you run yourself.
+- **Keep the regulars happy**, follow the fashions, build a streak for bigger tips, and survive ten days, or keep going in endless mode.
+- **Run out of something?** The food replicator makes more, at double the price, with a suitably dramatic shimmer.
+
+| On a phone | Choosing where to work |
+|---|---|
+| ![The game on a phone](docs/phone.jpg) | ![The new game screen](docs/new-game.jpg) |
+
+## Credits
+
+**JW: idea, game design and direction.** Coding since the C64, where it started with BASIC and 6502 assembly at fifteen.
+
+Zero-G Grill is JW's game. He came up with it, played it on his phone as it grew, and decided what it should be:
+
+- the concept and its roots in Space Quest IV, a full management sim instead of an arcade game, and a run-down space diner with dry humour;
+- the rule that shaped everything else: **a human must always be able to keep up**, on a phone, by thumb;
+- the old skool and modern looks side by side;
+- the depth: layer order that matters, shifting tastes, named regulars, streaks, and grilling, frying, pouring, washing up and baking as optional stations, each worked out step by step (deep-fry, scoop, carton, sauce);
+- the food replicator, the plate washer, the drinks station, the music and the extra tunes;
+- the new stations, the dessert oven paired with the order screen, the installable app, drag-to-reorder and dozens of fixes from playing it;
+- the JW logo, and the neon sign it became.
+
+**Claude (Anthropic): code, pixels, 3D, music and testing.** Claude wrote the code, drew the sprites, built the 3D models and composed the tunes, all to JW's direction. Before anything reached JW, Claude tested it with simulated players at three skill levels, and with Playwright playing real days by mouse and touch.
+
+**Inspired by** the burger job in Space Quest IV, by Sierra On-Line.
+
+**Thanks to** Three.js, and the fonts Bungee, Pixelify Sans and Rubik.
+
+![The About page, with the JW neon sign](docs/about.jpg)
 
 ## Source
 
 Parts are joined by `build.sh` into one `index.html`:
-- `1.html` markup and styles
-- `2-sim.js` rules, `2b-music.js` tunes
-- `3-retro.js` old skool drawing (Canvas 2D), `5-modern.js` modern drawing (Three.js r159)
-- `4-ui.js` interface, `6-loop.js` main loop and look switch
 
-Installable site: `icons.js` draws the icons, then `build_site.py` writes `site/`, using `sw.src.js` for offline play. It needs `npm i three@0.159.0 @fontsource/bungee @fontsource/pixelify-sans @fontsource/rubik`. `hashes.py` prepares the Cloudflare Pages upload (needs `pip install blake3`).
+- `1.html` markup and styles
+- `2-sim.js` the rules, `2b-music.js` the tunes
+- `3-retro.js` old skool drawing (Canvas 2D), `5-modern.js` modern drawing (Three.js r159)
+- `4-ui.js` the interface, `6-loop.js` the main loop and look switch
 
 `npm install` gets the fonts, Three.js and Playwright. `sh build.sh` builds `index.html`.
 
-Tests live in `test/`. They expect to be run from the top folder, e.g. `node test/bot.js`, after building. `bot.js` is the simulated players (plain Node, no browser; `ST=1 node bot.js` picks a station). The others use Playwright: `play2.js` plays a day with the mouse, `touch.js` with touch, `pwa.js` checks installing, offline and updates.
+The installable site: `icons.js` draws the icons, then `build_site.py` writes `site/`, using `sw.src.js` for offline play. `hashes.py` prepares the Cloudflare Pages upload (needs `pip install blake3`).
+
+Tests live in `test/` and run from the top folder after building:
+
+- `node test/bot.js` runs the simulated players, without a browser. `ST=1` or `ST=2` picks a station, `SCR=1` gives them the order screen.
+- `test/play2.js` plays a whole day with the mouse, `test/touch.js` with touch, and `test/pwa.js` checks installing, offline play and updates.
