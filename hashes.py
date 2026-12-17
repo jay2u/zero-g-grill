@@ -1,5 +1,5 @@
 import blake3,base64,json,os
-T={'html':'text/html','js':'text/javascript','png':'image/png','woff2':'font/woff2','webmanifest':'application/manifest+json'}
+T={'html':'text/html','js':'text/javascript','png':'image/png','woff2':'font/woff2','webmanifest':'application/manifest+json','txt':'text/plain'}
 m={};up={}
 for f in sorted(os.listdir('site')):
     b=base64.b64encode(open('site/'+f,'rb').read()).decode();e=f.rsplit('.',1)[1]
