@@ -31,10 +31,11 @@ const likes=k=>Object.entries(WHO[k].w).filter(([i,v])=>v>0&&open4(S.day).includ
  bestFor=k=>{let m=null,v=-1e9;for(const b of S.menu)if(b.l.length){const x=worth(k,b,1)-b.p;if(x>v){v=x;m=b}}return[m,v]},
  plural=(k,n)=>k+(n>1&&!k.endsWith('s')?'s':''),
  feed=()=>`<div class="card feed"><b>Who you feed</b><div class="who">${port().map(k=>{const[b,v]=bestFor(k);return`<span>${im(k,40)}${k}${v>=0?`<small>${esc(b.n)}</small>`:`<small class="tired">${b&&v>-3?`${esc(b.n)} costs too much`:'Nothing yet'}</small><small>Likes ${likes(k).join(', ')}</small>`}</span>`}).join('')}</div></div>`;
-/* the morning pick: who is coming, and which three stations go on the counter. Only when the game has more than three */
+/* the morning pick: who is coming, and three sockets to plug stations into. The rest wait on the shelf below */
 const LO=[['grill','Grill','patty0'],['fries','Fries','fries'],['drinks','Drinks','cola'],['plates','Dishes','dish'],['oven','Oven','slice']];
-function loadout(c,f){const pool=LO.filter(([k])=>S.has[k]);if(S.free||pool.length<=SLOTS)return'';const[top,w]=Object.entries(c.w).sort((a,b)=>b[1]-a[1])[0],m=demand(f.buy);
- return`<div class="card">${w>3?`<p>Forecast: mostly <b>${plural(top,2)}</b>. ${WHO[top].tag}</p>`:''}<b>On the counter today: ${picked()} of ${SLOTS}</b><div class="who lo">${pool.map(([k,n,i])=>`<button data-lo="${k}" aria-pressed="${S[k]}">${im(i,40)}${n}<small>${k==='grill'?S[k]?'full pay':`meat −${READY*100}%`:k==='plates'?S[k]?'no bill':'1 cr each':`${m[k]} want${S[k]?'':', lost'}`}</small></button>`).join('')}</div></div>`}
+function loadout(c,f){const pool=LO.filter(([k])=>S.has[k]),[top,w]=Object.entries(c.w).sort((a,b)=>b[1]-a[1])[0],m=demand(f.buy),s=sockets(),shelf=pool.filter(([k])=>!S[k]);
+ const tile=([k,n,i],at)=>`<button class="dev" data-lo="${k}"${at===undefined?'':` data-sock="${at}"`} aria-pressed="${S[k]}">${im(i,40)}${n}<small>${k==='grill'?S[k]?'full pay':`meat −${READY*100}%`:k==='plates'?S[k]?'no bill':'1 cr each':`${m[k]} want${S[k]?'':', lost'}`}</small></button>`;
+ return`<div class="card">${w>3?`<p>Forecast: mostly <b>${plural(top,2)}</b>. ${WHO[top].tag}</p>`:''}<b>On the counter today: ${picked()} of ${SLOTS}</b><div class="socks">${s.map((k,i)=>k?tile(pool.find(p=>p[0]===k),i):`<div class="dev free" data-sock="${i}">Free<small>${shelf.length?'drag one here':'nothing to add'}</small></div>`).join('')}</div>${shelf.length?`<div class="shelf">${shelf.map(p=>tile(p)).join('')}</div>${s.includes(null)?'<p class="tnote">A socket is free. You can open like this, or plug in one more.</p>':''}`:''}</div>`}
 /* what would win a bored species back */
 const low=i=>NAME(i).toLowerCase(),swapHint=(k,l)=>{const q=winBack(k,l);return q?`<p class="tnote">${plural(k,2)} would come back if you ${q.out&&q.in?`swap the ${low(q.out)} for ${low(q.in)}`:q.in?`add ${low(q.in)}`:`leave out the ${low(q.out)}`}.</p>`:''};
 const faceOf=a=>a>=.62?'heart':a>=.42?'good':a>=.25?'meh':'bad';
@@ -103,7 +104,7 @@ $('side').addEventListener('click',e=>{
  else if(d.st){S.st=+d.st;snd('ok');ui();return}
  else if(d.o){S[d.o]=!S[d.o];setup();return}
  else if(d.easy){S.easy=!S.easy;setup();return}
- else if(d.lo){if(pickStation(d.lo)){snd('ok');save()}else tell('The counter is full. Take a station off first.')}
+ else if(d.lo){if(pickStation(d.lo)){snd('ok');save()}else tell('All three sockets are in use. Drag it onto the one you want to replace.')}
  else if(b.id==='begin'){S.port=[...here().sp];S.seen=[...S.port];S.rot=1;S.has={grill:S.grill,fries:S.fries,drinks:S.drinks,plates:S.plates,oven:S.oven};trim(S);S.begun=1;save();snd('ok');laySig='';plan();return}
  else if(b.id==='fresh'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure? This wipes your current game';return}restart();return}
  else if(b.id==='again'){restart();return}
@@ -122,6 +123,17 @@ body.addEventListener('pointerdown',e=>{const el=e.target.closest('.ly');if(!el|
 body.addEventListener('pointermove',e=>{if(mv&&e.pointerId===mv.id)shift(e.clientY)});
 body.addEventListener('pointerup',e=>{if(mv&&e.pointerId===mv.id)end(true)});body.addEventListener('pointercancel',()=>end(false));
 addEventListener('keydown',e=>{if(e.key==='Escape')end(false);const b=e.target.closest?.('.grip');if(!b||mv||e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();const m=S.menu[sel],i=+b.dataset.k,to=i+(e.key==='ArrowUp'?1:-1);if(to<0||to>=m.l.length)return;m.l=moved(m.l,i,to);snd('plop');plan(1);body.querySelector(`[data-k="${to}"]`)?.focus()})}
+/* plug stations in by dragging: onto a socket to put it there, out of the sockets to unplug it. A tap is handled with the other buttons */
+let dnd=null;
+{const body=$('body'),sockAt=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-sock]');
+const dndEnd=e=>{if(!dnd||e&&e.pointerId!==dnd.id)return;const d=dnd;dnd=null;d.ghost?.remove();body.querySelector('.over')?.classList.remove('over');if(!d.ghost)return;
+ /* the click that follows a drag must not count as a tap */
+ const eat=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',eat,true);setTimeout(()=>removeEventListener('click',eat,true),0);
+ if(e?.type==='pointerup'){const to=sockAt(e);if(pickStation(d.k,to?+to.dataset.sock:null)){snd('plop');save();plan(1)}}};
+body.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-lo]');if(!el||dnd||e.button)return;dnd={el,k:el.dataset.lo,id:e.pointerId,x:e.clientX,y:e.clientY};try{el.setPointerCapture(e.pointerId)}catch{}});
+body.addEventListener('pointermove',e=>{if(!dnd||e.pointerId!==dnd.id)return;if(!dnd.ghost){if(Math.hypot(e.clientX-dnd.x,e.clientY-dnd.y)<8)return;const r=dnd.el.getBoundingClientRect(),g=dnd.ghost=dnd.el.cloneNode(true);g.removeAttribute('data-lo');g.removeAttribute('data-sock');g.classList.add('ghost');g.style.width=r.width+'px';document.body.append(g)}
+ dnd.ghost.style.left=e.clientX+'px';dnd.ghost.style.top=e.clientY+'px';body.querySelector('.over')?.classList.remove('over');sockAt(e)?.classList.add('over')});
+body.addEventListener('pointerup',dndEnd);body.addEventListener('pointercancel',dndEnd);addEventListener('keydown',e=>{if(e.key==='Escape')dndEnd()})}
 function preset(){basket={};const q=need();let left=S.cash;for(let go=1;go;){go=0;for(const k in q)if(have(k)<q[k]&&left>=price(k)){basket[k]=(basket[k]||0)+1;left-=price(k);go=1}}}
 $('side').addEventListener('input',e=>{if(e.target.id==='nm'){S.menu[sel].n=e.target.value||'Nameless';const b=document.querySelector(`[data-m="${sel}"]`);if(b)b.firstChild.textContent=S.menu[sel].n}});
 /* the maker's mark: the real outline, or the same outline caught on a coarse grid for old skool */

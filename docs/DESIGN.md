@@ -24,9 +24,11 @@ How Zero-G Grill works and why, for anyone adding to it. Ideas that aren't built
 
 Each station can be switched on or off at the start of a game. That decides which stations exist. The counter holds three of them a day, and the belt runs slower for each one on it.
 
-### The loadout
+### The sockets
 
-With more than three stations in a game, you pick three each morning at the top of the Menu tab. Swapping is free. A game starts with the grill, fries and drinks. Leaving a station out costs something:
+The counter has three sockets. Each morning you plug stations into them at the top of the Menu tab; the rest wait on a shelf below. Drag a station onto a socket (dropping it on a full one swaps them), drag it out to unplug it, or tap: a tap unplugs, or takes the first free socket. Which socket a station is in makes no difference to the day. You may open with a socket free. A game starts with the grill, fries and drinks, and keeps yesterday's three.
+
+New devices, such as the milkshake mixer, go on the same shelf and compete for the same three sockets. Leaving a station out costs something:
 
 | Left out | What happens |
 |---|---|
@@ -36,9 +38,9 @@ With more than three stations in a game, you pick three each morning at the top 
 
 The same card carries the **forecast**: on days when one species dominates, it says which, and what they're like. It comes from the day's crowd mix, so it's right about who to expect, though the exact visitors still vary.
 
-A station switched off at the start of the game costs nothing: fries, drinks and pies aren't ordered, patties arrive cooked and plates clean themselves. Games saved before the loadout keep every station all day.
+A station switched off at the start of the game costs nothing: fries, drinks and pies aren't ordered, patties arrive cooked and plates clean themselves. The sockets always show, filled or not. Games saved before the sockets get them on loading, with their first three stations plugged in.
 
-In the code, `S.has` is what exists in the game, and `S.grill` and friends are what's on the counter today. `LOAD=1 node test/bot.js` compares all ten picks.
+In the code, `S.has` is what exists in the game, and `S.grill` and friends are what's plugged in today, and `S.sock` remembers which socket each sits in. `LOAD=1 node test/bot.js` compares all ten picks.
 
 - **Grill:** you grill patties yourself, and from day 3 customers ask for rare, medium or well done. Doneness grows with the heat of both sides together, once each side has had some, so the longer a patty lies, the more done it gets. You have to flip it once, and it burns when one side gets too hot. The read-out turns red just before that. (Until 18 December 2026 the least-cooked side decided, so flipping early capped the doneness and well done was nearly impossible.)
 - **Fries:** deep fry, fill a container, scoop into cartons and add sauces.

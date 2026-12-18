@@ -115,17 +115,23 @@ let S,D=null,phase='plan',basket={},paused=false;
 /* the loadout: S.has is what exists in this game, S.grill and friends what is on the counter today. You pick three each morning.
    Leaving one out costs something: no sales, disposable plates, or ready-made patties that sell for less */
 const STA=['grill','fries','drinks','plates','oven'],SLOTS=3,READY=.25;
-const bare=k=>S.has[k]&&!S[k],picked=()=>STA.filter(k=>S[k]).length,trim=s=>{let n=0;for(const k of STA)if(s[k]&&++n>SLOTS&&!s.free)s[k]=false;return s};
-function pickStation(k){if(S.free||!S.has[k]||!S[k]&&picked()>=SLOTS)return false;S[k]=!S[k];if(!S[k])delete basket[{fries:'potato',drinks:'cup',oven:'pie'}[k]];return true}
+const bare=k=>S.has[k]&&!S[k],picked=()=>STA.filter(k=>S[k]).length,trim=s=>{let n=0;for(const k of STA)if(s[k]&&++n>SLOTS)s[k]=false;return s};
+/* three sockets on the counter. S.grill and friends say what is plugged in; S.sock only remembers which socket each one sits in */
+const sockets=()=>{const s=[...Array(SLOTS)].map((_,i)=>{const k=(S.sock||[])[i];return k&&S[k]?k:null});for(const k of STA)if(S[k]&&!s.includes(k)){const i=s.indexOf(null);if(i>=0)s[i]=k}return s};
+/* at: a socket number to drop k on (swapping what is there), null to unplug, or nothing for a tap: unplug, or take the first free socket */
+function pickStation(k,at){if(!S.has[k])return false;const s=sockets(),from=s.indexOf(k),off=x=>{S[x]=false;delete basket[{fries:'potato',drinks:'cup',oven:'pie'}[x]]};
+ if(at===undefined)at=from<0?s.indexOf(null):null;
+ if(at===null){if(from<0)return false;s[from]=null;off(k)}else{const old=s[at];if(at<0||old===k)return false;if(from>=0)s[from]=old;else{if(old)off(old);S[k]=true}s[at]=k}
+ S.sock=s;return true}
 const fresh=(grill=true,fries=true,drinks=true,plates=true,st=0,oven=true)=>({v:1,begun:0,st,grill,fries,drinks,plates,oven,has:{grill,fries,drinks,plates,oven},fp:5,dp:4,pp:6,seed:Math.floor(Math.random()*1e6),day:1,cash:120,rep:50,pace:1,gear:{},perk:{},reg:{},rot:1,easy:false,port:[...STN[st].sp],seen:[...STN[st].sp],tired:{},found:{},bestRun:0,earned:0,endless:0,
  stock:{bun:0,potato:0,cup:0,pie:0,...Object.fromEntries(IDS.map(i=>[i,0]))},hist:[],
  /* something for every species from the first day: meat and onion, greens, and a cheap cheesy one for Zibs */
  menu:[{n:'The Regular',l:['patty','cheese','onion','lettuce'],p:16},{n:'Garden Variety',l:['lettuce','tomato','cheese','sauce'],p:14},{n:'Cheese Dream',l:['cheese','cheese','sauce'],p:13}]});
-/* games saved before grills, fries and stations existed carry on exactly as they were */
+/* games saved before grills, fries and stations existed keep the ones they had, three at a time */
 const fill=s=>{const f=fresh(false,false,false,false,0,false),o={...f,...s,stock:{...f.stock,...s.stock}};if(!STN[o.st])o.st=0;if(s.begun===undefined)o.begun=o.old=1;if(s.drinks===undefined){o.nod=1;if(!o.begun)o.drinks=true}if(s.plates===undefined){o.nop=1;if(!o.begun)o.plates=true}if(s.oven===undefined){o.noo=1;if(!o.begun)o.oven=true}
- /* a game from before the loadout keeps every station it had, all day */
+ /* a game from before the sockets gets them now, with its first three stations plugged in */
  if(!s.port){o.port=null;o.seen=null;o.rot=o.begun?0:1}
- if(!s.has){o.has=Object.fromEntries(['grill','fries','drinks','plates','oven'].map(k=>[k,!!o[k]]));if(o.begun)o.free=1}return o};
+ if(!s.has){o.has=Object.fromEntries(['grill','fries','drinks','plates','oven'].map(k=>[k,!!o[k]]));}delete o.free;if(o.begun)trim(o);return o};
 const KEY='zero-g-grill-1',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===1?fill(s):null}catch{return null}};
 const best=n=>{try{const K=KEY+'-best'+(S.st||'')+(S.easy?'e':''),b=+localStorage.getItem(K)||0;if(n>b)localStorage.setItem(K,n);return Math.max(b,n)}catch{return n}};
 const open4=d=>IDS.filter(i=>ING[i].d<=d&&local(ING[i])),price=i=>i==='bun'||i==='potato'||i==='cup'?1:i==='pie'?3:ING[i].c-(i==='patty'&&S.perk.rosa?1:0);
