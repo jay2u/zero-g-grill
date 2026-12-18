@@ -79,7 +79,7 @@ The installable site: `icons.js` draws the icons, then `build_site.py` writes `s
 
 How the game works and why is in [docs/DESIGN.md](docs/DESIGN.md). Ideas for what's next are in [docs/WISHLIST.md](docs/WISHLIST.md).
 
-Tests live in `test/` and run from the top folder after building:
+`npm test` builds the site and runs the main tests side by side (the first time, run `npx playwright install --with-deps chromium`). Tests live in `test/`; to run one by hand, build first and start it from the top folder:
 
 - `node test/bot.js` runs the simulated players, without a browser. `ST=1` or `ST=2` picks a station, `SCR=1` gives them the order screen.
 - `test/play2.js` plays a whole day with the mouse, `test/touch.js` with touch, and `test/pwa.js` checks installing, offline play and updates.
