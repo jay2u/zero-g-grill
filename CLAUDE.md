@@ -9,6 +9,7 @@ A burger conveyor-belt browser game by JW (Jan-Willem Korver). Read `docs/DESIGN
 - The game must stay playable for a person, on a phone too. Check new timing with the simulated players.
 - Every kitchen station can be switched on or off at the start of a game. New stations follow that rule.
 - When a wish-list item is built, move it from `docs/WISHLIST.md` to `docs/DESIGN.md`.
+- Keep the play card current: when a change affects how the game plays or looks, update `docs/playcard.js` (its text and pictures) and rebuild `docs/playcard.pdf` with `sh build.sh && node docs/playcard.js`. Look at the pages before committing.
 
 ## Code
 
