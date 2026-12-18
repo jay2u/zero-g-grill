@@ -77,6 +77,8 @@ Parts are joined by `build.sh` into one `index.html`:
 
 The installable site: `icons.js` draws the icons, then `build_site.py` writes `site/`, using `sw.src.js` for offline play. `hashes.py` prepares the Cloudflare Pages upload (needs `pip install blake3`).
 
+How the game works and why is in [docs/DESIGN.md](docs/DESIGN.md). Ideas for what's next are in [docs/WISHLIST.md](docs/WISHLIST.md).
+
 Tests live in `test/` and run from the top folder after building:
 
 - `node test/bot.js` runs the simulated players, without a browser. `ST=1` or `ST=2` picks a station, `SCR=1` gives them the order screen.

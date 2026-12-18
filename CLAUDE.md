@@ -1,0 +1,40 @@
+# Zero-G Grill
+
+A burger conveyor-belt browser game by JW (Jan-Willem Korver). Read `docs/DESIGN.md` for how it works and `docs/WISHLIST.md` for what's next.
+
+## Working with JW
+
+- Call him JW. He has been coding for 40+ years, starting with 6502 assembly on the C64, so skip the basics.
+- He likes to settle choices interactively: ask, and give a recommendation.
+- The game must stay playable for a person, on a phone too. Check new timing with the simulated players.
+- Every kitchen station can be switched on or off at the start of a game. New stations follow that rule.
+- When a wish-list item is built, move it from `docs/WISHLIST.md` to `docs/DESIGN.md`.
+
+## Code
+
+The game is one HTML file, built by joining these parts in order (`sh build.sh` writes `index.html`):
+
+- `1.html`: markup and styles
+- `2-sim.js`: the rules, a fixed 60 Hz simulation. `2b-music.js`: the tunes.
+- `3-retro.js`: old skool drawing (Canvas 2D). `5-modern.js`: modern drawing (Three.js r159).
+- `4-ui.js`: the tabs and menus. `6-loop.js`: the main loop and the look switch.
+
+The code is written compactly on purpose, with short names and long lines. Keep that style.
+
+Saves are kept in localStorage under `zero-g-grill-1`, along with `-look`, `-sound`, `-tune` and `-best<station>`. Old saves must keep loading, so check with `test/mig.js`.
+
+Open `index.html#test` to get the test hook `T` in the page.
+
+## Tests
+
+Run `npm install` once. Build first, then run the tests from the top folder:
+
+- `node test/bot.js` runs the simulated players without a browser. `ST=1` or `ST=2` picks a station, `SCR=1` adds the order screen, and `KIT='[[1,1,1,1,1]]'` gives a list of kitchens to try, each switching the grill, fries, drinks, plate washer and oven.
+- `node test/play2.js` plays a day with the mouse, and `node test/touch.js` with touch.
+- `node test/mig.js` checks that old saves still load. `node test/why.js` checks the walk-out reasons. `node test/pwa.js` checks installing and offline play.
+
+## Shipping
+
+- `npm run site` builds the installable site in `site/`.
+- The site lives on Cloudflare Pages, project `zero-g-grill`, at https://zero-g-grill.pages.dev. Ask JW before deploying.
+- Ask JW before pushing to GitHub.
