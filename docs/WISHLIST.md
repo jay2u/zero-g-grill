@@ -2,25 +2,9 @@
 
 Ideas for Zero-G Grill that are picked, liked or only suggested. Everything that is built is in [DESIGN.md](DESIGN.md).
 
-## Now building: station loadout
-
-Picked by JW on 18 December 2026. It comes first because it solves the lack of room on the counter.
-
-- The counter has a fixed number of slots. Before each day you choose which stations to put in.
-- Every station so far becomes a choice, and so will the mixer and the toaster later.
-- You plan around the day ("Gloops are coming, bring the fryer"). This pairs well with the daily forecast below.
-
-Decided by JW on 18 December 2026:
-
-- You pick 3 of the 5 stations each day. The mixer and toaster will widen the choice, not the counter.
-- Swapping between days is free.
-- It comes with a simple daily forecast: one headline, such as "Gloops docking at lunch", that always comes true.
-- Leaving out a station must cost something. Without fries, drinks or the oven you lose those sales. Without a plate washer you use disposable plates at 1 cr each. Without a grill you use ready-made patties, and those burgers sell for less.
-- The on/off switches at the start of a game decide which stations exist in that game, and the daily pick chooses 3 from those.
-
 ## Built on 18 December 2026
 
-A longer shift with a lunch rush, a fairer start, the "Who you feed" overview with price limits, and off-menu requests. See DESIGN.md.
+A longer shift with a lunch rush, a fairer start, the "Who you feed" overview with price limits, and off-menu requests. Then the station loadout with its forecast line. See DESIGN.md.
 
 ## Ideas from 18 December 2026
 
@@ -58,7 +42,7 @@ Picked by JW on 17 December 2026 as next up, and parked on 18 December 2026 for 
 - **Milkshake mixer:** pick two flavours, then stop the mixer at the right thickness.
 - **Bun toaster:** buns pop up golden, then go cold, or burn if you leave them in.
 
-Both are counter stations. With everything switched on, phones already show 19 kitchen slots in three rows of up to seven. They can be added once the station loadout is in.
+Both are counter stations. The loadout is in, so they can join the daily choice without needing more counter space.
 
 ## Suggested by Claude, not decided
 

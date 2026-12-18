@@ -14,6 +14,7 @@ How Zero-G Grill works and why, for anyone adding to it. Ideas that aren't built
 
 ## Depth
 
+- When a species is bored of a burger, the editor names the one change that would win them back.
 - The order of the layers matters.
 - Tastes shift from day to day.
 - Named regulars have a wish and give a favour.
@@ -21,7 +22,23 @@ How Zero-G Grill works and why, for anyone adding to it. Ideas that aren't built
 
 ## The kitchen
 
-Each station can be switched on or off at the start of a game. With everything on, the belt runs slower to make up for it.
+Each station can be switched on or off at the start of a game. That decides which stations exist. The counter holds three of them a day, and the belt runs slower for each one on it.
+
+### The loadout
+
+With more than three stations in a game, you pick three each morning at the top of the Menu tab. Swapping is free. A game starts with the grill, fries and drinks. Leaving a station out costs something:
+
+| Left out | What happens |
+|---|---|
+| Fries, drinks, oven | Nobody orders them, so you miss those sales. |
+| Plate washer | Disposable plates, 1 cr for each order served. |
+| Grill | Ready-made patties. Burgers with a patty pay 25% less. |
+
+The same card carries the **forecast**: on days when one species dominates, it says which, and what they're like. It comes from the day's crowd mix, so it's right about who to expect, though the exact visitors still vary.
+
+A station switched off at the start of the game costs nothing: fries, drinks and pies aren't ordered, patties arrive cooked and plates clean themselves. Games saved before the loadout keep every station all day.
+
+In the code, `S.has` is what exists in the game, and `S.grill` and friends are what's on the counter today. `LOAD=1 node test/bot.js` compares all ten picks.
 
 - **Grill:** you grill patties yourself, and from day 3 customers ask for rare, medium or well done. Doneness grows with the heat of both sides together, once each side has had some, so the longer a patty lies, the more done it gets. You have to flip it once, and it burns when one side gets too hot. The read-out turns red just before that. (Until 18 December 2026 the least-cooked side decided, so flipping early capped the doneness and well done was nearly impossible.)
 - **Fries:** deep fry, fill a container, scoop into cartons and add sauces.
@@ -30,6 +47,10 @@ Each station can be switched on or off at the start of a game. With everything o
 - **Dessert oven:** two ovens, 25 seconds per pie, three slices each. A finished pie burns if you leave it in. There is one flavour per station: apple, frostberry and gold-dust.
 - **Order screen:** a kitchen upgrade for 35 cr. It shows the faces and extras of the next two customers, but not their burger layers. Customers pick their extras in the queue, two at most.
 - **Food replicator:** JW's idea, instead of an emergency drone. Tap an empty bin or fryer basket and it makes four more at double price, in 4.5 seconds, one batch at a time.
+
+## Stocking
+
+"Stock for about N burgers" and the "Need about" figures aim at what the kitchen served yesterday plus 2 (8 on day one), never more than the forecast. Until 18 December 2026 they aimed at everyone who wanted to buy, which a slow player couldn't serve: about 25 ingredients spoiled every night and the profit went with them. The cost of the change is about one more "sold out" walk-out a day.
 
 ## Stations
 
@@ -55,15 +76,17 @@ What the simulated players taught us: a full queue is the most common reason to 
 
 ## Balance
 
-Results from the simulated players with the full kitchen. Median cash after ten days, in credits:
+Results from the simulated players. Median cash after ten days, in credits, from the lowest to the highest of the ten possible picks:
 
 | Station | Slow | Average | Quick |
 |---|---|---|---|
-| Rust Belt | 486 | 1190 | 2684 |
-| Frostbite Dock | 691 | 1298 | 2570 |
-| Casino Nova | 662 | 1848 | 4991 |
+| Rust Belt | 624 to 845 | 1059 to 1433 | 2182 to 2815 |
+| Frostbite Dock | 583 to 798 | 1028 to 1362 | 1945 to 2641 |
+| Casino Nova | 632 to 988 | 1357 to 1967 | 3930 to 4972 |
 
-That's with the 160-second shift of 18 December 2026. Burgers sold per day: about 9 for a slow player, 11 for an average one and 14 to 16 for a quick one. Between 94% and 100% of orders were perfect. The end-of-season titles need 30% more money than before (and 1.8 times that at Casino Nova), so they're about as hard to get as with the shorter shift. Run `test/bot.js` again after any change to timing or prices.
+The simulated players keep the same three stations for all ten days, so this doesn't measure how much a clever daily swap is worth.
+
+That's with the 160-second shift of 18 December 2026. With three stations on the counter, a slow player sells about 9 to 11 burgers a day, an average one 11 to 13 and a quick one 14 to 17. A beginner, slower still and leaving menu and prices alone, loses money on up to a third of late days at Rust Belt and near half at Casino Nova, but still ends ten days ahead. The end-of-season titles need 30% more money than before (and 1.8 times that at Casino Nova), so they're about as hard to get as with the shorter shift. Run `test/bot.js` again after any change to timing or prices.
 
 ## The installable app
 

@@ -95,12 +95,19 @@ const ease=()=>(S.grill?1.28:1)*(S.fries?1.18:1)*(S.drinks?1.12:1)*(S.plates?1.0
 const travel=()=>Math.max(20,PACE[S.pace].s*(1-.012*Math.min(S.day-1,15)))*(S.gear.belt?1.5:1)*ease()*(S.perk.toast?1.12:1);
 
 let S,D=null,phase='plan',basket={},paused=false;
-const fresh=(grill=true,fries=true,drinks=true,plates=true,st=0,oven=true)=>({v:1,begun:0,st,grill,fries,drinks,plates,oven,fp:5,dp:4,pp:6,seed:Math.floor(Math.random()*1e6),day:1,cash:120,rep:50,pace:1,gear:{},perk:{},reg:{},tired:{},found:{},bestRun:0,earned:0,endless:0,
+/* the loadout: S.has is what exists in this game, S.grill and friends what is on the counter today. You pick three each morning.
+   Leaving one out costs something: no sales, disposable plates, or ready-made patties that sell for less */
+const STA=['grill','fries','drinks','plates','oven'],SLOTS=3,READY=.25;
+const bare=k=>S.has[k]&&!S[k],picked=()=>STA.filter(k=>S[k]).length,trim=s=>{let n=0;for(const k of STA)if(s[k]&&++n>SLOTS&&!s.free)s[k]=false;return s};
+function pickStation(k){if(S.free||!S.has[k]||!S[k]&&picked()>=SLOTS)return false;S[k]=!S[k];if(!S[k])delete basket[{fries:'potato',drinks:'cup',oven:'pie'}[k]];return true}
+const fresh=(grill=true,fries=true,drinks=true,plates=true,st=0,oven=true)=>({v:1,begun:0,st,grill,fries,drinks,plates,oven,has:{grill,fries,drinks,plates,oven},fp:5,dp:4,pp:6,seed:Math.floor(Math.random()*1e6),day:1,cash:120,rep:50,pace:1,gear:{},perk:{},reg:{},tired:{},found:{},bestRun:0,earned:0,endless:0,
  stock:{bun:0,potato:0,cup:0,pie:0,...Object.fromEntries(IDS.map(i=>[i,0]))},hist:[],
  /* something for every species from the first day: meat and onion, greens, and a cheap cheesy one for Zibs */
  menu:[{n:'The Regular',l:['patty','cheese','onion','lettuce'],p:13},{n:'Garden Variety',l:['lettuce','tomato','cheese','sauce'],p:11},{n:'Cheese Dream',l:['cheese','cheese','sauce'],p:10}]});
 /* games saved before grills, fries and stations existed carry on exactly as they were */
-const fill=s=>{const f=fresh(false,false,false,false,0,false),o={...f,...s,stock:{...f.stock,...s.stock}};if(!STN[o.st])o.st=0;if(s.begun===undefined)o.begun=o.old=1;if(s.drinks===undefined){o.nod=1;if(!o.begun)o.drinks=true}if(s.plates===undefined){o.nop=1;if(!o.begun)o.plates=true}if(s.oven===undefined){o.noo=1;if(!o.begun)o.oven=true}return o};
+const fill=s=>{const f=fresh(false,false,false,false,0,false),o={...f,...s,stock:{...f.stock,...s.stock}};if(!STN[o.st])o.st=0;if(s.begun===undefined)o.begun=o.old=1;if(s.drinks===undefined){o.nod=1;if(!o.begun)o.drinks=true}if(s.plates===undefined){o.nop=1;if(!o.begun)o.plates=true}if(s.oven===undefined){o.noo=1;if(!o.begun)o.oven=true}
+ /* a game from before the loadout keeps every station it had, all day */
+ if(!s.has){o.has=Object.fromEntries(['grill','fries','drinks','plates','oven'].map(k=>[k,!!o[k]]));if(o.begun)o.free=1}return o};
 const KEY='zero-g-grill-1',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===1?fill(s):null}catch{return null}};
 const best=n=>{try{const K=KEY+'-best'+(S.st||''),b=+localStorage.getItem(K)||0;if(n>b)localStorage.setItem(K,n);return Math.max(b,n)}catch{return n}};
 const open4=d=>IDS.filter(i=>ING[i].d<=d&&local(ING[i])),price=i=>i==='bun'||i==='potato'||i==='cup'?1:i==='pie'?3:ING[i].c-(i==='patty'&&S.perk.rosa?1:0);
@@ -113,14 +120,22 @@ function trend(d=S.day){if(d<3)return null;const p=Math.floor((d-3)/3),r=rngOf(S
 /* species tire of the same ingredients, whatever you call the burger */
 const sig=(k,l)=>k+'|'+[...new Set(l)].sort().join(),bored=(k,l)=>S.tired[sig(k,l)]||0;
 function appeal(sp,l,fresh){const w=WHO[sp].w,seen={},t=trend();let a=.2;for(const i of l){const v=w[i]||0;a+=seen[i]?v*.3:v;seen[i]=1}for(const c of combos(l))a+=comboV(c);if(t){if(seen[t.hot])a+=.15;if(seen[t.cold])a-=.1}return clamp(a-.07*Math.abs(l.length-WHO[sp].i)-(fresh?0:bored(sp,l)),0,1)}
+/* a species is bored of this burger: the one change to its ingredients they would like best, or null if none helps.
+   Ties go to what the others like too */
+function winBack(k,l){const now=appeal(k,l),av=open4(S.day),c=[];
+ l.forEach((x,i)=>{for(const y of av)if(!l.includes(y))c.push({out:x,in:y,l:l.map((v,j)=>j===i?y:v)});if(l.length>2)c.push({out:x,l:l.filter((v,j)=>j!==i)})});
+ if(l.length<6)for(const y of av)if(!l.includes(y))for(let i=0;i<=l.length;i++)c.push({in:y,l:[...l.slice(0,i),y,...l.slice(i)]});
+ let best=null,top=0;for(const q of c){if(sig(k,q.l)===sig(k,l)||appeal(k,q.l)<now+.05)continue;const v=appeal(k,q.l)+.1*here().sp.reduce((a,s)=>a+appeal(s,q.l),0)/here().sp.length;if(v>top){top=v;best=q}}return best}
 const worth=(sp,b,k=1,fresh)=>WHO[sp].b*k*(.45+.75*appeal(sp,b.l,fresh))*(.91+S.rep*.0018)*(S.st===2?1.15:1)*(S.perk.umbra?1.07:1);
 const visits=()=>.7+S.rep*.006+(S.gear.neon?.25:0)+(S.perk.pim?.14:0);
 const gap=()=>Math.max(6.4,10.4-.3*S.day)*(S.gear.belt?.84:1)*(S.grill?1.06:1)*(S.fries?1.06:1)*(S.drinks?1.04:1)/visits();
 /* [how often they want one, favourites first, how often with ice] */
 const THIRST={Hauler:[.6,'cola lemonade orange nova',.7],Gloop:[.75,'nova orange lemonade cola',.3],Quill:[.5,'lemonade orange cola nova',.5],Zib:[.8,'orange nova cola lemonade',.6],Unit:[.35,'nova cola lemonade orange',1],Flurf:[.5,'lemonade cola orange nova',1],Drift:[.7,'nova orange lemonade cola',.5]};
-const drinkOdds=k=>S.drinks?clamp(THIRST[k][0]*(1.7-S.dp/5.5),0,.85):0;
-const SWEET={Hauler:.35,Gloop:.5,Quill:.45,Zib:.85,Unit:.15,Flurf:.45,Drift:.6},pieOdds=k=>S.oven?clamp(SWEET[k]*(1.7-S.pp/8.5),0,.85):0;
-const friesOdds=k=>S.fries?clamp(WHO[k].fr*(1.75-S.fp/6.5),0,.9):0;
+const thirst=k=>clamp(THIRST[k][0]*(1.7-S.dp/5.5),0,.85),drinkOdds=k=>S.drinks?thirst(k):0;
+const SWEET={Hauler:.35,Gloop:.5,Quill:.45,Zib:.85,Unit:.15,Flurf:.45,Drift:.6},sweet=k=>clamp(SWEET[k]*(1.7-S.pp/8.5),0,.85),pieOdds=k=>S.oven?sweet(k):0;
+const hungry=k=>clamp(WHO[k].fr*(1.75-S.fp/6.5),0,.9),friesOdds=k=>S.fries?hungry(k):0;
+/* how many of today's buyers would want each extra, whether or not it is on the counter */
+function demand(buy){const c=crowdOf(S.day).w,tot=Object.values(c).reduce((a,b)=>a+b),n=f=>Math.round(buy*Object.keys(c).reduce((a,k)=>a+f(k)*c[k]/tot,0));return{fries:n(hungry),drinks:n(thirst),oven:n(sweet)}}
 const regOf=d=>{if(d<2)return null;const l=REG.filter(q=>here().sp.includes(q.k)&&!S.perk[q.id]);return l.length?l[(d+S.seed)%l.length]:null};
 /* who would buy what today */
 function forecast(){
@@ -128,7 +143,10 @@ function forecast(){
  for(const sp in c)for(let i=0;i<9;i++){const k=.86+i*.035,v=S.menu.map(b=>b.l.length?worth(sp,b,k)-b.p:-1),m=Math.max(...v);if(m>=0){const q=n*c[sp]/tot/9;f[v.indexOf(m)]+=q;buy+=q}}
  let fr=0,dr=0,pi=0;for(const sp in c){pi+=pieOdds(sp)*c[sp]/tot;fr+=friesOdds(sp)*c[sp]/tot;dr+=drinkOdds(sp)*c[sp]/tot}return{pi:Math.round(buy*pi),dr:Math.round(buy*dr),n:Math.round(n),buy:Math.round(buy),f,fr:Math.round(buy*fr)};
 }
-function need(){const q={bun:0};if(S.fries)q.potato=0;if(S.drinks)q.cup=0;if(S.oven)q.pie=0;for(const i of IDS)q[i]=0;const f=forecast().f;S.menu.forEach((b,k)=>{const n=f[k]*1.2;q.bun+=n;for(const i of b.l)q[i]+=n});if(S.fries)q.potato=Math.ceil(forecast().fr*1.3)*2+2;if(S.drinks)q.cup=Math.ceil(forecast().dr*1.3)+2;if(S.oven)q.pie=Math.ceil(forecast().pi*1.25/SLICES)+1;for(const k in q)q[k]=Math.ceil(q[k]);return q}
+/* what to stock for: today's demand, held down to what the kitchen managed yesterday. Stocking for everyone who'd like to eat
+   filled the bins with food that spoiled, and lost slow players their money */
+const toStock=buy=>Math.min(buy,S.last===undefined?S.day>1?buy:8:S.last+2);
+function need(){const q={bun:0};if(S.fries)q.potato=0;if(S.drinks)q.cup=0;if(S.oven)q.pie=0;for(const i of IDS)q[i]=0;const F=forecast(),h=F.buy?toStock(F.buy)/F.buy:0;S.menu.forEach((b,k)=>{const n=F.f[k]*h*1.1;q.bun+=n;for(const i of b.l)q[i]+=n});if(S.fries)q.potato=Math.ceil(F.fr*h*1.2)*2+2;if(S.drinks)q.cup=Math.ceil(F.dr*h*1.2)+2;if(S.oven)q.pie=Math.ceil(F.pi*h*1.2/SLICES)+1;for(const k in q)q[k]=Math.ceil(q[k]);return q}
 
 function openDay(){
  const spent=cost();S.cash-=spent;for(const k in basket)S.stock[k]+=basket[k];basket={};
@@ -247,7 +265,7 @@ function dist(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length
 const LOVE=['“Five stars. All visible from here.”','“I have eaten worse in better places.”','“My compliments to the belt.”','“I’ll tell the whole hive.”','“Structurally sound. Delicious.”'],BAD=['“I ordered food.”','“Is this a puzzle?”','“My lawyer also eats here.”'];
 const mult=()=>1+Math.min(D.run1,6)*.25;
 function serve(t){
- const p=t.c,b=t.cu||S.menu[t.b],r=D.r,f=t.fr,dk=t.dr,pe=t.pi,tot=t.ord.length+(f?1+f.s.length:0)+(dk?1+dk.ice:0)+(pe?1:0),per=b.p+(f?S.fp:0)+(dk?S.dp:0)+(pe?S.pp:0);let off=dist(t.lay,t.ord);
+ const p=t.c,b=t.cu||S.menu[t.b],r=D.r,f=t.fr,dk=t.dr,pe=t.pi,tot=t.ord.length+(f?1+f.s.length:0)+(dk?1+dk.ice:0)+(pe?1:0),cut=bare('grill')&&b.l.includes('patty')?Math.max(1,Math.round(b.p*READY)):0,per=b.p-cut+(f?S.fp:0)+(dk?S.dp:0)+(pe?S.pp:0);let off=dist(t.lay,t.ord);
  t.lay.forEach((i,k)=>{if(i==='patty'&&t.ord[k]==='patty'&&t.od[k]&&t.od[k]!==t.dn[k])off+=.5});
  if(f)off+=f.n<2?1+f.s.length:f.s.filter(i=>!f.got.includes(i)).length+f.got.filter(i=>!f.s.includes(i)).length;
  if(pe&&!pe.got)off++;
@@ -262,7 +280,7 @@ function serve(t){
  else if(acc>=.4){pay=Math.round(per/2);S.rep-=2*harsh;blame('Wrong order');react(p,'meh');say(t.lay.includes('top')?`${who(p)}: “This isn’t what I ordered.” Pays half.`:`${who(p)}: “An open sandwich. How modern.” Pays half.`)}
  else{S.rep-=4*harsh;blame(t.u>=1?'Fell off the belt':'Wrong order');react(p,'bad');say(`${who(p)}: ${pick(r,BAD)} No payment.`)}
  if(acc<1&&D.run1>2&&acc<.7)say(`There goes a streak of ${D.run1}.`,3);if(acc<.7)D.run1=0;
- const k=sig(p.kind,b.l);D.sp[k]=(D.sp[k]||0)+1;D.sold++;if(f)D.fsold=(D.fsold||0)+1;if(dk)D.dsold=(D.dsold||0)+1;if(pe)D.psold=(D.psold||0)+1;D.rev+=pay;S.cash+=pay;snd(acc===1?'coin':acc<.7?'bad':'ok');
+ const k=sig(p.kind,b.l);D.sp[k]=(D.sp[k]||0)+1;D.sold++;if(f)D.fsold=(D.fsold||0)+1;if(dk)D.dsold=(D.dsold||0)+1;if(pe)D.psold=(D.psold||0)+1;D.rev+=pay;S.cash+=pay;if(bare('plates')){S.cash--;D.spent++;D.disp=(D.disp||0)+1}snd(acc===1?'coin':acc<.7?'bad':'ok');
 }
 function step(dt){
  D.t+=dt;if(D.msgT>0)D.msgT-=dt;else D.msg='';
@@ -295,7 +313,7 @@ function step(dt){
  S.rep=clamp(S.rep,0,100);if(D.t>=DUR&&!D.ppl.length&&!D.trays.length)endDay();
 }
 function endDay(){
- phase='night';for(const j of D.rep)S.stock[j.i]+=REPN;D.rent=Math.round(rent(S.day));for(const k in S.tired){S.tired[k]-=.07;if(S.tired[k]<=.01)delete S.tired[k]}for(const k in D.sp)S.tired[k]=Math.min(.32,(S.tired[k]||0)+.035*D.sp[k]);S.cash-=D.rent;D.rot=0;if(!S.gear.fridge&&S.st!==1)for(const k in S.stock){const n=Math.floor(S.stock[k]*.4);D.rot+=n;S.stock[k]-=n}
+ phase='night';S.last=D.sold;for(const j of D.rep)S.stock[j.i]+=REPN;D.rent=Math.round(rent(S.day));for(const k in S.tired){S.tired[k]-=.07;if(S.tired[k]<=.01)delete S.tired[k]}for(const k in D.sp)S.tired[k]=Math.min(.32,(S.tired[k]||0)+.035*D.sp[k]);S.cash-=D.rent;D.rot=0;if(!S.gear.fridge&&S.st!==1)for(const k in S.stock){const n=Math.floor(S.stock[k]*.4);D.rot+=n;S.stock[k]-=n}
  const net=D.rev+D.tips-D.spent-D.rent;S.hist.push(net);S.earned+=D.rev+D.tips;S.day++;
  if(S.endless&&(S.cash<0||S.rep<10))D.over=1;
  else if(S.cash<25){D.gift=25-Math.floor(S.cash);S.cash+=D.gift}
