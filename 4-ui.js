@@ -10,7 +10,9 @@ function ui(){
  if(phase==='plan')plan();else if(phase==='night')night();else $('say').textContent=D.msg;if(phase!=='day')$('say').textContent='';head();
 }
 /* the order screen: faces and extras of whoever orders next. No layers, so nobody mistakes it for a ticket */
-let nextK='';function nextUp(){const e=$('upnext'),on=phase==='day'&&S.gear.screen;if(e.hidden===!!on)e.hidden=!on;if(!on)return;
+let nextK='';/* an off-menu request, with a bar that runs out */
+let askK='';function asking(){const e=$('ask'),a=phase==='day'&&D.ask;if(e.hidden===!!a)e.hidden=!a;if(!a){askK='';return}const k=a.p.id+look;if(k!==askK){askK=k;$('askt').textContent=`${who(a.p)}: “Nothing here for me. Could you do ${a.b.l.map(i=>NAME(i).toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1')} for ${a.b.p} cr?”`;$('askl').innerHTML=a.b.l.map(i=>im(i,48)).join('')}$('askbar').style.transform=`scaleX(${Math.max(0,a.t/8)})`}
+function nextUp(){const e=$('upnext'),on=phase==='day'&&S.gear.screen;if(e.hidden===!!on)e.hidden=!on;if(!on)return;
  const l=D.q.slice(0,2).map(p=>[p.kind,...(p.wish.fr?['fries']:[]),...(p.wish.dr?[p.wish.dr.k]:[]),...(p.wish.pi?['slice']:[])]),k=look+S.st+JSON.stringify(l);if(k===nextK)return;nextK=k;
  e.innerHTML='<b>Next</b>'+[0,1].map(i=>`<p>${l[i]?im(l[i][0],22)+(l[i].length>1?l[i].slice(1).map(x=>`<span class="${DRINK[x]?'dk':''}">${im(x,DRINK[x]?60:44)}</span>`).join(''):'<i>no extras</i>'):'<i>nobody yet</i>'}</p>`).join('')}
 /* new game: pick how much of the kitchen you run yourself */
@@ -23,6 +25,11 @@ function setup(){
  $('foot').innerHTML='<button class="go" id="begin">Start</button>';head()}
 /* what this order of layers does; you learn each one by selling it */
 const taste=b=>{const c=combos(b.l),all=COMBO.filter(local),n=all.filter(q=>S.found[q.id]);return`<div class="card"><b>Layer order</b>${c.length?c.map(q=>S.found[q.id]?`<p>${q.n}: ${q.t}. ${q.v>0?'Loved.':'Disliked.'}</p>`:'<p>Something happens between these layers. Sell one to find out what.</p>').join(''):'<p>Nothing special about this order yet.</p>'}<small>${n.length} of ${all.length} discovered${n.length?': '+n.map(q=>q.n.toLowerCase()).join(', '):''}</small></div>`};
+/* who the menu feeds: each species' best deal for a typical customer, and what they like on sale today */
+const likes=k=>Object.entries(WHO[k].w).filter(([i,v])=>v>0&&open4(S.day).includes(i)).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([i])=>NAME(i).toLowerCase()),
+ bestFor=k=>{let m=null,v=-1e9;for(const b of S.menu)if(b.l.length){const x=worth(k,b,1)-b.p;if(x>v){v=x;m=b}}return[m,v]},
+ plural=(k,n)=>k+(n>1&&!k.endsWith('s')?'s':''),
+ feed=()=>`<div class="card feed"><b>Who you feed</b><div class="who">${here().sp.map(k=>{const[b,v]=bestFor(k);return`<span>${im(k,40)}${k}${v>=0?`<small>${esc(b.n)}</small>`:`<small class="tired">${b&&v>-3?`${esc(b.n)} costs too much`:'Nothing yet'}</small><small>Likes ${likes(k).join(', ')}</small>`}</span>`}).join('')}</div></div>`;
 const faceOf=a=>a>=.62?'heart':a>=.42?'good':a>=.25?'meh':'bad';
 function plan(keep){
  if(!S.begun)return setup();
@@ -32,11 +39,11 @@ function plan(keep){
  const b=S.menu[sel],av=open4(S.day);let h='';
  if(tab==='menu'){
   h=`<div class="card"><b>${c.n}</b><p>About ${f.n} visitors today. ${f.buy} would buy from this menu${(x=>x.length?', '+x.join(', ').replace(/, ([^,]*)$/,' and $1'):'')([S.fries&&f.fr+' with fries',S.drinks&&f.dr+' with a drink',S.oven&&f.pi+' with pie'].filter(Boolean))}.</p>${tr?`<p>In fashion until day ${tr.till}: <b>${NAME(tr.hot).toLowerCase()}</b>. Out: ${NAME(tr.cold).toLowerCase()}.</p>`:''}${news?`<p><b>${news}</b></p>`:''}</div>${rg?`<div class="card reg">${im(rg.k,40)}<div><b>${rg.n} visits today</b><p>${rg.w}</p><small>${fit1?`${esc(fit1.n)} will do. ${S.reg[rg.id]?'One more perfect one earns a favour.':'Make it perfectly.'}`:'Nothing on your menu fits yet.'}</small></div></div>`:''}
-  <div class="menu">${S.menu.map((m,i)=>`<button data-m="${i}" aria-pressed="${i===sel}">${esc(m.n)}<small>${m.p} cr, about ${Math.round(f.f[i])} sold</small>${(x=>x.length?`<small class="tired">${x.join(', ').replace(/, ([^,]*)$/,' and $1')} are bored of it</small>`:'')(here().sp.filter(k=>bored(k,m.l)>.06).map(k=>k+(k.endsWith('s')?'':'s')))}</button>`).join('')}${S.menu.length<4?'<button id="new">New burger<small>Invent something</small></button>':''}</div>
+  ${feed()}<div class="menu">${S.menu.map((m,i)=>`<button data-m="${i}" aria-pressed="${i===sel}">${esc(m.n)}<small>${m.p} cr, about ${Math.round(f.f[i])} sold</small>${(x=>x.length?`<small class="tired">${x.join(', ').replace(/, ([^,]*)$/,' and $1')} are bored of it</small>`:'')(here().sp.filter(k=>bored(k,m.l)>.06).map(k=>k+(k.endsWith('s')?'':'s')))}</button>`).join('')}${S.menu.length<4?'<button id="new">New burger<small>Invent something</small></button>':''}</div>
   <label><small><b>Name</b></small><input id="nm" maxlength="22" value="${esc(b.n)}"></label>
   <div class="lay" id="lay"><p>${im('top',48)}<span>Top bun</span>${b.l.length>1?'<small>Drag to reorder</small>':''}</p>${b.l.map((x,i)=>`<div class="ly" data-i="${i}">${im(x,48)}<span>${NAME(x)}</span><button class="rm" data-x="${i}" aria-label="Remove ${NAME(x)}">×</button><button class="grip" data-k="${i}" aria-label="Move ${NAME(x)}. Use the up and down arrow keys."><i></i></button></div>`).reverse().join('')}<p>${im('bun',48)}<span>Bun</span></p></div>
   <div><b>Add on top</b><div class="pal">${av.map(i=>`<button data-a="${i}" ${b.l.length>=6?'disabled':''}>${im(i,48)}<span>${NAME(i)}</span></button>`).join('')}</div></div>
-  ${taste(b)}<div class="card"><div class="who">${here().sp.map(k=>`<span>${im(k,40)}${k}${im(b.l.length?faceOf(appeal(k,b.l)):'bad',24)}${bored(k,b.l)>.06?`<small class="tired">${bored(k,b.l)>.18?'very bored':'getting bored'}</small>`:''}</span>`).join('')}</div>${here().sp.some(k=>bored(k,b.l)>.06)?'<p class="tnote">Eaten too often lately. Swap an ingredient to win them back, or wait a few days. A new order of the same layers fools nobody.</p>':''}</div>
+  ${taste(b)}<div class="card"><div class="who">${here().sp.map(k=>`<span>${im(k,40)}${k}${im(b.l.length?faceOf(appeal(k,b.l)):'bad',24)}${b.l.length?(w=>`<small${w<b.p?' class="tired"':''}>pays ${w} cr</small>`)(Math.round(worth(k,b,1))):''}${bored(k,b.l)>.06?`<small class="tired">${bored(k,b.l)>.18?'very bored':'getting bored'}</small>`:''}</span>`).join('')}</div>${here().sp.some(k=>bored(k,b.l)>.06)?'<p class="tnote">Eaten too often lately. Swap an ingredient to win them back, or wait a few days. A new order of the same layers fools nobody.</p>':''}</div>
   <div class="sum"><span>Price<small>Ingredients cost ${made(b)} cr</small></span>${step2('p',sel,b.p+' cr','price')}</div>
   ${S.fries?`<div class="sum"><span>Fries with sauce<small>Ingredients cost 2 cr, for every order</small></span>${step2('fp',0,S.fp+' cr','fries price')}</div>`:''}
   ${S.drinks?`<div class="sum"><span>Drinks<small>A cup costs 1 cr, for every drink</small></span>${step2('dp',0,S.dp+' cr','drinks price')}</div>`:''}
@@ -52,19 +59,19 @@ function plan(keep){
  const can=have('bun')>0&&S.menu.some(b=>b.l.length&&b.l.every(i=>have(i)>=b.l.filter(x=>x===i).length));
  $('foot').innerHTML=`<button class="go" id="open" ${S.day===1&&!can?'data-k="1"':can?'':'disabled'}>${can?(cost()?`Pay ${cr(cost())} and open`:'Open the grill'):S.day===1?'Stock up first':'Buy ingredients first'}</button>`;head();
 }
-const TIP={'Too expensive':'Trim a price, or leave out an ingredient nobody here likes.','Queue too long':'More people came than you could serve. Simpler burgers are quicker, or raise prices.','Waited too long':'Heat lamps keep the queue calmer.','Sold out':'Buy a little more than the forecast says.','Nothing they like':'Check the faces in the Menu tab and design something for them.','Wrong order':'Tap a burger to peel off a mistake, or a carton to empty it. Try the Slow belt if it feels rushed.','Fell off the belt':'Set the belt to Slow. There’s no shame in it.'};
+const TIP={'Too expensive':'Trim a price, or leave out an ingredient nobody here likes.','Queue too long':'More people came than you could serve. Simpler burgers are quicker, or raise prices.','Waited too long':'Heat lamps keep the queue calmer.','Sold out':'Buy a little more than the forecast says.','Nothing they like':'“Who you feed” in the Menu tab shows who your menu leaves out, and what they like. Or say yes when they ask for something of their own.','Wrong order':'Tap a burger to peel off a mistake, or a carton to empty it. Try the Slow belt if it feels rushed.','Fell off the belt':'Set the belt to Slow. There’s no shame in it.'};
 function bars(l,u=''){const m=Math.max(1,...l.map(x=>Math.abs(x[1])));return l.map(([k,v])=>`<div class="gr"><span>${k}</span><i style="width:${Math.abs(v)/m*100}%;${v<0?'background:#8a7aa8':''}"></i><b>${u?cr(v):v}</b></div>`).join('')}
 function night(){
  const net=S.hist.at(-1),why=Object.entries(D.why).sort((a,b)=>b[1]-a[1]);$('tabs').innerHTML='';
  $('body').innerHTML=`<h2>${D.over?'Station licence revoked':'Lights out'}</h2><div><div class="big">${net>0?'+':''}${cr(net)}</div><p>on day ${S.day-1}</p></div>
  <div>${[['Burgers served',D.sold],...(S.fries?[['With fries',D.fsold||0]]:[]),...(S.drinks?[['With a drink',D.dsold||0]]:[]),...(S.oven?[['With pie',D.psold||0]]:[]),['Best streak',D.top1],['Made perfectly',D.perfect],['Sales',cr(D.rev)],['Tips',cr(D.tips)],['Ingredients',cr(-D.spent)],['Docking rent',cr(-D.rent)]].map(r=>`<div class="sum"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
- ${why.length?`<div><b>Who you missed</b>${bars(why)}<p style="margin-top:8px">${TIP[why[0][0]]||''}</p></div>`:'<p>Not one lost customer. Suspicious.</p>'}
+ ${why.length?`<div><b>Who you missed</b>${bars(why)}<p style="margin-top:8px">${TIP[why[0][0]]||''}</p>${D.nk?`<p>Found nothing they liked: ${Object.entries(D.nk).sort((a,b)=>b[1]-a[1]).map(([k,n])=>n+' '+plural(k,n)).join(', ')}. The Menu tab shows what they like.</p>`:''}</div>`:'<p>Not one lost customer. Suspicious.</p>'}
  ${D.news.length?`<div class="card">${D.news.map(x=>`<p>${x}</p>`).join('')}</div>`:''}${D.rot?`<p>${D.rot} leftover ingredients spoiled. One of them waved.</p>`:''}${D.gift?`<div class="card"><p>The harbour computer mistook you for a charity and sent ${D.gift} cr.</p></div>`:''}
  ${D.over?`<div class="card"><p>You lasted ${S.day-1} days and took ${cr(S.earned)} in total. Best ever: ${cr(best(S.earned))}.</p></div>`:''}`;$('body').scrollTop=0;
  $('foot').innerHTML=D.over?'<button class="go" id="again">Start a new grill</button>':`<button class="go" id="next">${S.day===DAYS+1&&!S.endless?'See how the season went':'Next day'}</button>`;
 }
 function finale(){
- const g0=Object.keys(S.gear).reduce((a,k)=>a+GEAR[k].c,0),v=S.cash+g0,w=v/(S.st===2?1.5:1),r=w>=1500?['Galactic institution','Three species now claim to have invented you.']:w>=850?['Captain of the grill','Freighters reroute for lunch.']:w>=400?['Solid short-order cook','The belt respects you. Mostly.']:['Crumb collector','Everyone starts at the bottom bun.'];
+ const g0=Object.keys(S.gear).reduce((a,k)=>a+GEAR[k].c,0),v=S.cash+g0,w=v/(S.st===2?1.8:1)/1.3,r=w>=1500?['Galactic institution','Three species now claim to have invented you.']:w>=850?['Captain of the grill','Freighters reroute for lunch.']:w>=400?['Solid short-order cook','The belt respects you. Mostly.']:['Crumb collector','Everyone starts at the bottom bun.'];
  $('tabs').innerHTML='';$('body').innerHTML=`<h2>${r[0]}</h2><p>${r[1]}</p><div><div class="big">${cr(v)}</div><p>after ten days: ${cr(S.cash)} in cash and ${cr(g0)} of kitchen gear. Longest streak: ${S.bestRun}.</p></div><div>${bars(S.hist.slice(0,DAYS).map((v,i)=>['Day '+(i+1),v]),1)}</div><div class="card"><p>In endless mode the rent keeps climbing. You’re out when you can’t pay it, or when your reputation drops below 10%.</p></div>`;
  $('foot').innerHTML='<div style="display:grid;gap:10px"><button class="go" id="endless">Keep the grill open</button><button id="again">Start over</button></div>';head();
 }
@@ -123,12 +130,14 @@ const unask=()=>{if(!asked)return;clearTimeout(askT);asked=0;$('anew').textConte
 $('anew').onclick=()=>{if(!S.begun)return;if(!asked){asked=performance.now();held=phase==='day'&&!paused;if(held){paused=true;D.hand=null;D.braking=false}$('anew').textContent='Sure?';$('anew').classList.add('ask');note='Tap “Sure?” to wipe this run and start a new game.';noteT=5;head();askT=setTimeout(unask,5000);return}
  if(performance.now()-asked<400)return;unask();snd('ok');restart()};
 addEventListener('pointerdown',e=>{if(asked&&!e.target.closest?.('#anew'))unask()},true);
+$('ay').onclick=()=>{if(D&&!paused)askYes()};$('an').onclick=()=>{if(D&&!paused)askNo()};
 $('pause').onclick=()=>{paused=!paused;if(D){D.hand=null;D.braking=false}$('pause').className=paused?'on':''};
 $('snd').onclick=()=>openSound($('smenu').hidden);
 $('pace').onclick=e=>{const b=e.target.closest('button');if(b){S.pace=+b.dataset.s;for(const q of $('pace').children)q.setAttribute('aria-pressed',q===b)}};
 {const b=$('brake'),on=v=>{if(D)D.braking=v&&D.brake>.04};b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}on(true)};b.onpointerup=b.onpointercancel=()=>on(false);b.oncontextmenu=e=>e.preventDefault();
 addEventListener('keydown',e=>{if(phase!=='day'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),t=live1()[0],ft=live1().find(x=>x.fr&&!frOk(x)),dt=live1().find(x=>x.dr&&!drOk(x));
  if(k===' '&&!$('brake').hidden){e.preventDefault();if(!e.repeat)on(true);return}if(e.repeat||paused)return;
+ if(D.ask&&(k==='y'||k==='n')){k==='y'?askYes():askNo();return}
  if(k==='g')setLook(look==='modern'?'retro':'modern');
  else if(/^[0-9]$/.test(k)){const i=BG.bins[(+k+9)%10];if(!i)return;if(i.i==='patty'&&S.grill){const w=t&&wants(t)==='patty'?t.od[t.lay.length]:-1,q=w<0?-1:D.grill.findIndex(p=>p&&done(p)>0&&done(p)<4&&(!w||done(p)===w));if(q>=0){if(put1(t,'patty',done(D.grill[q]))){D.grill[q]=null;D.act=.3}}else lay1(D.grill.indexOf(null))}else if(t&&grab(i.i)){put1(t,i.i);D.act=.3}}
  else if(k==='f'&&S.grill){let m=-1;D.grill.forEach((p,i)=>{if(p&&(m<0||p.s[p.u]>D.grill[m].s[D.grill[m].u])&&!p.fl)m=i});if(m>=0)flip(m)}

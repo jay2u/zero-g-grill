@@ -6,6 +6,8 @@ How Zero-G Grill works and why, for anyone adding to it. Ideas that aren't built
 
 - Inspired by the burger job in Space Quest IV, and a sibling to JW's game Sour Hour.
 - A full management sim. Customers order, you build the order on a conveyor belt with drag and drop, and a layer snaps on when you drop it close enough. You buy kitchen upgrades and design your own menu. A season lasts ten days, then the game carries on without end.
+- A shift is open for 160 seconds (115 until 18 December 2026). It has a shape: a quiet opening, a lunch rush, a lull and a smaller dinner rush. Day 1 has no rush, because that's where you learn the game.
+- A new game starts with 120 cr and three burgers: The Regular (patty, cheese, onion, lettuce), Garden Variety and Cheese Dream, a cheap one for Zibs. Every species at every station has something from day 1. Onion is on sale from day 1.
 - A run-down diner on a space station, with dry humour and no narrator.
 - Two looks: **old skool**, an isometric pixel look drawn with Canvas 2D, and **modern**, a glossy food-commercial look drawn with Three.js.
 - **The timing must be playable for a person, on a phone too.** Any new timing gets checked with the simulated players.
@@ -44,9 +46,12 @@ You pick a station when you start a new game, and it stays for the whole game. A
 - **Reputation** mostly decides how many people come in. It only changes what they're willing to pay a little: about 7% between 60% and 100%.
 - **Boredom** is kept per species and per burger. A burger counts as its kind plus its set of ingredients, so changing the order of the layers doesn't reset it. Changing an ingredient does. Each sale adds 0.035, up to 0.32, and it wears off by 0.07 a day. The Menu tab shows who is bored of which burger.
 - **Walk-outs say why they left:** sold out, bored of the menu, too expensive, nothing they like, or a full queue (four people). The end-of-day report counts each reason.
+- **Who you feed:** the Menu tab shows each species with their best burger, or what they like when the menu has nothing for them. In the burger editor, each species shows what a typical customer would pay. The day report lists the species who found nothing.
+- **Off-menu requests:** from day 2, a customer who finds nothing they like may ask for a burger of their own, made of what they like and what's in stock, at about 92% of what it's worth to them. A box shows it with Make it and No thanks (Y and N on a keyboard). Nobody answers within 8 seconds, and they leave.
+- **Coming back:** when the queue is full, about half of the people come back once, 22 to 36 seconds later.
 - **The first visitor on day one** always wants something from the menu, so the first order comes within a few seconds.
 
-What the simulated players taught us: a full queue is the most common reason to walk out, at 2 to 5 people a day. A high reputation makes it worse, because more people come in.
+What the simulated players taught us: a full queue is the most common reason to walk out, now 6 to 10 people a day. It means more people want to eat than you can serve: raise your prices, make simpler burgers or buy upgrades. Before 18 December, two of the five species found nothing on the starting menu (Units and Zibs), at about 3 people a day.
 
 ## Balance
 
@@ -54,11 +59,11 @@ Results from the simulated players with the full kitchen. Median cash after ten 
 
 | Station | Slow | Average | Quick |
 |---|---|---|---|
-| Rust Belt | 360 | 806 | 1640 |
-| Frostbite Dock | 398 | 731 | 1397 |
-| Casino Nova | 276 | 1010 | 2835 |
+| Rust Belt | 486 | 1190 | 2684 |
+| Frostbite Dock | 691 | 1298 | 2570 |
+| Casino Nova | 662 | 1848 | 4991 |
 
-Between 85% and 99% of orders were perfect. The numbers come from before the dessert oven and order screen were added. Run `test/bot.js` again after any change to timing or prices.
+That's with the 160-second shift of 18 December 2026. Burgers sold per day: about 9 for a slow player, 11 for an average one and 14 to 16 for a quick one. Between 94% and 100% of orders were perfect. The end-of-season titles need 30% more money than before (and 1.8 times that at Casino Nova), so they're about as hard to get as with the shorter shift. Run `test/bot.js` again after any change to timing or prices.
 
 ## The installable app
 

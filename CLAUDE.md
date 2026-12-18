@@ -31,7 +31,7 @@ Run `npm install` once. Build first, then run the tests from the top folder:
 
 - `node test/bot.js` runs the simulated players without a browser. `ST=1` or `ST=2` picks a station, `SCR=1` adds the order screen, and `KIT='[[1,1,1,1,1]]'` gives a list of kitchens to try, each switching the grill, fries, drinks, plate washer and oven.
 - `node test/play2.js` plays a day with the mouse, and `node test/touch.js` with touch.
-- `node test/mig.js` checks that old saves still load. `node test/why.js` checks the walk-out reasons. `node test/pwa.js` checks installing and offline play.
+- `node test/mig.js` checks that old saves still load. `node test/why.js` checks the walk-out reasons, `node test/ask.js` the off-menu requests. `node test/pwa.js` checks installing and offline play.
 
 ## Shipping
 

@@ -10,6 +10,10 @@ Picked by JW on 18 December 2026. It comes first because it solves the lack of r
 - Every station so far becomes a choice, and so will the mixer and the toaster later.
 - You plan around the day ("Gloops are coming, bring the fryer"). This pairs well with the daily forecast below.
 
+## Built on 18 December 2026
+
+A longer shift with a lunch rush, a fairer start, the "Who you feed" overview with price limits, and off-menu requests. See DESIGN.md.
+
 ## Ideas from 18 December 2026
 
 JW likes all of these. Claude recommended the loadout first, then the daily forecast, with events as a quick win.
