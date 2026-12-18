@@ -62,6 +62,22 @@ You pick a station when you start a new game, and it stays for the whole game. A
 | Frostbite Dock | Stock never spoils and hot combos count double. Queues are 15% less patient. The grill heats at 72% of normal speed, so the window for rare patties is long enough for a person, and the belt gives 12% more time when you grill yourself. | Flurf, two metres of white fur, replaces Quill | frost cap, 2 cr | "Slow thaw": frost cap right on the patty | Old Morten. Wish: frost cap right on a patty. Favour: tips go up by 30%. |
 | Casino Nova | People pay 15% more and tip double. Rent is 2.5 times as high and mistakes cost 50% more reputation. End-of-season titles need 1.5 times the money. | Drift, a floating jellyfish in a top hat, replaces Hauler | moon truffle, 4 cr | "High roller": moon truffle touching cheese | Madame Umbra. Wish: five layers or more, all different, for at least 16 cr. Favour: people pay a little more. |
 
+## The line-up
+
+Five species are in port at a time, out of a bigger pool, so the screens stay five across.
+
+| Species | Purse | Likes | What it takes | Regular |
+|---|---|---|---|---|
+| Vant | 24 | lettuce, tomato | Stacks of 6 layers. | Envoy Ilsabet: six layers with lettuce touching tomato. Favour: mistakes cost half the reputation. |
+| Morrow | 22 | onion, tomato, pie | Pays in full only for a perfect order. Slow and patient. | Old Grandshell: onion touching tomato, no patty or bacon. Favour: perfect orders earn 1 cr more. |
+| Skrit | 13 | pickle, onion | 3 layers, very impatient. | none |
+
+- Vant and Morrow are wealthy: a wrong order or a walk-out from the queue costs double reputation.
+- Days 1 to 3 keep the station's own five. The line-up changes on days 4, 7 and 10, then every 3 days. Two leave and two arrive, newcomers not yet seen first. Flurf and Drift never leave their station.
+- The evening report says who arrives and who leaves. Only crowds of species in port can happen, and each newcomer has a crowd of its own.
+- **Easy going** is a switch on the new-game screen: changes on days 4 and 8 (then every 4), no double reputation hit, a queue that waits 25% longer, rent 20% lower, the replicator at 1.5 times the price, and a best score of its own.
+- Games saved before this keep their five species.
+
 ## Customers
 
 - **Reputation** mostly decides how many people come in. It only changes what they're willing to pay a little: about 7% between 60% and 100%.
@@ -76,15 +92,16 @@ What the simulated players taught us: a full queue is the most common reason to 
 
 ## Balance
 
-Results from the simulated players. Median cash after ten days, in credits, from the lowest to the highest of the ten possible picks:
+Results from the simulated players, with the grill, fries and drinks on the counter every day. Median cash after ten days, in credits, at Rust Belt / Frostbite Dock / Casino Nova:
 
-| Station | Slow | Average | Quick |
-|---|---|---|---|
-| Rust Belt | 624 to 845 | 1059 to 1433 | 2182 to 2815 |
-| Frostbite Dock | 583 to 798 | 1028 to 1362 | 1945 to 2641 |
-| Casino Nova | 632 to 988 | 1357 to 1967 | 3930 to 4972 |
+| Player | Normal | Easy going |
+|---|---|---|
+| Beginner | 396 / 457 / 326 | 490 / 556 / 552 |
+| Slow | 722 / 721 / 712 | 810 / 840 / 902 |
+| Average | 1202 / 1217 / 1585 | 1288 / 1302 / 1702 |
+| Quick | 2829 / 2712 / 4755 | 2874 / 2810 / 5142 |
 
-The simulated players keep the same three stations for all ten days, so this doesn't measure how much a clever daily swap is worth.
+The simulated players don't change their menu for newcomers (except to please a regular, for the quick ones), so a person who does should do better.
 
 That's with the 160-second shift of 18 December 2026. With three stations on the counter, a slow player sells about 9 to 11 burgers a day, an average one 11 to 13 and a quick one 14 to 17. A beginner, slower still and leaving menu and prices alone, loses money on up to a third of late days at Rust Belt and near half at Casino Nova, but still ends ten days ahead. The end-of-season titles need 30% more money than before (and 1.8 times that at Casino Nova), so they're about as hard to get as with the shorter shift. Run `test/bot.js` again after any change to timing or prices.
 

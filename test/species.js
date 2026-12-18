@@ -1,0 +1,10 @@
+/* the line-up: when it changes, who leaves and arrives, crowds that follow it, easy going, and old games left alone */
+const fs=require('fs');const mk=()=>new Function('document','matchMedia','localStorage',fs.readFileSync(__dirname+'/../2-sim.js','utf8')+';function ui(){};return{get S(){return S},set S(v){S=v},get D(){return D},fresh,fill,openDay,endDay,turnDay,port,crowdOf,rent,price,REPX,STN,NEWSP,own,step}')({},()=>({matches:true}),{getItem(){return null},setItem(){}});
+let bad=0;const want=(n,ok,v='')=>{if(!ok)bad++;console.log(ok?'   ':'ERR ',n,v)};
+for(const easy of[false,true])for(let st=0;st<3;st++){const G=mk();G.S=G.fresh(true,true,true,true,st,true);G.S.begun=1;G.S.easy=easy;G.S.seed=st*31+7;const days=[],seen=new Set(G.port()),own=G.own();let crowdsOk=true,ownStays=true,two=true;
+ for(let d=1;d<=13;d++){G.S.day=d;const was=[...G.port()],c=G.crowdOf(d);if(Object.keys(c.w).some(k=>!was.includes(k)))crowdsOk=false;
+  G.openDay();G.D.t=999;G.D.ppl=[];G.D.trays=[];G.endDay();const now=G.port();if(now.join()!==was.join()){days.push(G.S.day);if(now.filter(k=>!was.includes(k)).length!==2)two=false;if(own&&!now.includes(own))ownStays=false;now.forEach(k=>seen.add(k))}}
+ const tag=`${easy?'easy':'normal'} station ${st}:`;want(tag+' changes on',days.join()===(easy?'4,8,12':'4,7,10,13'),days.join());want(tag+' two swap each time',two);want(tag+' own species stays',ownStays);want(tag+' every newcomer came this season',G.NEWSP.every(k=>seen.has(k)));want(tag+' crowds only of who is in port',crowdsOk)}
+{const G=mk();G.S=G.fresh();G.S.begun=1;const r=G.rent(4),p=G.REPX();G.S.easy=true;want('easy rent is 20% lower',Math.abs(G.rent(4)-r*.8)<1e-9);want('easy replicator 1.5 instead of 2',p===2&&G.REPX()===1.5)}
+{const G=mk();const old=JSON.parse(JSON.stringify(G.fresh()));delete old.port;delete old.seen;delete old.rot;old.begun=1;old.day=3;G.S=G.fill(old);want('old game keeps its five',G.port().join()===G.STN[0].sp.join());G.S.day=4;want('and never rotates',!G.turnDay(4)&&!G.turnDay(7))}
+process.exitCode=bad?1:0;
