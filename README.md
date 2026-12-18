@@ -81,3 +81,4 @@ Tests live in `test/` and run from the top folder after building:
 
 - `node test/bot.js` runs the simulated players, without a browser. `ST=1` or `ST=2` picks a station, `SCR=1` gives them the order screen.
 - `test/play2.js` plays a whole day with the mouse, `test/touch.js` with touch, and `test/pwa.js` checks installing, offline play and updates.
+- `test/why.js` sends in customers who should walk out for each reason, and checks what they say.
