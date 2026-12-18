@@ -109,8 +109,8 @@ const rent=d=>(d<=DAYS?8+d*3:38+(d-DAYS)*11)*(S.perk.thrace?.7:1)*(S.st===2?2.5:
 function trend(d=S.day){if(d<3)return null;const p=Math.floor((d-3)/3),r=rngOf(S.seed*3+p*77),a=open4(3+p*3).filter(i=>i!=='patty'),hot=pick(r,a);return{hot,cold:pick(r,a.filter(i=>i!==hot)),till:5+p*3}}
 /* species tire of the same ingredients, whatever you call the burger */
 const sig=(k,l)=>k+'|'+[...new Set(l)].sort().join(),bored=(k,l)=>S.tired[sig(k,l)]||0;
-function appeal(sp,l){const w=WHO[sp].w,seen={},t=trend();let a=.2;for(const i of l){const v=w[i]||0;a+=seen[i]?v*.3:v;seen[i]=1}for(const c of combos(l))a+=comboV(c);if(t){if(seen[t.hot])a+=.15;if(seen[t.cold])a-=.1}return clamp(a-.07*Math.abs(l.length-WHO[sp].i)-bored(sp,l),0,1)}
-const worth=(sp,b,k=1)=>WHO[sp].b*k*(.45+.75*appeal(sp,b.l))*(.91+S.rep*.0018)*(S.st===2?1.15:1)*(S.perk.umbra?1.07:1);
+function appeal(sp,l,fresh){const w=WHO[sp].w,seen={},t=trend();let a=.2;for(const i of l){const v=w[i]||0;a+=seen[i]?v*.3:v;seen[i]=1}for(const c of combos(l))a+=comboV(c);if(t){if(seen[t.hot])a+=.15;if(seen[t.cold])a-=.1}return clamp(a-.07*Math.abs(l.length-WHO[sp].i)-(fresh?0:bored(sp,l)),0,1)}
+const worth=(sp,b,k=1,fresh)=>WHO[sp].b*k*(.45+.75*appeal(sp,b.l,fresh))*(.91+S.rep*.0018)*(S.st===2?1.15:1)*(S.perk.umbra?1.07:1);
 const visits=()=>.7+S.rep*.006+(S.gear.neon?.25:0)+(S.perk.pim?.14:0);
 const gap=()=>Math.max(6.4,10.4-.3*S.day)*(S.gear.belt?.84:1)*(S.grill?1.06:1)*(S.fries?1.06:1)*(S.drinks?1.04:1)/visits();
 /* [how often they want one, favourites first, how often with ice] */
@@ -136,6 +136,12 @@ function openDay(){
 const DOOR=[-84,22],QX=i=>[-16-i*18,9],PX=i=>[8+i*19,9];
 const blame=k=>D.why[k]=(D.why[k]||0)+1,say=(t,s=4)=>{D.msg=t;D.msgT=s},react=(p,m)=>{p.mood=m;p.mt=2.4};
 const pattiesOut=()=>D.grill.filter(q=>q&&done(q)<4).length;
+/* why somebody walked out, and what they say about it. Checked in order: what would have changed their mind */
+const short=b=>{const q={bun:1};for(const i of b.l)q[i]=(q[i]||0)+1;for(const t of D.trays)if(!t.fly){for(const i of t.ord)if(i!=='top'&&q[i]!==undefined)q[i]+=1;for(const i of t.lay)if(q[i]!==undefined&&t.ord.includes(i))q[i]-=1}return Object.keys(q).find(i=>S.stock[i]+(i==='patty'?pattiesOut():0)+(making(i)?REPN:0)<q[i])};
+function whyNot(p){const m=S.menu.filter(b=>b.l.length),ok=(b,k=p.k,f)=>worth(p.kind,b,k,f)>=b.p;let b=m.find(b=>ok(b)&&!inStock(b));if(b)return['Sold out',`${who(p)}: “No ${NAME(short(b)).toLowerCase()}? Then no ${b.n}.”`];
+ b=m.find(b=>inStock(b)&&ok(b,p.k,1));if(b)return['Bored of the menu',`${who(p)}: “The ${b.n} again? Had it yesterday.”`];
+ b=m.filter(b=>inStock(b)&&appeal(p.kind,b.l)>=.4).sort((a,c)=>worth(p.kind,c,p.k)-c.p-(worth(p.kind,a,p.k)-a.p))[0];if(b)return['Too expensive',`${who(p)}: “${b.p} cr for the ${b.n}? I’ll pass.”`];
+ return['Nothing they like',`${who(p)}: “Nothing here for a ${p.kind}.”`]}
 const inStock=b=>{const q={bun:1};for(const i of b.l)q[i]=(q[i]||0)+1;for(const t of D.trays)if(!t.fly){for(const i of t.ord)if(i!=='top'&&q[i]!==undefined)q[i]+=1;for(const i of t.lay)if(q[i]!==undefined&&t.ord.includes(i))q[i]-=1}return Object.keys(q).every(i=>S.stock[i]+(i==='patty'?pattiesOut():0)+(making(i)?REPN:0)>=q[i])};
 function choose(p){let m=-1,w=-1;if(p.reg){S.menu.forEach((b,k)=>{if(b.l.length&&p.reg.ok(b.l,b.p)&&inStock(b)){const v=worth(p.kind,b,1);if(v>m){m=v;w=k}}});return w}S.menu.forEach((b,k)=>{if(!b.l.length||!inStock(b))return;const v=worth(p.kind,b,p.k)-b.p;if(v>m&&v>=0){m=v;w=k}});return w}
 /* what goes next to the burger, decided in the queue so the order screen can tell. Two extras at most, for everyone's sake */
@@ -259,7 +265,7 @@ function step(dt){
  for(const q of D.grill)if(q){const a=q.s[q.u];q.s[q.u]=Math.min(S.gear.burner?BURN-.1:99,a+dt*(S.st===1?.72:1));for(const x of[SIDE[1],BURN-4])if(a<x&&q.s[q.u]>=x&&!(x>9&&S.gear.burner))snd(x>9?'warn':'ding')}for(let i=0;i<D.fry.length;i++)if(D.fry[i]){const a=D.fry[i];D.fry[i]+=dt;if(a<GOLD&&D.fry[i]>=GOLD)snd('ding');if(a<DARK-4&&D.fry[i]>=DARK-4)snd('warn')}
  for(const p of[...D.ppl]){
   if(p.mt>0)p.mt-=dt;
-  if(p.st==='look'){if(walk(p,-58,24,dt)){p.st='out';if(p.reg){react(p,'meh');say(`${p.reg.n}: “Nothing for me?” (${p.reg.w})`,7);D.news.push(`${p.reg.n} found nothing suitable. The wish: ${p.reg.w}`)}else if(p.full){blame('Queue too long');react(p,'meh')}else{const any=S.menu.some(b=>b.l.length&&worth(p.kind,b,p.k*1.35)>=b.p&&inStock(b)),so=S.menu.some(b=>b.l.length&&!inStock(b));blame(any?'Too expensive':so?'Sold out':'Nothing they like');react(p,any?'price':'bad')}}}
+  if(p.st==='look'){if(walk(p,-58,24,dt)){p.st='out';if(p.reg){react(p,'meh');say(`${p.reg.n}: “Nothing for me?” (${p.reg.w})`,7);D.news.push(`${p.reg.n} found nothing suitable. The wish: ${p.reg.w}`)}else if(p.full){blame('Queue too long');react(p,'meh');if(!(D.msgT>1.2))say(`${who(p)}: “${pick(D.r,['Four in the queue? I’ll eat at home.','I’m not queueing behind a Gloop.','Busy place. Next time, maybe.'])}”`,2.6)}else{const[k,t]=whyNot(p);blame(k);react(p,k==='Too expensive'?'price':k==='Bored of the menu'?'meh':'bad');if(!(D.msgT>1.2))say(t,2.6)}}}
   else if(p.st==='in'){const i=D.q.indexOf(p),[x,y]=QX(i);p.here=walk(p,x,y,dt);if(p.here){p.dir=i?[1,0]:UP;if(!i)order(p)}
    if(p.st==='in'){p.pat-=dt*(p.here&&!i?.5:1);if(p.pat<=0){D.q.splice(i,1);p.st='out';S.rep-=1.5;blame('Waited too long');react(p,'bad');say(`${who(p)} gave up and will eat a vending machine instead.`);snd('bad')}}}
   else if(p.st==='wait'){const[x,y]=PX(p.slot);if(walk(p,x,y,dt))p.dir=UP}

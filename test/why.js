@@ -1,0 +1,9 @@
+/* walk-outs say why: sold out, bored, too expensive, nothing they like. And the menu tab shows boredom */
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});p.on('pageerror',e=>console.log('ERR',e.message));await p.route(/fonts\.g/,r=>r.fulfill({path:'fonts.css',contentType:'text/css'}));
+await p.goto('file://'+__dirname+'/../index.html#test');await p.waitForTimeout(300);await p.click('#begin');
+const run=(name,set)=>p.evaluate(([name,set])=>{const S=T.S;S.day=4;S.rep=95;S.menu=[{n:'Big Rust',l:['patty','cheese','lettuce'],p:12}];S.tired={};T.openDay();for(const k in S.stock)S.stock[k]=20;eval(set);const out=[];T.D.next=99;for(let n=0;n<6;n++){T.spawnFor?0:0;T.D.next=0;T.tick(1/30);for(let i=0;i<30*14;i++){T.tick(1/30);if(T.D.msg&&!out.includes(T.D.msg))out.push(T.D.msg)}T.D.q=[];T.D.trays=[]}return name+' | why: '+JSON.stringify(T.D.why)+'\n   '+out.filter(m=>/“/.test(m)).slice(0,3).join('\n   ')},[name,set]);
+console.log(await run('sold out','S.stock.cheese=0;T.D.rep=[]'));
+console.log(await run('bored',"for(const k of T.here().sp)S.tired[k+'|cheese,lettuce,patty']=.32;S.menu[0].p=12"));
+console.log(await run('too expensive','S.menu[0].p=19'));
+console.log(await run('nothing they like',"S.menu=[{n:'Onion tower',l:['onion','onion','pickle','onion'],p:9}]"));
+await p.evaluate(()=>{T.D.t=999;T.D.ppl=[];T.D.trays=[];T.D.reg=null;T.tick(.05)});await p.waitForTimeout(300);await p.click('#next');await p.evaluate(()=>{const S=T.S;S.menu=[{n:'Big Rust',l:['patty','cheese','lettuce'],p:12},{n:'Plain Jane',l:['patty'],p:8}];S.tired={'Hauler|cheese,lettuce,patty':.25,'Unit|cheese,lettuce,patty':.1,'Zib|patty':.08};T.ui()});for(const [s,f] of [['.menu','why1.png'],['.who','why2.png']]){await p.locator(s).scrollIntoViewIfNeeded();await p.screenshot({path:f})};await b.close()})()
