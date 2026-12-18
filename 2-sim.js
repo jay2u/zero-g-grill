@@ -175,8 +175,8 @@ function order(p){
 /* ---------- the belt ---------- */
 const wants=t=>t.lay.length<t.ord.length?t.ord[t.lay.length]:null;
 const right=t=>t.lay.every((v,i)=>v===t.ord[i]&&t.dn[i]!==4);
-/* doneness counts the side that has had least heat, so after flipping there is no rush until it burns */
-const SIDE=[2,4,7],BURN=21,done=q=>Math.max(q.s[0],q.s[1])>BURN?4:SIDE.filter(x=>Math.min(q.s[0],q.s[1])>=x).length;
+/* doneness grows with the heat of both sides together, once both have had some; one side too hot burns it */
+const SIDE=[2,5,8],BURN=21,HEAT=20,done=q=>Math.max(q.s[0],q.s[1])>BURN?4:Math.min(q.s[0],q.s[1])<SIDE[0]?0:SIDE.filter(x=>q.s[0]+q.s[1]>=2*x).length;
 const frOk=t=>!t.fr||t.fr.n>=2&&t.fr.got.length===t.fr.s.length&&t.fr.s.every(i=>t.fr.got.includes(i)),frBad=t=>t.fr&&t.fr.got.some((i,k)=>!t.fr.s.includes(i)||t.fr.got.indexOf(i)!==k);
 const drOk=t=>!t.dr||t.dr.cup===t.dr.k&&!!t.dr.gi===t.dr.ice,drBad=t=>t.dr&&(t.dr.cup&&t.dr.cup!==t.dr.k||t.dr.gi&&!t.dr.ice);
 const piOk=t=>!t.pi||!!t.pi.got,ready=t=>t.lay[t.lay.length-1]==='top'&&frOk(t)&&drOk(t)&&piOk(t);

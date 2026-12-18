@@ -21,7 +21,7 @@ How Zero-G Grill works and why, for anyone adding to it. Ideas that aren't built
 
 Each station can be switched on or off at the start of a game. With everything on, the belt runs slower to make up for it.
 
-- **Grill:** you grill patties yourself, and some species want them rare.
+- **Grill:** you grill patties yourself, and from day 3 customers ask for rare, medium or well done. Doneness grows with the heat of both sides together, once each side has had some, so the longer a patty lies, the more done it gets. You have to flip it once, and it burns when one side gets too hot. The read-out turns red just before that. (Until 18 December 2026 the least-cooked side decided, so flipping early capped the doneness and well done was nearly impossible.)
 - **Fries:** deep fry, fill a container, scoop into cartons and add sauces.
 - **Drinks**
 - **Plate washer:** it sits in the counter row, not on the wall, because the order tickets pass over the wall.
