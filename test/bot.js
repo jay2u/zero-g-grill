@@ -2,7 +2,7 @@
 const fs=require('fs');const src=fs.readFileSync(__dirname+'/../2-sim.js','utf8');
 const mk=new Function('document','matchMedia','localStorage',src+`;function ui(){};
 return{get S(){return S},set S(v){S=v},get D(){return D},get phase(){return phase},fresh,fill,openDay,step,need,forecast,live1,wants,right,put1,peel,grab,setB(b){basket=b},price,GEAR,ING,IDS,travel,open4,lay1,flip,done,basket1,side,frOk,drOk,drink,tap1,DRINKS,wash1,GOLD,DARK,oven1,slice,BAKE,CHAR,regOf,combos,appeal,crowdOf,SIDE,BURN,REG,trend,askYes}`);
-const P={slow:{lag:3.5,d:2.5,s:.5,read:1.8,err:.05,pace:0,smart:0},average:{lag:2.4,d:1.7,s:.35,read:1.2,err:.03,pace:1,smart:0},averageSmart:{lag:2.4,d:1.7,s:.35,read:1.2,err:.03,pace:1,smart:1},quick:{lag:1.4,d:1.2,s:.25,read:.8,err:.015,pace:2,smart:1}};
+const P={fluster:{lag:8,d:4.6,s:1.3,read:4,err:.13,pace:1,smart:0},slow:{lag:3.5,d:2.5,s:.5,read:1.8,err:.05,pace:0,smart:0},average:{lag:2.4,d:1.7,s:.35,read:1.2,err:.03,pace:1,smart:0},averageSmart:{lag:2.4,d:1.7,s:.35,read:1.2,err:.03,pace:1,smart:1},quick:{lag:1.4,d:1.2,s:.25,read:.8,err:.015,pace:2,smart:1}};
 const order=['burner','dishes','soda','steam','fryer','neon','brake','lamps','fridge','belt'];
 function run(name,seed,grill,fries,drinks,plates,oven,days=10,st=+(process.env.ST||0),scr=+(process.env.SCR||0)){
  const h=P[name],G=mk({},()=>({matches:true}),{getItem(){return null},setItem(){}}),R=(()=>{let s=seed*9301+7;return()=>(s=(s*16807)%2147483647)/2147483647})(),n=()=>{let a=0;for(let i=0;i<6;i++)a+=R();return(a-3)/.707};

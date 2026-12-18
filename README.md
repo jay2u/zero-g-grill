@@ -19,7 +19,7 @@ Switch at any moment between **old skool**, hand-placed pixel art that would fee
 | Frostbite Dock | Casino Nova |
 |---|---|
 | ![Frostbite Dock](docs/modern-frostbite-dock.jpg) | ![Casino Nova](docs/modern-casino-nova.jpg) |
-| An ice moon with northern lights. Stock never spoils, but the grill heats slowly and Flurfs want their patties rare. | A gilded diner above a neon city. Customers pay more and tip double, but the rent is steep and mistakes get talked about. |
+| An ice moon with northern lights. Stock never spoils, but the grill heats slowly and Flurfs want their patties rare. | A gilded diner above a neon city. Customers pay more and tip double, but the rent is higher and mistakes get talked about. |
 
 Rust Belt, the original diner, is where it all started. Each station has its own customers, local ingredient, regular with a wish, and pie.
 

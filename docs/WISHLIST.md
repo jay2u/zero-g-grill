@@ -28,6 +28,18 @@ JW likes all of these. Claude recommended the loadout first, then the daily fore
 - **Campaign:** start at Rust Belt, win a season to unlock the next station, and carry some upgrades over.
 - **Daily challenge:** the same game for everyone each day, with your best result saved.
 
+## Parked: cleaning up the code, with Vite
+
+Parked on 18 December 2026. JW wants code that several people, not just Claude, can work on, so the project can be open sourced, with fewer magic numbers.
+
+Settled in the first round of discussion:
+
+- **Approach:** step by step. Vite first with no change in behaviour, then split into modules, then reformat and name the numbers, with the tests passing after every step.
+- **Language:** plain JavaScript with JSDoc types, checked by the TypeScript compiler.
+- **Style:** readable names, with Prettier and ESLint. This replaces the compact style that CLAUDE.md asks for, once the work starts.
+
+Still to discuss: the Vite setup and what it builds, the module layout, where the magic numbers go, tests, and what open sourcing needs (contributing guide, automated checks, what's in the git history).
+
 ## Parked: gravity lever
 
 Picked by JW on 17 December 2026 as next up, and parked on 18 December 2026 for a while longer.

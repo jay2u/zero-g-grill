@@ -60,7 +60,7 @@ You pick a station when you start a new game, and it stays for the whole game. A
 |---|---|---|---|---|---|
 | Rust Belt | none, the original diner | five species | | | |
 | Frostbite Dock | Stock never spoils and hot combos count double. Queues are 15% less patient. The grill heats at 72% of normal speed, so the window for rare patties is long enough for a person, and the belt gives 12% more time when you grill yourself. | Flurf, two metres of white fur, replaces Quill | frost cap, 2 cr | "Slow thaw": frost cap right on the patty | Old Morten. Wish: frost cap right on a patty. Favour: tips go up by 30%. |
-| Casino Nova | People pay 15% more and tip double. Rent is 2.5 times as high and mistakes cost 50% more reputation. End-of-season titles need 1.5 times the money. | Drift, a floating jellyfish in a top hat, replaces Hauler | moon truffle, 4 cr | "High roller": moon truffle touching cheese | Madame Umbra. Wish: five layers or more, all different, for at least 16 cr. Favour: people pay a little more. |
+| Casino Nova | People pay 15% more and tip double. Rent is 1.5 times as high and mistakes cost 50% more reputation. End-of-season titles need twice the money. | Drift, a floating jellyfish in a top hat, replaces Hauler | moon truffle, 4 cr | "High roller": moon truffle touching cheese | Madame Umbra. Wish: five layers or more, all different, for at least 16 cr. Favour: people pay a little more. |
 
 ## The line-up
 
@@ -92,18 +92,45 @@ What the simulated players taught us: a full queue is the most common reason to 
 
 ## Balance
 
-Results from the simulated players, with the grill, fries and drinks on the counter every day. Median cash after ten days, in credits, at Rust Belt / Frostbite Dock / Casino Nova:
+The yardstick is a person juggling three stations. The "flustered" simulated player reacts late, does one thing at a time and gets one in eight ingredients wrong. Before 18 December 2026 that player ran out of money at every station: down to the bail-out floor within ten days, losing money on 81 to 100% of late days and left with too little to restock. These numbers changed together:
+
+| Rule | Before | Now |
+|---|---|---|
+| Rent on day d | 8 + 3d | 5 + 1.5d |
+| Rent at Casino Nova | 2.5 times | 1.5 times |
+| Starting menu prices | 13, 11, 10 | 16, 14, 13 |
+| Patty, bacon, truffle | 3, 3, 4 cr | 2, 2, 3 cr |
+| A queue's patience | | 40% longer |
+| Belt travel time | | 35% longer |
+| Bail-out tops the till up to | 25 cr | 90 cr (25 in endless) |
+| Reputation lost: walk-out, half-paid order, unpaid order | 1.5, 2, 4 | 0.7, 1, 2 |
+| Casino Nova and a wealthy customer | multiplied | the larger of the two |
+| Lowest reputation in the ten days | 0 | 25 (0 in endless) |
+
+Results from the simulated players over 20 seasons each, with the grill, fries and drinks on the counter every day, including the rewards for skill below. Average cash after ten days, in credits, at Rust Belt / Frostbite Dock / Casino Nova:
 
 | Player | Normal | Easy going |
 |---|---|---|
-| Beginner | 396 / 457 / 326 | 490 / 556 / 552 |
-| Slow | 722 / 721 / 712 | 810 / 840 / 902 |
-| Average | 1202 / 1217 / 1585 | 1288 / 1302 / 1702 |
-| Quick | 2829 / 2712 / 4755 | 2874 / 2810 / 5142 |
+| Flustered | 483 / 501 / 704 | 568 / 628 / 853 |
+| Beginner | 983 / 964 / 1475 | 1064 / 1072 / 1628 |
+| Slow | 1235 / 1236 / 1733 | 1291 / 1288 / 1847 |
+| Average | 2074 / 1980 / 3113 | 2098 / 1963 / 3198 |
+| Quick | 6424 / 6045 / 9780 | 6504 / 5726 / 9510 |
 
-The simulated players don't change their menu for newcomers (except to please a regular, for the quick ones), so a person who does should do better.
+The flustered player loses money on 9 to 16% of days 5 to 10 (3 to 13% with easy going) and never ended a season with less than the starting 120 cr. The end-of-season titles need 1.85 times their original thresholds, and twice that at Casino Nova.
 
-That's with the 160-second shift of 18 December 2026. With three stations on the counter, a slow player sells about 9 to 11 burgers a day, an average one 11 to 13 and a quick one 14 to 17. A beginner, slower still and leaving menu and prices alone, loses money on up to a third of late days at Rust Belt and near half at Casino Nova, but still ends ten days ahead. The end-of-season titles need 30% more money than before (and 1.8 times that at Casino Nova), so they're about as hard to get as with the shorter shift. Run `test/bot.js` again after any change to timing or prices.
+The simulated players don't change their menu for newcomers (except to please a regular, for the quick ones), so a person who does should do better. Run `test/bot.js` again after any change to timing or prices.
+
+## Rewarding skill
+
+Added on 18 December 2026, after the game was made gentler: fast and accurate players should earn clearly more, about three times what an average one does.
+
+| Reward | Rule |
+|---|---|
+| Fast service | A perfect burger finished within 2.5 s of appearing per item on its ticket earns 14 cr extra. |
+| Brisk belt | It runs at its old speed (Slow and Steady give 35% more time), and every sale pays 50% more. The tray has to stay on Brisk from start to finish. |
+| Streaks | Tips keep rising up to 15 perfect orders in a row (6 before). |
+| Top title | "Legend of the Outer Rim", above "Galactic institution". |
 
 ## The installable app
 
