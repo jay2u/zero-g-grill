@@ -10,6 +10,14 @@ Picked by JW on 18 December 2026. It comes first because it solves the lack of r
 - Every station so far becomes a choice, and so will the mixer and the toaster later.
 - You plan around the day ("Gloops are coming, bring the fryer"). This pairs well with the daily forecast below.
 
+Decided by JW on 18 December 2026:
+
+- You pick 3 of the 5 stations each day. The mixer and toaster will widen the choice, not the counter.
+- Swapping between days is free.
+- It comes with a simple daily forecast: one headline, such as "Gloops docking at lunch", that always comes true.
+- Leaving out a station must cost something. Without fries, drinks or the oven you lose those sales. Without a plate washer you use disposable plates at 1 cr each. Without a grill you use ready-made patties, and those burgers sell for less.
+- The on/off switches at the start of a game decide which stations exist in that game, and the daily pick chooses 3 from those.
+
 ## Built on 18 December 2026
 
 A longer shift with a lunch rush, a fairer start, the "Who you feed" overview with price limits, and off-menu requests. See DESIGN.md.
