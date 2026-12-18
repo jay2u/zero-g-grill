@@ -4,7 +4,7 @@ Ideas for Zero-G Grill that are picked, liked or only suggested. Everything that
 
 ## Built on 18 December 2026
 
-A longer shift with a lunch rush, a fairer start, the "Who you feed" overview with price limits, and off-menu requests. Then the station loadout with its forecast line, and three more species with a changing line-up and an easy-going switch. See DESIGN.md.
+A longer shift with a lunch rush, a fairer start, the "Who you feed" overview with price limits, and off-menu requests. Then the station loadout with its forecast line, and three more species with a changing line-up and an easy-going switch, then the milkshake mixer and a warming tray for patties. See DESIGN.md.
 
 ## Ideas from 18 December 2026
 
@@ -51,7 +51,6 @@ Picked by JW on 17 December 2026 as next up, and parked on 18 December 2026 for 
 
 ## Liked by JW, for later
 
-- **Milkshake mixer:** pick two flavours, then stop the mixer at the right thickness.
 - **Bun toaster:** buns pop up golden, then go cold, or burn if you leave them in.
 
 Both are counter stations. The loadout is in, so they can join the daily choice without needing more counter space.

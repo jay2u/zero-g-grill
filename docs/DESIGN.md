@@ -9,6 +9,7 @@ How Zero-G Grill works and why, for anyone adding to it. Ideas that aren't built
 - A shift is open for 160 seconds (115 until 18 December 2026). It has a shape: a quiet opening, a lunch rush, a lull and a smaller dinner rush. Day 1 has no rush, because that's where you learn the game.
 - A new game starts with 120 cr and three burgers: The Regular (patty, cheese, onion, lettuce), Garden Variety and Cheese Dream, a cheap one for Zibs. Every species at every station has something from day 1. Onion is on sale from day 1.
 - A run-down diner on a space station, with dry humour and no narrator.
+- **JW is a sucker for new machines that need multi-stage assembly of condiments to produce an end result.** When suggesting or designing a new station, start there: several steps that build something up, like the fries (fry, scoop, carton, sauce) and the milkshake mixer (scoop, mix, stop, serve).
 - Two looks: **old skool**, an isometric pixel look drawn with Canvas 2D, and **modern**, a glossy food-commercial look drawn with Three.js.
 - **The timing must be playable for a person, on a phone too.** Any new timing gets checked with the simulated players.
 
@@ -28,7 +29,7 @@ Each station can be switched on or off at the start of a game. That decides whic
 
 The counter has three sockets. Each morning you plug stations into them at the top of the Menu tab; the rest wait on a shelf below. Drag a station onto a socket (dropping it on a full one swaps them), drag it out to unplug it, or tap: a tap unplugs, or takes the first free socket. Which socket a station is in makes no difference to the day. You may open with a socket free. A game starts with the grill, fries and drinks, and keeps yesterday's three.
 
-New devices, such as the milkshake mixer, go on the same shelf and compete for the same three sockets. Leaving a station out costs something:
+New devices go on the same shelf and compete for the same three sockets. Leaving a station out costs something:
 
 | Left out | What happens |
 |---|---|
@@ -46,6 +47,8 @@ In the code, `S.has` is what exists in the game, and `S.grill` and friends are w
 - **Fries:** deep fry, fill a container, scoop into cartons and add sauces.
 - **Drinks**
 - **Plate washer:** it sits in the counter row, not on the wall, because the order tickets pass over the wall.
+- **Warming tray:** part of the grill, with room for two patties. Drag a cooked patty onto it. There it keeps cooking slowly, from rare to medium to well done, and never burns. From the tray it counts the same as from the grill. It was added because a finished patty had nowhere to wait, which made well done an exercise in pure timing.
+- **Milkshake mixer:** two scoops, then tap the mixer to start and again to stop. From 2 seconds it is thick, from 11 smooth, and at 26 it is soup. One shake at a time, and you can mix ahead. Flavours are vanilla, chocolate, starberry and one per station (rust fudge, glacier mint, gold ripple). A shake sells for 8 cr, takes a cup and two scoops of ice cream, and a customer wants a drink or a shake, never both. Some species love shakes (Morrow, Zib, Gloop), others rarely order one (Unit, Skrit), and each leans to a flavour. Picked by JW on 18 December 2026.
 - **Dessert oven:** two ovens, 25 seconds per pie, three slices each. A finished pie burns if you leave it in. There is one flavour per station: apple, frostberry and gold-dust.
 - **Order screen:** a kitchen upgrade for 35 cr. It shows the faces and extras of the next two customers, but not their burger layers. Customers pick their extras in the queue, two at most.
 - **Food replicator:** JW's idea, instead of an emergency drone. Tap an empty bin or fryer basket and it makes four more at double price, in 4.5 seconds, one batch at a time.

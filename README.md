@@ -44,7 +44,7 @@ Zero-G Grill is JW's game. He came up with it, played it on his phone as it grew
 - the rule that shaped everything else: **a human must always be able to keep up**, on a phone, by thumb;
 - the old skool and modern looks side by side;
 - the depth: layer order that matters, shifting tastes, named regulars, streaks, and grilling, frying, pouring, washing up and baking as optional stations, each worked out step by step (deep-fry, scoop, carton, sauce);
-- the food replicator, the plate washer, the drinks station, the music and the extra tunes;
+- the food replicator, the plate washer, the drinks station, the milkshake mixer and the warming tray, the music and the extra tunes;
 - the new stations, the dessert oven paired with the order screen, the installable app, drag-to-reorder and dozens of fixes from playing it;
 - the JW logo, and the neon sign it became.
 
