@@ -29,7 +29,7 @@ Open `index.html#test` to get the test hook `T` in the page.
 
 ## Tests
 
-Run `npm install` once, then `npx playwright install --with-deps chromium`. `npm test` builds the site and runs the main tests side by side; open its logs to check the results. To run one by hand, build first, then start it from the top folder:
+Run `npm install` once, then `npx playwright install --with-deps chromium`. `npm test` builds the site and runs the main tests side by side; open its logs to check the results. `test/patient.js` stretches the browser timeouts so a busy machine doesn't fail them. To run one by hand, build first, then start it from the top folder:
 
 - `node test/bot.js` runs the simulated players without a browser. `ST=1` or `ST=2` picks a station, `SCR=1` adds the order screen, and `KIT='[[1,1,1,1,1]]'` gives a list of kitchens to try, each switching the grill, fries, drinks, plate washer and oven.
 - `node test/play2.js` plays a day with the mouse, and `node test/touch.js` with touch.

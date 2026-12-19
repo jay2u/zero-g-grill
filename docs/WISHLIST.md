@@ -82,3 +82,13 @@ Both are counter stations. The loadout is in, so they can join the daily choice 
 - **The wall behind the belt:** the second belt and the order tickets pass over it. Wall stations have to fit between or above them, or replace the second belt. Phones have the least room.
 - **Saved games:** saves are kept per browser and per web address. On some phones the installed app may start with a save of its own.
 - **Testing on phones:** the installable app is tested in a desktop browser set to phone size, not yet on a real phone.
+
+## Graphics passes, asked for on 19 December 2026
+
+To discuss with JW before building.
+
+- **Takeaway bag:** today every customer walks out holding a burger, whatever they ordered. Instead, a classic paper bag with the JW logo holds the order. It sits on the counter once the order is assembled, then the customer picks it up and walks out with it.
+
+## Energy meter
+
+JW's idea, 19 December 2026: perhaps a kWh meter. To discuss: what draws power (grills, fryers, lamps, oven, mixer, washer), whether it costs credits on the day report, and whether you can switch things off to save.

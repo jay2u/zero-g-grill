@@ -51,7 +51,7 @@ F('frost',(x,y)=>{for(const[a,b,q]of[[-15,-3,1],[15,-4,1],[-2,-7,1],[-9,4,1.15],
 F('truffle',(x,y)=>{const R=rngOf(17);for(const[a,b,w]of[[-13,-2,14],[13,-3,13],[0,3,16],[-1,-6,11]]){const X=x+a,Y=y+b;for(let i=-w;i<=w;i++){const e=Math.sqrt(1-(i/(w+.6))**2)*w*.36+Math.sin(i*1.3+a)*.7;px(X+i,Math.round(Y-e),1,Math.round(e*2)+3,'#2c2018');px(X+i,Math.round(Y-e),1,Math.max(1,Math.round(e*2)+1),'#6b5340')}for(let k=0;k<w*1.3;k++){const i=Math.round((R()-.5)*w*1.7),j=Math.round((R()-.5)*w*.5),c=k%5?'#b79a78':'#ffd766';px(X+i,Y+j,2+(k%3),1,c)}}});
 const sticks=(x,y,n,a,b,c,w,h)=>{const r=rngOf(n);for(let i=0;i<n;i++){const X=Math.round(x-w/2+r()*w),Y=Math.round(y-r()*h*(1-Math.abs(X-x)/w)),d=r()<.5?1:-1,l=7+Math.floor(r()*7);for(let k=0;k<l;k++){px(X+k*d,Y-(k>>1),2,2,k?a:c);px(X+k*d,Y-(k>>1)+2,2,1,b)}}};
 F('fries',(x,y)=>sticks(x,y-1,34,'#ffc93c','#d98a14','#fff0a8',44,14));F('potato',(x,y)=>sticks(x,y-1,34,'#f5e8b8','#cdb878','#fffbe0',44,14));F('fries2',(x,y)=>sticks(x,y-1,34,'#5a3a1c','#33200f','#7a5228',44,14));
-for(const[n,a,b,c,bit]of[['mayo','#fff6d8','#d9c79a','#fff'],['ketchup','#e62a1a','#9c120c','#ff8d72'],['pmayo','#eef2bc','#c2c886','#fff','#4f8a1c']])F(n,(x,y)=>{ell(x,y-2,19,6,b);ell(x,y-4,17,5,a);ell(x-1,y-7,11,4,b);ell(x-1,y-8,10,3.4,a);ell(x,y-11,4,2,a);ell(x-7,y-6,4,1,c);px(x-2,y-13,3,2,c);if(bit)for(const[p,q]of[[-10,-5],[-3,-2],[6,-6],[10,-3],[1,-9]])px(x+p,y+q,3,2,bit)});
+for(const[n,a,b,c,bit]of[['mayo','#fff6d8','#d9c79a','#fff'],['ketchup','#e62a1a','#9c120c','#ff8d72'],['pmayo','#f6de78','#d3b24a','#fff6c8','#4f8a1c']])F(n,(x,y)=>{ell(x,y-2,19,6,b);ell(x,y-4,17,5,a);ell(x-1,y-7,11,4,b);ell(x-1,y-8,10,3.4,a);ell(x,y-11,4,2,a);ell(x-7,y-6,4,1,c);px(x-2,y-13,3,2,c);if(bit)for(const[p,q]of[[-12,-4],[-7,-3],[-3,-6],[3,-3],[8,-6],[11,-3],[0,-10],[-9,-7],[5,-9],[14,-5]]){px(x+p,y+q,4,2,bit);px(x+p+1,y+q,2,1,'#a9d24a')}});
 F('mid',(x,y)=>{slab(x,y,25,3,'#e8a04c','#b4621f');slab(x,y-3,25,3,'#ffdf9c','#e0943b');ell(x,y-6,22,6.4,'#fff0c4');ell(x,y-6,17,4.6,'#ffe2a8');const r=rngOf(8);for(let i=0;i<20;i++)px(x-15+Math.floor(r()*30),y-9+Math.floor(r()*6),2,1,'#e8b870')});
 F('top',(x,y)=>{for(let i=0;i<15;i++){const q=i/15,r=27*Math.sqrt(1-q*q*.92);ell(x,y-i,r,r*.34*(1-q*.25),i<2?'#b4621f':i<6?'#d07e2b':'#e8993c')}ell(x-3,y-13,17,4,'#f6b554');ell(x-8,y-14,7,1.4,'#ffdf9a');for(const[a,b]of[[-16,-9],[-9,-14],[-2,-10],[4,-15],[10,-11],[17,-8],[-20,-4],[-6,-5],[6,-6],[14,-3],[0,-17]]){px(x+a,y+b,3,1,'#fff3cf');px(x+a+1,y+b+1,2,1,'#c9772a')}});
 }
@@ -60,7 +60,7 @@ const ctn={};
 function carton(f){const k=f.n+f.got.join();return ctn[k]||(ctn[k]=sprite(40,48,19,44,()=>{const r=rngOf(9),n=f.n*9;
  for(let i=-11;i<=11;i++)px(19+i,20+Math.round(Math.abs(i)*.12),1,4,'#8e1d18');
  for(let i=0;i<n;i++){const X=9+Math.floor(r()*19),h=(f.n>1?9:4)+Math.floor(r()*8);px(X,24-h,3,h+5,'#ffc93c');px(X+2,24-h,1,h+5,'#d98a14');px(X,24-h,2,1,'#fff0a8')}
- f.got.forEach((s,i)=>{const c={mayo:['#fff6d8','#d9c79a'],ketchup:['#e62a1a','#9c120c'],pmayo:['#eef2bc','#c2c886']}[s],x=19+(f.got.length>1?(i?6:-5):0);ell(x,17-i,7,3,c[1]);ell(x,16-i,7,3,c[0]);ell(x-1,13-i,4,2,c[0]);px(x+3,18,2,6,c[0]);px(x-5,17,2,4,c[0]);px(x-3,12-i,2,1,'#fff');if(s==='pmayo')for(const[p,q]of[[-4,16],[1,14],[3,17],[-1,12]])px(x+p,q-i,2,1,'#4f8a1c')});
+ f.got.forEach((s,i)=>{const c={mayo:['#fff6d8','#d9c79a'],ketchup:['#e62a1a','#9c120c'],pmayo:['#f6de78','#d3b24a']}[s],x=19+(f.got.length>1?(i?6:-5):0);ell(x,17-i,7,3,c[1]);ell(x,16-i,7,3,c[0]);ell(x-1,13-i,4,2,c[0]);px(x+3,18,2,6,c[0]);px(x-5,17,2,4,c[0]);px(x-3,12-i,2,1,'#fff');if(s==='pmayo')for(const[p,q]of[[-6,16],[-2,14],[2,17],[4,15],[-1,12],[-4,18],[1,19]]){px(x+p,q-i,2,2,'#4f8a1c');px(x+p,q-i,1,1,'#a9d24a')}});
  for(let y=0;y<20;y++){const w=12-(y>>2)*.6|0;for(let x=-w;x<=w;x++){const top0=23+Math.round((1-(x/13)**2)*3);if(24+y>=top0)px(19+x,24+y,1,1,Math.floor((x+24)/4)%2?'#fff6e4':x>w-4?'#b8231a':'#f23d2c')}}}))}
 /* a paper-thin clear cup: anchor is the middle of its base */
 const cups={};
@@ -329,6 +329,19 @@ function beltBg(){
  px(0,by-1,W,h-by+1,'#5d6b80');px(0,by-1,W,2,'#f2f6f7');
 }
 const HOV={bin:null,tray:null};
+/* the top bun bin turning over: a barrel on an axle, a mouth on two opposite sides, one with top buns and one with middle buns */
+function drumFlip(b,y,p){const a=drumA(p),cx=b.x+b.w/2,R=12,hw=(b.w-8)>>1,cy=Math.round(y+12-Math.sin(Math.PI*p)*9*DRUM.lift),rest=.95,
+  faces=[[D.drum?'top':'mid',rest+DRUM.dir*a],[D.drum?'mid':'top',rest+DRUM.dir*(a-Math.PI)]],diff=(u,v)=>Math.abs(Math.atan2(Math.sin(u-v),Math.cos(u-v)));
+ px(b.x+3,y+9,b.w-6,9,'#120d2b');
+ /* the barrel, row by row: lit from above, ribbed, open where a mouth passes */
+ for(let r=-R;r<=R;r++){const al=Math.asin(-r/(R+.3)),open=faces.some(f=>diff(al,f[1])<.72),rib=[...Array(8)].some((_,k)=>diff(al,rest+DRUM.dir*a+k*Math.PI/4+.4)<.07),lit=Math.cos(al-.6);
+  px(cx-hw,cy+r,hw*2,1,open?'#2c2545':lit>.9?'#f2f6f7':lit>.55?'#c2ccd4':lit>0?'#94a3b0':'#5d6b80');if(rib&&!open)px(cx-hw,cy+r,hw*2,1,'#7d8fa0');if(open){px(cx-hw,cy+r,2,1,'#94a3b0');px(cx+hw-2,cy+r,2,1,'#94a3b0')}}
+ px(cx-hw,cy-R-1,hw*2,1,INK);px(cx-hw,cy+R+1,hw*2,1,INK);
+ /* the buns ride in their mouth, foreshortened as it turns away */
+ for(const[id,al]of faces){const k=Math.cos(al-rest);if(k<.12||Math.cos(al)<0)continue;const s=FOOD[id],sc=Math.min(.6,(b.w-8)/68),yy=cy-R*Math.sin(al)+11;
+  for(let n=0;n<3;n++)g.drawImage(s,Math.round(cx-38*sc+(n-1)*3),Math.round(yy-(34*sc+n*3)*k),Math.round(76*sc),Math.max(1,Math.round(54*sc*k)))}
+ /* end plates with a spoke, so you can see it turn */
+ for(const x of[cx-hw-1,cx+hw]){disc(x,cy,4,INK);disc(x,cy,3,'#ffc531');const t=rest+DRUM.dir*a;for(const u of[t,t+Math.PI/2])line([x-Math.cos(u)*3,cy+Math.sin(u)*3],[x+Math.cos(u)*3,cy-Math.sin(u)*3],INK)}}
 function drawBelt(){
  if(!bbg)beltBg();g=bx;const{W,H:h,ys,by,bins}=BG,t=calm?0:clock;
  if(BG.hero)return drawHero();
@@ -342,8 +355,9 @@ function drawBelt(){
  for(const y of ys){px(W-15,y-54,15,66,INK);px(W-13,y-52,13,62,'#ffc531');for(let k=-1;k<9;k++)poly([[W-13,y-52+k*9],[W,y-60+k*9],[W,y-56+k*9],[W-13,y-48+k*9]],INK);px(W-9,y-48,9,56,'#120d2b');px(W-7,y-46,7,52,'#2c2545')}
  for(const b of bins){const hi=HOV.bin===b.i,y=b.y+(hi?-1:0);px(b.x+1,y+7,b.w-2,b.h-8,INK);px(b.x+2,y+8,b.w-4,b.h-10,'#94a3b0');px(b.x+2,y+8,b.w-4,1,'#f2f6f7');px(b.x+3,y+9,b.w-6,9,'#2c2545');
   const top=b.i==='top',n=top?6:S.stock[b.i],s=FOOD[top?drumShown():b.i==='patty'&&S.grill?'patty0':b.i],sc=Math.min(.6,(b.w-8)/68),p=top&&bigOn()?drumP():1,sq=p<1?Math.abs(Math.cos(p*Math.PI)):1;
-  for(let k=0;k<Math.min(3,Math.ceil(n/3));k++)g.drawImage(s,Math.round(b.x+b.w/2-38*sc+(k-1)*3),Math.round(y+14-34*sc*sq-k*3*sq),Math.round(76*sc),Math.max(1,Math.round(54*sc*sq)));
-  if(p<1)for(let k=0;k<4;k++)px(b.x+4,y+4+((k*5+Math.floor(p*40))%18),b.w-8,1,'#8dffe0');
+  const barrel=p<1&&!autoDrum;if(barrel)drumFlip(b,y,p);
+  else for(let k=0;k<Math.min(3,Math.ceil(n/3));k++)g.drawImage(s,Math.round(b.x+b.w/2-38*sc+(k-1)*3),Math.round(y+14-34*sc*sq-k*3*sq),Math.round(76*sc),Math.max(1,Math.round(54*sc*sq)));
+  if(p<1&&!barrel)for(let k=0;k<4;k++)px(b.x+4,y+4+((k*5+Math.floor(p*40))%18),b.w-8,1,'#8dffe0');
   beamIn(b.i,b.x,y,b.w,c=>{const s=FOOD[b.i==='patty'&&S.grill?'patty0':b.i];for(let k=0;k<2;k++)c.drawImage(s,Math.round(b.w/2-38*sc+(k-1)*3),Math.round(28-k*3-34*sc),Math.round(76*sc),Math.round(54*sc))});
   px(b.x+3,y+18,b.w-6,b.h-21,hi?'#8dffe0':'#fff6e4');px(b.x+3,y+b.h-3,b.w-6,1,'#d9cbbd')}
  drawKit();
@@ -366,8 +380,8 @@ function beamIn(i,x0,y0,w,fn,at){
  const ln=Math.round(y0+hi-14-lift-(hi-lo)*Math.min(1,p/.94));if(p<.95){px(x0+3,ln,w-6,1,'#fff');px(x0+5,ln+1,w-10,1,'#8dffe0')}
 }
 const handId=()=>{const h=D.hand,p=h.w===undefined?h.g===undefined?null:D.grill[h.g]:D.hold[h.w];return h.i==='patty'&&S.grill?'patty'+(p?done(p):0):P_(h.i)};
-const SC={mayo:'#fff0c0',ketchup:'#e62a1a',pmayo:'#dbe89a'};
-function bottle(x,y,i,tip){const c=SC[i];if(tip){px(x-6,y-18,13,13,INK);px(x-5,y-17,11,11,c);px(x-5,y-17,3,11,shade(c,1.25));px(x-3,y-5,7,3,INK);px(x-2,y-5,5,2,'#fff6e4');px(x-1,y-3,3,4,INK);px(x,y-3,1,3,c)}else{px(x-7,y-13,15,14,INK);px(x-6,y-12,13,12,c);px(x-6,y-12,3,12,shade(c,1.25));px(x+4,y-12,3,12,shade(c,.78));px(x-4,y-8,9,5,'#fff6e4');px(x-4,y-16,9,4,INK);px(x-3,y-15,7,3,'#c2ccd4');px(x-1,y-20,3,5,INK);px(x,y-19,1,4,c)}}
+const SC={mayo:'#fff0c0',ketchup:'#e62a1a',pmayo:'#f0d565'};
+function bottle(x,y,i,tip){const c=SC[i];if(tip){px(x-6,y-18,13,13,INK);px(x-5,y-17,11,11,c);px(x-5,y-17,3,11,shade(c,1.25));px(x-3,y-5,7,3,INK);px(x-2,y-5,5,2,'#fff6e4');px(x-1,y-3,3,4,INK);px(x,y-3,1,3,c)}else{px(x-7,y-13,15,14,INK);px(x-6,y-12,13,12,c);px(x-6,y-12,3,12,shade(c,1.25));px(x+4,y-12,3,12,shade(c,.78));px(x-4,y-16,9,4,INK);px(x-3,y-15,7,3,'#c2ccd4');px(x-1,y-20,3,5,INK);px(x,y-19,1,4,c)}if(i==='pmayo')for(const[a,b]of tip?[[-3,-15],[2,-13],[-1,-9],[3,-8]]:[[-3,-11],[2,-10],[-5,-4],[0,-2],[3,-4],[4,-1]]){px(x+a,y+b,2,2,'#4f8a1c');px(x+a,y+b,1,1,'#a9d24a')}}
 function drawKit(){
  const t=calm?0:clock;for(const c of BG.kit){const m=c.x+(c.w>>1),y=c.y,hi=HOV.kit===c;px(c.x,y,c.w,c.h,INK);
   if(c.k==='g'){px(c.x+1,y+1,c.w-2,c.h-2,'#2c2545');for(let x=c.x+3;x<c.x+c.w-2;x+=4){px(x,y+2,2,20,'#4a4468');px(x+2,y+2,1,20,(x+Math.floor(t*4))%3?'#8a2a1a':'#c9431f')}
@@ -566,7 +580,7 @@ function labels(){
   if(bad){c.strokeStyle='#f23d2c';c.lineWidth=3*DPR;R0(x,y,w1,r1*rows.length,5*DPR);c.stroke();const[a,b]=at(trayX(t)+(frBad(t)?46:cupX(t)),BG.ys[t.lane]+8);c.font=F(12.5*DPR);c.textAlign='center';const q=c.measureText('Tap to empty').width+10*DPR;c.fillStyle='#f23d2c';R0(a-q/2,b-9*DPR,q,18*DPR,7*DPR);c.fill();c.fillStyle='#fff';c.fillText('Tap to empty',a,b+DPR)}}
  ticket(true);
  /* grill and fryer read-outs */
- for(const q of BG.kit){const[x,y]=at(q.x+2,q.y+23),bw=(q.w-4)*K,bh=(q.h-25)*K,f=Math.min(bh*.78,13.5*DPR,bw/4.4);c.textAlign='center';if(m){c.fillStyle=HOV.kit===q?'#b8ffec':'rgba(255,250,240,.95)';R0(x,y,bw,bh,4*DPR);c.fill()}let s='',col=INK,bar=0,tick=[],big=1;
+ for(const q of BG.kit){const wide=m?1.3:0,[x,y]=at(q.x+2-wide,q.y+23),bw=(q.w-4+wide*2)*K,bh=(q.h-25)*K,f=Math.min(bh*.78,13.5*DPR,bw/4.4);c.textAlign='center';if(m){c.fillStyle=HOV.kit===q?'#b8ffec':'rgba(255,250,240,.95)';R0(x,y,bw,bh,4*DPR);c.fill()}let s='',col=INK,bar=0,tick=[],big=1;
   if(q.k==='g'){const p=D.grill[q.q];if(p){const d=done(p),v=p.s[p.u];bar=Math.min(1,(p.s[0]+p.s[1])/HEAT);tick=SIDE.map(z=>2*z/HEAT);s=d===4?'Burnt':d?DN[d]==='Well done'?'Well':DN[d]:v>=SIDE[0]&&!p.fl?'Flip':'';col=d===4||v>BURN-4?'#f23d2c':d?'#0f6f72':INK;big=d||v>=SIDE[0]}else s=''}
   else if(q.k==='f'){const t=D.fry[q.q];if(t){bar=Math.min(1,t/DARK);tick=[GOLD/DARK];s=t<GOLD?'Frying':t>DARK?'Burnt':'Lift';col=t>DARK?'#f23d2c':t<GOLD?INK:'#0f6f72'}else{s='Fry';if(S.stock.potato<1){const jb=making('potato');s=jb?jb.at===q.q?'Wait':'':`${price('potato')*REPN*REPX()} cr`;if(jb&&jb.at===q.q)repBar(c,jb,x,y,bw);col='#f23d2c'}}}
   else if(q.k==='d'){const v=D.tap[q.q];s=NAME(q.dk);if(v){bar=v;col=v===1?'#0f6f72':INK}else if(S.stock.cup<1){const jb=making('cup');s=jb?jb.at===q.q?'Wait':'':`Cups ${price('cup')*REPN*REPX()} cr`;if(jb&&jb.at===q.q)repBar(c,jb,x,y,bw);col='#f23d2c'}}
@@ -585,7 +599,7 @@ function labels(){
  const hb=S.day<=2?hint():null,ring=(b)=>{const[a,d]=at(b.x+1,b.y+(b.k?1:4)),q=calm?1:.6+.4*Math.sin(clock*6);c.strokeStyle=`rgba(255,197,49,${q})`;c.lineWidth=4*DPR;R0(a,d,(b.w-2)*K,(b.h-(b.k?2:4))*K,8*DPR);c.stroke()};
  /* the streak */
  if(D.run1>1){const s=`${D.run1} in a row, tips ×${mult()}`;c.font=F(15*DPR);c.textAlign='center';const w=c.measureText(s).width+20*DPR,x=RB.w-w-10*DPR;c.fillStyle='#ffc531';R0(RB.x+x,RB.y+9*DPR,w,26*DPR,13*DPR);c.fill();if(!m){c.strokeStyle=INK;c.lineWidth=2*DPR;c.stroke()}c.fillStyle=INK;c.fillText(s,RB.x+x+w/2,RB.y+22.5*DPR)}
- BG.bins.forEach((b,k)=>{const[x,y]=at(b.x+3,b.y+18),bw=(b.w-6)*K,bh=(b.h-21)*K,n=b.i==='top'?null:S.stock[b.i],f=Math.min(bh*.5,14*DPR,bw/4.6);c.textAlign='center';c.fillStyle=INK;c.font=F(f);
+ BG.bins.forEach((b,k)=>{const bwide=m?1.2:0,[x,y]=at(b.x+3-bwide,b.y+18),bw=(b.w-6+bwide*2)*K,bh=(b.h-21)*K,n=b.i==='top'?null:S.stock[b.i],f=Math.min(bh*.5,14*DPR,bw/4.6);c.textAlign='center';c.fillStyle=INK;c.font=F(f);
   if(m){c.fillStyle='rgba(255,250,240,.94)';R0(x,y,bw,bh,5*DPR);c.fill();c.fillStyle=INK}
   if(n===null){if(!bigOn()||autoDrum)c.fillText(face()==='mid'?'Mid bun':'Top bun',x+bw/2,y+bh*.53,bw*.96);else{/* the lever: this half of the bin flips the drum */
     const mid=face()==='mid',w=Math.min(bw*.62,34*DPR),h=Math.min(bh*.34,9*DPR),X=x+(bw-w)/2,Y=y+bh*.6;c.fillText(mid?'Mid bun':'Top bun',x+bw/2,y+bh*.3,bw*.96);

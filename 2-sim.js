@@ -131,13 +131,15 @@ let S,D=null,phase='plan',basket={},paused=false;
 /* The Big Mess, JW's signature: a fifth menu slot with a locked recipe. It has its own fame, so about one customer
    in ten asks for it whatever they like, more when it's cheap and fewer when it's dear. 'mid' is a bun used in the middle */
 /* three floors, each with its own character: two after the burger that inspired it, the top one after the other chain's */
-const BIGL=['patty','cheese','house','lettuce','mid','patty','house','onion','pickle','mid','patty','tomato','sauce'],BIGSHARE=.1,DRUMT=.35,BIGSLOW=2,BIGP=75,BIGCR=30,BIGRUN=4,BIGGO=.5,BIGGAP=.35;
+const BIGL=['patty','cheese','house','lettuce','mid','patty','house','onion','pickle','mid','patty','tomato','sauce'],BIGSHARE=.1,BIGSLOW=2,BIGP=75,BIGCR=30,BIGRUN=4,BIGGO=.5,BIGGAP=.35;
 let bigView=0;
 /* what drifts beside the panel: the signature on the new game screen, otherwise the burger being edited */
 const heroB=()=>(bigView||!S.begun)&&S.big?bigB():S.menu[sel]||S.menu[0];
 const bigOn=()=>!!(S.big&&S.big.on),bigB=()=>({n:'The Big Mess',l:[...BIGL],p:S.big.p,big:1}),bigOdds=()=>bigOn()?clamp(BIGSHARE*(1-(S.big.p-BIGP)/40),0,.14):0;
 /* the top bun bin is a drum with middle buns on its other side */
-const face=()=>bigOn()&&D.drum?'mid':'top',drumP=()=>clamp((D.t-(D.drumAt??-9))/DRUMT,0,1),drumShown=()=>!bigOn()?'top':drumP()<.5?(D.drum?'top':'mid'):face();
+/* how the drum turns on a desktop: seconds, how far it swings past, how high it lifts out of the counter, which way. A phone keeps the quick flip */
+const DRUM={t:.6,over:.15,lift:.6,dir:1},drumA=u=>Math.PI*(u<.72?(1+DRUM.over)*(x=>x*x*(3-2*x))(u/.72):1+DRUM.over*(1-(u-.72)/.28)*Math.cos((u-.72)/.28*Math.PI*1.5));
+const face=()=>bigOn()&&D.drum?'mid':'top',drumP=()=>clamp((D.t-(D.drumAt??-9))/(autoDrum?.35:DRUM.t),0,1),drumShown=()=>!bigOn()?'top':drumP()<.5?(D.drum?'top':'mid'):face();
 function roll(to=D.drum?0:1){if(!bigOn()||!D||+!!D.drum===to)return;D.drum=to;D.drumAt=D.t;snd('peel')}
 /* on a phone there is no lever: the bin shows the bun the leading burger needs next, and a bun dropped on any burger
    turns into the one that burger is waiting for. 4-ui.js decides what counts as a phone */
@@ -270,7 +272,7 @@ const right=t=>t.lay.every((v,i)=>v===t.ord[i]&&t.dn[i]!==4);
 /* doneness grows with the heat of both sides together, once both have had some; one side too hot burns it */
 const SIDE=[2,5,8],BURN=21,HEAT=20,done=q=>Math.max(q.s[0],q.s[1])>BURN?4:Math.min(q.s[0],q.s[1])<SIDE[0]?0:SIDE.filter(x=>q.s[0]+q.s[1]>=2*x).length;
 /* the warming tray takes two cooked patties off the grill. They creep on, rare to medium to well done, and never burn */
-const WARM=.3;
+const WARM=.1;
 function park(g,q=D.hold.indexOf(null)){const p=D.grill[g];if(!p||q<0||D.hold[q]){if(p)say('The warming tray is full.',2);return false}const d=done(p);if(!d||d===4){say(d?'That one is past saving.':'Cook it first.',2);return false}D.hold[q]=p;D.grill[g]=null;snd('plop');if(S.day===1&&!D.tk){D.tk=1;say('It keeps warm there, and slowly cooks on.',4)}return true}
 function warm(dt){for(const p of D.hold)if(p&&done(p)<3)p.s[p.s[0]<p.s[1]?0:1]+=WARM*dt}
 const frOk=t=>!t.fr||t.fr.n>=2&&t.fr.got.length===t.fr.s.length&&t.fr.s.every(i=>t.fr.got.includes(i)),frBad=t=>t.fr&&t.fr.got.some((i,k)=>!t.fr.s.includes(i)||t.fr.got.indexOf(i)!==k);

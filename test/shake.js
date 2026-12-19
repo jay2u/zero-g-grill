@@ -24,7 +24,7 @@ await ev(()=>{T.pourOut();T.scoop(3);T.scoop(3);T.mixTap()});await run(12);await
 await ev(()=>{T.pourOut();T.scoop(0);T.scoop(2);T.mixTap()});await run(27);want('left too long',await mix(),'vanilla+berry,3,0');await tap('m');want('soup poured away',await mix(),',0,0');
 /* a patty: onto the grill, flipped, cooked, then into the warming tray */
 await ev(()=>{T.D.grill[0]={s:[6,6],u:1,fl:1}});await drag(['g',0],['h',0]);want('patty in the warming tray',await ev(()=>[!T.D.grill[0],!!T.D.hold[0],T.done(T.D.hold[0])].join()),'true,true,2');
-await run(14);want('it cooks on to well done',String(await ev(()=>T.done(T.D.hold[0]))),'3');await run(60);want('and never burns',String(await ev(()=>T.done(T.D.hold[0]))),'3');
+await run(42);want('it cooks on to well done',String(await ev(()=>T.done(T.D.hold[0]))),'3');await run(60);want('and never burns',String(await ev(()=>T.done(T.D.hold[0]))),'3');
 /* serve both onto a tray whose ticket asks for them */
 await ev(()=>{for(let i=0;i<60*90&&!T.D.trays.length;i++)T.tick(1/60)});await ev(()=>{const t=T.D.trays[0];Object.assign(t,{ord:['patty','top'],od:[3,0],lay:[],fr:null,dr:null,pi:null,sh:{f:['choc','berry'],th:0,got:null},u:.4});T.scoop(2);T.scoop(1);T.mixTap()});
 await run(3.5);await tap('m');await p.screenshot({path:dir+'/zg-shake-retro.png'});
