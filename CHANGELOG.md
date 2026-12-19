@@ -2,6 +2,9 @@
 
 What changed for players. Versions before 1.11.0 were numbered afterwards, from the commit history, on 19 December 2026.
 
+## 1.12.2 (2026-12-19)
+- On the new game screen, The Big Mess now stretches up in front of its own name.
+
 ## 1.12.1 (2026-12-19)
 - The Big Mess has a new recipe with three different floors.
 - It pays better: 75 cr, more on a streak, and a big bonus for building it fast.
