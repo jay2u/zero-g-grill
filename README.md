@@ -56,6 +56,8 @@ Zero-G Grill is JW's game. He came up with it, played it on his phone as it grew
 
 ![The About page, with the JW neon sign](docs/about.jpg)
 
+Version numbers and what changed in each are in [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
 The code is released under the [MIT License](LICENSE), © 2026 Jan-Willem Korver. You're welcome to reuse and build on it, as long as the copyright notice comes along.

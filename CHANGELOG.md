@@ -1,0 +1,61 @@
+# Changelog
+
+What changed for players. Versions before 1.11.0 were numbered afterwards, from the commit history, on 19 December 2026.
+
+## 1.11.0 (2026-12-19)
+- The food replicator is always moving, shows what it's doing, and drops a hint if you watch it.
+- A much bigger party: mirror ball, treats fired across the room, a C64-style scroller and a new chip tune.
+
+## 1.10.0 (2026-12-19)
+- On the House: a hidden treat for everyone in the room.
+
+## 1.9.0 (2026-12-19)
+- New game asks only for a venue. The rest is under Advanced.
+
+## 1.8.0 (2026-12-19)
+- JW's own song, Sunday in the Marina, as a fourth tune.
+
+## 1.7.1 (2026-12-19)
+- You start with three meat burgers and one without.
+
+## 1.7.0 (2026-12-18)
+- Milkshake mixer.
+- Warming tray for cooked patties.
+
+## 1.6.0 (2026-12-18)
+- Three sockets for the day's stations, filled by drag and drop or a tap.
+
+## 1.5.3 (2026-12-18)
+- About box wording.
+
+## 1.5.2 (2026-12-18)
+- About box: a nod to the C64.
+
+## 1.5.1 (2026-12-18)
+- About box: a fairer split of the credit.
+
+## 1.5.0 (2026-12-18)
+- Every station is playable, and skill and speed pay.
+
+## 1.4.0 (2026-12-18)
+- Three new species, a line-up that changes, and Easy going.
+
+## 1.3.0 (2026-12-18)
+- Choose which stations to run each day, with a forecast. Less stock spoils.
+- A hint for winning back a bored species.
+
+## 1.2.0 (2026-12-18)
+- A longer shift with a lunch rush and a fairer start.
+- Who-you-feed overview, price limits and off-menu requests.
+
+## 1.1.1 (2026-12-18)
+- Well-done patties can be reached.
+
+## 1.1.0 (2026-12-18)
+- Customers who walk out say why, and the menu shows who is bored.
+
+## 1.0.1 (2026-12-18)
+- Font licences shipped with the site.
+
+## 1.0.0 (2026-12-17)
+- First version: three space stations to work at, five optional kitchen stations, old skool and modern looks, offline play.

@@ -34,6 +34,12 @@ Run `npm install` once, then `npx playwright install --with-deps chromium`. `npm
 - `node test/play2.js` plays a day with the mouse, and `node test/touch.js` with touch.
 - `node test/mig.js` checks that old saves still load. `node test/why.js` checks the walk-out reasons, `node test/ask.js` the off-menu requests. `node test/pwa.js` checks installing and offline play.
 
+## Versions
+
+- `MAJOR.MINOR.PATCH`, kept in `package.json`; the build stamps it into the About box.
+- Major: old saves stop loading, or it's as good as a new game. Minor: something new a player would notice. Patch: fixes, tuning, small text changes. Docs, tests and housekeeping don't count.
+- Bump at release, not at each commit: when JW OKs a deploy, take the biggest change since the last release, add the entry to `CHANGELOG.md` (player language), commit, tag `vX.Y.Z`, and push the tag with the branch.
+
 ## Shipping
 
 - `npm run site` builds the installable site in `site/`.
