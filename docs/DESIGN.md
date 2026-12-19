@@ -152,3 +152,13 @@ Added on 18 December 2026, after the game was made gentler: fast and accurate pl
 The site on Cloudflare Pages has a web app manifest, icons and a service worker. It bundles the fonts and Three.js, so it works offline. On every start it looks for a new version, and it falls back to the stored copy after three seconds or when offline.
 
 Right after a deploy, the site can briefly answer requests for new files with the old page. The service worker refuses such files and tries again on the next visit.
+
+## Space traffic
+
+Ships drift past behind the diner, in both looks. It is scenery only: nothing in the rules knows about them, and reduced motion switches them off. `3b-ships.js` holds the pixel art, the wireframes and the schedule; `5-modern.js` models each ship after its sprite.
+
+- **Everywhere:** noodle freighter, soft-serve van, pizza-disc courier, rusty tow tug, and three wireframes of our own that roll as they fly (Boomslang, Bushmaster, Habu), a nod to 1984.
+- **Per venue:** milk tanker and pickle jar hauler (Rust Belt), ice-block tug and snowplough skiff (Frostbite Dock), gold party yacht and lucky dice cab (Casino Nova).
+- **Rare:** a star whale, about every six or seven minutes.
+- **Depth:** three lanes (far: small, dim and slow; middle: small; near: full size), flying both ways at irregular intervals.
+

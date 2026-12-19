@@ -13,9 +13,9 @@ JW asked for this on the list on 19 December 2026. Nothing is designed yet. The 
 
 Like every station it can be switched on or off at the start of a game, and competes for the counter's three places. If the counter gets tight, try the drum first (see DESIGN.md).
 
-## Better spaceships in the background
+## Species arrive by ship
 
-JW asked for this on 19 December 2026: the ships that float by behind the diner need more variety, and better art direction and graphic design. It applies to both looks.
+Parked on 19 December 2026; JW loves the idea but it is a lot of work. Each customer species gets its own ship, which passes or docks when they turn up. It would tie the ships into the game rules and needs a design per species.
 
 ## Built on 18 December 2026
 

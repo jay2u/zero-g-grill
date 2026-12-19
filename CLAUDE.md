@@ -18,6 +18,7 @@ The game is one HTML file, built by joining these parts in order (`sh build.sh` 
 - `1.html`: markup and styles
 - `2-sim.js`: the rules, a fixed 60 Hz simulation. `2b-music.js`: the tunes.
 - `3-retro.js`: old skool drawing (Canvas 2D). `5-modern.js`: modern drawing (Three.js r159).
+- `3b-ships.js`: the passing spaceships, their pixel art and who flies by when, shared by both looks.
 - `4-ui.js`: the tabs and menus. `6-loop.js`: the main loop and the look switch.
 
 The code is written compactly on purpose, with short names and long lines. Keep that style.

@@ -264,7 +264,6 @@ SPR.bucket1=sprite(30,50,15,46,()=>{ell(15,38,11,9,'#fff');ell(19,39,7,8,'#cfe3f
 SPR.plant2=sprite(38,56,19,52,()=>{for(let i=0;i<9;i++)px(17+Math.round(Math.sin(i*.5)),44-i*3,4,3,i%2?'#d99a12':'#ffc531');for(const[a,b]of[[-1,-.2],[-.8,-.8],[0,-1],[.8,-.8],[1,-.2],[-.9,.3],[.9,.3]])for(let k=0;k<15;k++){const x=19+a*k*1.15,y=18+b*k*.75+k*k*.045;px(Math.round(x),Math.round(y),3,2,k%3?'#ffd766':'#c98f22')}disc(17,20,2,'#b8231a');disc(21,21,2,'#b8231a');box(-5,-5,0,10,10,8,'#3a1740','#8e1430','#6e1028')},1,PAD);
 SPR.bucket2=[0,1,2].map(f=>sprite(40,66,20,58,()=>{box(-7,-7,0,13,13,15,'#ffd766','#c9203f','#8e1430');box(-7,-7,15,13,13,15,'#ffd766','#e0283a','#a0162c');faceL(-5,4,6,18,27,INK);for(let i=0;i<3;i++){faceL(-4.6+i*3,-2.2+i*3,6,18.6,26.4,'#fff6e4');faceL(-4+i*3,-2.8+i*3,6,21,24,['#f23d2c','#ffc531','#8fe04e'][(i*2+f)%3])}faceL(-6,5,6,8,12,'#ffd766');faceL(-4,3,6,9,11,INK);box(-5,-5,30,9,9,5,f%2?'#fff0a8':'#ffc531');line(P(6,0,16),P(9,0,24),'#c2ccd4');const[a,b]=P(9,0,26);disc(a,b,2,'#f23d2c')},1,PAD));
 const sp=n=>SPR[n+(S.st||'')]||SPR[n];
-SPR.ship=sprite(60,26,0,0,()=>{px(8,9,40,9,'#c2ccd4');px(8,14,40,4,'#7d8fa0');poly([[48,9],[58,13],[48,18]],'#f23d2c');px(14,5,12,4,'#ffc531');px(30,6,10,3,'#3fb3a2');px(2,10,6,7,'#5a4f70');for(let i=0;i<6;i++)px(14+i*5,11,2,2,'#fff0a8')});
 const put=(s,x,y,z=0,flip)=>{const[a,b]=P(Math.round(x),Math.round(y),z),X=Math.round(a),Y=Math.round(b);if(flip){g.save();g.translate(X,0);g.scale(-1,1);g.drawImage(s,-s.ax-1,Y-s.ay);g.restore()}else g.drawImage(s,X-s.ax,Y-s.ay)};
 function bubble(x,y,w,h){px(x-1,y+1,w+2,h-2,INK);px(x+1,y-1,w-2,h+2,INK);px(x,y,w,h,INK);px(x+1,y+1,w-2,h-2,'#fff6e4');px(x+w/2-2,y+h-1,4,2,'#fff6e4');px(x+w/2-3,y+h,1,2,INK);px(x+w/2+2,y+h,1,2,INK);px(x+w/2-1,y+h+1,2,2,INK)}
 const facing=p=>{const[a,b]=p.dir||[1,0];return{back:a-b<-.01?a<0:b<0,flip:Math.abs(b)>Math.abs(a)}};/* +x front, -x back, +-y mirrored */
@@ -277,7 +276,7 @@ function miniTrays(f){if(D)for(const t of D.trays)if(!t.fly)f(-70+t.u*110,t)}
 function drawDiner(){
  g=vg;ox=Math.round(VW/2)+2;oy=Math.round(VH/2)+26;const t=calm?0:clock;g.drawImage(space,0,0);
  const st=S.st||0;if(st!==1)for(let i=0;i<14;i++)if((t*1.3+i)%4<.4)px((i*137)%VW,(i*59)%VH,2,1,'#fff');
- if(!calm){const x=VW+40-(t*9)%(VW+420);g.drawImage(SPR.ship,Math.round(x),Math.round(VH*.2+x*.12))}
+ if(!calm)for(const q of FLEET.traffic(t,st,VW)){const c=FLEET.image(q.kind,q.f,q.k,q.dim||0);g.save();g.translate(Math.round(q.x),Math.round(VH*q.y));if(q.dir>0)g.scale(-1,1);g.drawImage(c,-(c.width>>1),-(c.height>>1));g.restore()}
  if(st===1)for(let i=0;i<70;i++){const k=jag(i,3),q=(t*(7+k*9)+jag(i,8)*VH)%VH;px(Math.round((jag(i,1)*VW+Math.sin(t*.8+i)*5+t*4)%VW),Math.round(q),k>.6?2:1,k>.6?2:1,'#fff')}
  g.drawImage(room,0,0);
  if(st===2){const on=i=>(Math.floor(t*4)+i)%3?'#ffd766':'#fff8d8';for(let i=0;i<23;i++){const[a,b]=P(X0+4+i*8,Y0,WH+1);px(Math.round(a),Math.round(b)-1,2,2,on(i))}for(let i=0;i<9;i++){const[a,b]=P(X0,Y0+4+i*8.5,WH+1);px(Math.round(a),Math.round(b)-1,2,2,on(-i+9))}}
