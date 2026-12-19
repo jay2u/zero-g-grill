@@ -2,6 +2,13 @@
 
 What changed for players. Versions before 1.11.0 were numbered afterwards, from the commit history, on 19 December 2026.
 
+## 1.12.0 (2026-12-19)
+- The Big Mess: a triple-decker signature burger with its own menu slot. It pays well, and even better built perfectly.
+- Middle buns come from the back of the bun bin: flip the lever, or on a phone let the bin work it out.
+- Two new burger sauces, House sauce and Mustard. The old “Sauce” is now Red Shift.
+- Pickle mayo replaces peanut sauce on the fries.
+- The Regular is stacked differently in a new game.
+
 ## 1.11.0 (2026-12-19)
 - The food replicator is always moving, shows what it's doing, and drops a hint if you watch it.
 - A much bigger party: mirror ball, treats fired across the room, a C64-style scroller and a new chip tune.
