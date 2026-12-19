@@ -41,7 +41,8 @@ open(S+'index.html','w').write(h)
 open(S+'404.html','w').write('<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Not found</title><body style="font:700 20px system-ui;background:#171034;color:#fff6e4;display:grid;place-items:center;min-height:90vh;text-align:center"><p>Nothing on the belt here.<br><a style="color:#86dcc6" href="/">Back to the grill</a></p></body></html>')
 json.dump({"id":"/","name":"Zero-G Grill","short_name":"Zero-G Grill","description":"Run a burger grill on a run-down space station.","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#171034","theme_color":"#86dcc6","lang":"en","categories":["games"],
  "icons":[{"src":f"{k}-{s}.png","sizes":f"{s}x{s}","type":"image/png","purpose":p} for k,p in(("icon","any"),("maskable","maskable")) for s in(192,512)]},open(S+'manifest.webmanifest','w'),indent=1)
-files=['manifest.webmanifest','three-0.159.0.min.js','icon-192.png','icon-512.png','apple-touch-icon.png','favicon.png']+fonts
+os.makedirs(S+'tunes',exist_ok=True);shutil.copy('tunes/sunday-in-the-marina.mp3',S+'tunes/')
+files=['tunes/sunday-in-the-marina.mp3','manifest.webmanifest','three-0.159.0.min.js','icon-192.png','icon-512.png','apple-touch-icon.png','favicon.png']+fonts
 v=hashlib.sha256(b''.join(open(S+f,'rb').read() for f in['index.html']+files)+open('sw.src.js','rb').read()).hexdigest()[:12]
 open(S+'sw.js','w').write(open('sw.src.js').read().replace('__VERSION__',v).replace('__FILES__',json.dumps(['./']+files)))
 left=[x for x in('googleapis','jsdelivr','gstatic') if x in h];print('version',v,'outside hosts left:',left)

@@ -62,6 +62,8 @@ The code is released under the [MIT License](LICENSE), © 2026 Jan-Willem Korver
 
 Most of the code was written by an AI, Claude, to JW's design and direction.
 
+The song “Sunday in the Marina” and its recording in [`tunes/`](tunes) are **not** covered by the MIT License. The song is © Jan-Willem Korver, all rights reserved. The chip arrangement was made with Claude, on an emulation of two SID chips.
+
 The fonts Bungee, Pixelify Sans and Rubik are not covered by the MIT License. They're used under the SIL Open Font License 1.1: see the files in [`licenses/`](licenses). Three.js is MIT licensed by the Three.js authors. Space Quest is a trademark of its owners; this game is an homage and contains nothing from it.
 
 ## Source
@@ -69,7 +71,7 @@ The fonts Bungee, Pixelify Sans and Rubik are not covered by the MIT License. Th
 Parts are joined by `build.sh` into one `index.html`:
 
 - `1.html` markup and styles
-- `2-sim.js` the rules, `2b-music.js` the tunes
+- `2-sim.js` the rules, `2b-music.js` the tunes, `tunes/` the recorded one
 - `3-retro.js` old skool drawing (Canvas 2D), `5-modern.js` modern drawing (Three.js r159)
 - `4-ui.js` the interface, `6-loop.js` the main loop and look switch
 

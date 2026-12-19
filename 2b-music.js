@@ -1,4 +1,4 @@
-/* ---------- music: three original tunes, two bands ----------
+/* ---------- music: three original tunes, two bands, and one recording ----------
    Old skool gets a four-channel chip arrangement, modern a lounge trio. The two bands share every note, so you can switch mid-bar.
    Eight steps to a bar; 0 rests. Form: A A B A. The first tune is Burger Swing. */
 const CH={C:[48,[60,64,67,69]],A7:[45,[61,64,67,69]],Dm:[50,[60,62,65,69]],G7:[43,[59,62,65,67]],Em:[52,[59,62,64,67]],F:[53,[60,64,65,69]],Fo:[54,[60,63,66,69]],CG:[43,[60,64,67,72]],D7:[50,[60,62,66,69]],DG:[50,[59,62,65,67]]};
@@ -12,7 +12,9 @@ const RA=[['Am',76,0,76,74,72,0,69,0],['Am',72,74,76,0,79,76,74,72],['G',74,0,74
  RB2=[['D2',81,0,0,77,74,0,77,0],['Am',76,0,0,72,69,0,72,0],['D2',77,0,79,0,81,0,84,0],['Am',81,0,84,81,76,0,0,0],['F2',81,0,0,84,81,0,77,0],['C2',79,0,0,76,72,0,76,0],['B7',78,0,81,0,78,0,75,0],['E7',76,74,71,74,68,0,71,0]],
  OA=[['FM',72,0,0,76,0,0,74,0],['FM',72,0,69,0,0,67,0,69],['Gm',70,0,0,74,0,0,77,0],['C9',76,0,74,0,0,70,0,72],['Am7',76,0,0,79,0,0,76,0],['D7',78,0,74,0,0,72,0,69],['Gm',70,0,74,0,77,0,81,0],['C9',79,0,0,76,0,0,0,0]],
  OB=[['BM',81,0,0,77,0,0,74,0],['Bm6',79,0,0,77,0,0,73,0],['FM',76,0,0,72,0,0,69,0],['D7',78,0,0,81,0,0,0,0],['Gm',82,0,81,0,77,0,74,0],['C9',76,0,74,0,72,0,70,0],['FM',69,0,72,0,76,0,0,0],['C9',74,0,0,70,0,0,67,0]];
-const TUNES=[{n:'Burger Swing',d:'Cheerful lounge',bpm:126,song:SONG},{n:'Meteor Rush',d:'Fast surf rock',bpm:158,song:[...RA,...RA,...RB2,...RA]},{n:'Slow Orbit',d:'Laid-back bossa',bpm:112,song:[...OA,...OA,...OB,...OA]}];
+const TUNES=[{n:'Burger Swing',d:'Cheerful lounge',bpm:126,song:SONG},{n:'Meteor Rush',d:'Fast surf rock',bpm:158,song:[...RA,...RA,...RB2,...RA]},{n:'Slow Orbit',d:'Laid-back bossa',bpm:112,song:[...OA,...OA,...OB,...OA]},
+ /* JW's own song, arranged for two SID chips: a recording, the same in both looks */
+ {n:'Sunday in the Marina',d:'By JW, on two SIDs',file:'tunes/sunday-in-the-marina.mp3'}];
 let sm=0,tune=0,mus=null;const hz=m=>440*2**((m-69)/12);
 function band(){
  const g=ac.createGain(),c=ac.createDynamicsCompressor();g.gain.value=0;c.threshold.value=-18;c.ratio.value=5;g.connect(c).connect(ac.destination);
@@ -63,14 +65,26 @@ function bossa(s,t,root,ch,E,busy,sec,lead,solo,len,bar){const sing=lead&&(busy|
   if(sing){const v=busy?.15:.1;note1('sine',hz(lead),t,E*Math.max(2,len*1.25),v,{vib:4.8,a:.035});note1('triangle',hz(lead)*2,t,E*Math.max(1.6,len),v*.17,{vib:4.8,a:.05});hit(t,.07,v*.09,3200,'bandpass')}
   if(busy||s%2===0){hit(t,.055,s%2?.014:busy?.028:.016,7200);if(clave&&busy)hit(t,.035,.07,2100,'bandpass')}if(busy&&(s===0||s===4))note1('sine',95,t,.12,.1,{to:48,a:.002})
  }}
+/* the recorded tune. Served, it loops through Web Audio and remembers where it paused. Opened straight from disk
+   the file can't be fetched, so a plain audio element plays it */
+const rec={buf:null,src:null,gain:null,el:null,at:0,pos:0,wait:0};
+function record(on){
+ const file=TUNES[tune].file;
+ if(on&&location.protocol==='file:'){rec.el=rec.el||Object.assign(new Audio(file),{loop:true});rec.el.volume=phase==='night'?.25:.45;if(rec.el.paused)rec.el.play().catch(()=>{});return}
+ if(!on){rec.el?.pause();if(rec.src){rec.pos=(rec.pos+ac.currentTime-rec.at)%rec.buf.duration;rec.src.stop();rec.src=null}return}
+ if(!rec.buf){if(performance.now()>rec.wait){rec.wait=performance.now()+8000;fetch(file).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(b=>rec.buf=b).catch(()=>{})}return}
+ if(!rec.gain){rec.gain=ac.createGain();rec.gain.connect(ac.destination)}
+ rec.gain.gain.setTargetAtTime(phase==='night'?.22:.4,ac.currentTime,.12);
+ if(!rec.src){const a=ac.createBufferSource();a.buffer=rec.buf;a.loop=true;a.connect(rec.gain);a.start(0,rec.pos);rec.src=a;rec.at=ac.currentTime}
+}
 /* called every frame: schedules a fraction of a second ahead, and simply stops while the game is paused */
 function music(){
- if(!ac)return;const on=sm===1&&!paused;if(!on){if(mus)mus.g.gain.setTargetAtTime(0,ac.currentTime,.06);return}
+ if(!ac)return;const on=sm===1&&!paused,file=!!TUNES[tune].file;if(on&&file){record(true);if(mus)mus.g.gain.setTargetAtTime(0,ac.currentTime,.06);return}record(false);if(!on){if(mus)mus.g.gain.setTargetAtTime(0,ac.currentTime,.06);return}
  if(ac.state==='suspended')return;if(!mus)mus=band();mus.g.gain.setTargetAtTime(phase==='night'?.5:.85,ac.currentTime,.12);
  const E=30/TUNES[tune].bpm;if(mus.at<ac.currentTime)mus.at=ac.currentTime+.06;while(mus.at<ac.currentTime+.22){play1(mus.pos++,mus.at);mus.at+=E}}
 const SMN=['Sound off','Music on','Sound only'];
 function setSound(n,quiet){sm=n;mute=!n;$('snd').textContent=SMN[n];$('snd').classList.toggle('on',!!n);soundMenu();if(!quiet){snd('ok');try{localStorage.setItem(KEY+'-sound',n);localStorage.setItem(KEY+'-tune',tune)}catch{}}}
-function setTune(n){if(n!==tune){tune=n;if(mus)mus.pos=0}setSound(1)}
+function setTune(n){if(n!==tune){if(ac)record(false);tune=n;rec.pos=0;if(mus)mus.pos=0}setSound(1)}
 /* the sound menu stays open while you try things, and closes on a tap elsewhere */
 const soundMenu=()=>{$('smenu').innerHTML=TUNES.map((u,i)=>`<button data-u="${i}" aria-pressed="${sm===1&&tune===i}"><b>${u.n}</b><small>${u.d}</small></button>`).join('')+`<button data-n="2" aria-pressed="${sm===2}"><b>Sound only</b><small>No music</small></button><button data-n="0" aria-pressed="${!sm}"><b>Sound off</b></button>`};
 function openSound(o){const m=$('smenu'),r=$('snd').getBoundingClientRect();m.hidden=!o;$('snd').setAttribute('aria-expanded',o);if(o){m.style.top=r.bottom+6+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px'}}
