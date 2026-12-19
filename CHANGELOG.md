@@ -2,6 +2,11 @@
 
 What changed for players. Versions before 1.11.0 were numbered afterwards, from the commit history, on 19 December 2026.
 
+## 1.13.0 (2026-12-19)
+- Four new customers drop in from day 4: Maw, mostly mouth; Lull, who will wait as long as it takes; two-headed Echo; and Sniff, who writes for a food guide.
+- Each has a regular with a new favour to earn.
+- The Unit buys The Regular again.
+
 ## 1.12.3 (2026-12-19)
 - The burger’s name on the New Game and Menu screens has more room above it.
 
