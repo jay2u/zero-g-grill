@@ -82,8 +82,12 @@ Five species are in port at a time, out of a bigger pool, so the screens stay fi
 | Vant | 24 | lettuce, tomato | Stacks of 6 layers. | Envoy Ilsabet: six layers with lettuce touching tomato. Favour: mistakes cost half the reputation. |
 | Morrow | 22 | onion, tomato, pie | Pays in full only for a perfect order. Slow and patient. | Old Grandshell: onion touching tomato, no patty or bacon. Favour: perfect orders earn 1 cr more. |
 | Skrit | 13 | pickle, onion | 3 layers, very impatient. | none |
+| Maw | 21 | patty, bacon, cheese | 6 layers, nearly always fries. | Gorbo: two patties and two cheese. Favour: The Big Mess pays 10 cr more. |
+| Lull | 12 | tomato, lettuce | 3 layers, by far the most patient. Likes shakes. | Aunt Hush: three layers, no patty or bacon. Favour: drinks and shakes earn 1 cr more. |
+| Echo | 18 | House sauce, pickle, cheese | 4 layers. | The Twins: the same thing twice in a row. Favour: House sauce and Mustard are free. |
+| Sniff | 26 | truffle, lettuce, mustard | 4 layers, impatient and picky. | M. Verdigris: four different layers with mustard. Favour: reputation from perfect orders grows a quarter faster. |
 
-- Vant and Morrow are wealthy: a wrong order or a walk-out from the queue costs double reputation.
+- Vant, Morrow and Sniff are wealthy: a wrong order or a walk-out from the queue costs double reputation.
 - Days 1 to 3 keep the station's own five. The line-up changes on days 4, 7 and 10, then every 3 days. Two leave and two arrive, newcomers not yet seen first. Flurf and Drift never leave their station.
 - The evening report says who arrives and who leaves. Only crowds of species in port can happen, and each newcomer has a crowd of its own.
 - **Easy going** is a switch under Advanced on the new-game screen: changes on days 4 and 8 (then every 4), no double reputation hit, a queue that waits 25% longer, rent 20% lower, the replicator at 1.5 times the price, and a best score of its own.

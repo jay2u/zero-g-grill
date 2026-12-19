@@ -38,13 +38,17 @@ const WHO={
  Gloop:{w:{house:.3,mustard:-.1,sauce:.35,jelly:.45,tomato:.25,cheese:.1,lettuce:-.05,patty:.05,onion:-.2,bacon:-.2,frost:.25},b:14,i:4,pat:70,sp:24,dn:1,fr:.4,tag:'Likes anything wetter than itself.'},
  Quill:{w:{house:.05,mustard:.05,lettuce:.35,tomato:.2,pickle:.25,onion:.15,cheese:.1,patty:-.3,bacon:-.4,jelly:.1,frost:.15,truffle:.3},b:15,i:4,pat:56,sp:34,dn:2,fr:.5,tag:'Strictly greens. Keeps receipts.'},
  Zib:{w:{house:.2,mustard:-.2,cheese:.35,sauce:.25,patty:.2,pickle:-.25,onion:-.35,lettuce:-.15,bacon:.15,jelly:.3,frost:-.1,truffle:-.2},b:11,i:3,pat:52,sp:38,dn:3,fr:.85,tag:'Small eater, small pocket money.'},
- Unit:{w:{house:-.15,mustard:.3,onion:.3,pickle:.3,bacon:.3,patty:.1,sauce:-.3,tomato:-.05,lettuce:.15,jelly:-.2,frost:.2,truffle:.05},b:17,i:5,pat:80,sp:30,dn:3,fr:.35,tag:'Eats for the crunch. Has no stomach.'},
+ Unit:{w:{house:.1,mustard:.3,onion:.3,pickle:.3,bacon:.3,patty:.1,sauce:-.3,tomato:-.05,lettuce:.15,jelly:-.2,frost:.2,truffle:.05},b:17,i:5,pat:80,sp:30,dn:3,fr:.35,tag:'Eats for the crunch. Has no stomach.'},
  Flurf:{w:{house:.15,mustard:.05,patty:.3,frost:.4,bacon:.25,cheese:.2,sauce:.1,lettuce:-.25,tomato:-.1,jelly:-.2,onion:.05},b:18,i:5,pat:75,sp:26,dn:1,fr:.6,tag:'Two metres of fur. Prefers it barely cooked.'},
  Vant:{w:{house:.1,mustard:.1,lettuce:.35,tomato:.3,cheese:.12,pickle:.1,onion:.05,sauce:.05,jelly:-.15,bacon:-.15,truffle:.15,frost:.1},b:24,i:6,pat:58,sp:24,dn:2,fr:.3,rich:1,tag:'Three metres of crystal and protocol. Likes it tall.'},
  Morrow:{w:{house:.05,mustard:.1,onion:.35,tomato:.3,cheese:.12,pickle:.12,patty:.08,lettuce:.05,jelly:-.2,sauce:-.05,frost:.1,truffle:.1},b:22,i:4,pat:95,sp:14,dn:3,fr:.25,rich:1,full:1,tag:'Older than the station. Pays for perfect, and only perfect.'},
  Skrit:{w:{house:-.05,mustard:.3,pickle:.4,onion:.35,patty:.1,bacon:.1,cheese:.05,sauce:-.2,jelly:-.25,lettuce:-.1,tomato:-.05,frost:.05},b:13,i:3,pat:36,sp:44,dn:2,fr:.7,tag:'Six legs, no patience. Smells faintly of ore.'},
- Drift:{w:{house:.1,mustard:-.1,truffle:.45,jelly:.3,tomato:.15,lettuce:.1,cheese:.15,sauce:.1,pickle:-.1,onion:-.3,patty:-.05},b:20,i:4,pat:60,sp:28,dn:1,fr:.35,tag:'Floats in, judges everything.'}
-},SP=Object.keys(WHO),NEWSP=['Vant','Morrow','Skrit'];
+ Drift:{w:{house:.1,mustard:-.1,truffle:.45,jelly:.3,tomato:.15,lettuce:.1,cheese:.15,sauce:.1,pickle:-.1,onion:-.3,patty:-.05},b:20,i:4,pat:60,sp:28,dn:1,fr:.35,tag:'Floats in, judges everything.'},
+ Maw:{w:{house:.15,patty:.35,bacon:.3,cheese:.3,sauce:.2,onion:.05,lettuce:-.2,tomato:-.1,jelly:-.15,frost:.1,truffle:.05},b:21,i:6,pat:65,sp:26,dn:3,fr:.95,tag:'Mostly mouth. Wants it tall and dripping.'},
+ Lull:{w:{house:.05,mustard:-.2,tomato:.3,lettuce:.3,cheese:.2,patty:.05,onion:-.3,pickle:-.2,bacon:-.2,jelly:.1,frost:.1},b:12,i:3,pat:120,sp:12,dn:1,fr:.4,tag:'Half asleep. Will wait as long as it takes.'},
+ Echo:{w:{house:.35,mustard:.1,pickle:.3,cheese:.25,patty:.2,sauce:-.1,lettuce:.05,onion:-.1,tomato:-.15,jelly:-.1,bacon:.05,truffle:.05},b:18,i:4,pat:65,sp:32,dn:2,fr:.6,tag:'Two heads, one stomach. They agree on everything.'},
+ Sniff:{w:{house:-.1,mustard:.25,lettuce:.25,tomato:.2,pickle:.05,sauce:-.3,patty:-.05,cheese:-.05,onion:-.1,jelly:-.2,bacon:-.2,frost:.05,truffle:.35},b:26,i:4,pat:45,sp:30,dn:2,fr:.3,rich:1,tag:'Writes for a food guide. Has no time for you.'}
+},SP=Object.keys(WHO),NEWSP=['Vant','Morrow','Skrit','Maw','Lull','Echo','Sniff'];
 const CR=(n,h,g,q,z,u)=>({n,h:[h,g,q,z,u]});
 /* the stations: five species each, their crowds, and a quirk */
 const STN=[
@@ -92,7 +96,11 @@ const REG=[
  {id:'morten',n:'Old Morten',k:'Flurf',v:.2,w:'Frost cap right on a patty.',ok:l=>up(l,'patty','frost'),s:['“Tastes like the avalanche of ’62. Good avalanche.”','“Here, some of my winter coat. For the customers’ chairs.”'],r:'Tips go up by 30%.'},
  {id:'ilsa',n:'Envoy Ilsabet',k:'Vant',v:.3,w:'Six layers, with lettuce touching tomato.',ok:l=>l.length===6&&by(l,'lettuce','tomato'),s:['“Protocol requires me to hate this. Protocol is wrong.”','“I have filed a report. It says: more.”'],r:'Mistakes cost half the reputation.'},
  {id:'shell',n:'Old Grandshell',k:'Morrow',v:.6,w:'Onion touching tomato, and nothing that was ever hot.',ok:l=>by(l,'onion','tomato')&&!has(l,'patty','bacon'),s:['“In my first century we had no tomatoes. Or centuries.”','“I shall add your diner to my collection. Do not ask how.”'],r:'Every perfect order earns 1 cr more.'},
- {id:'umbra',n:'Madame Umbra',k:'Drift',v:.6,w:'Five layers or more, all different, for at least 16 cr. Cheap is suspicious.',ok:(l,p)=>l.length>4&&new Set(l).size===l.length&&p>=16,s:['“Adequate. Darling, I never say adequate.”','“I have mentioned you. To whom, you needn’t know.”'],r:'People will pay a little more here.'}
+ {id:'umbra',n:'Madame Umbra',k:'Drift',v:.6,w:'Five layers or more, all different, for at least 16 cr. Cheap is suspicious.',ok:(l,p)=>l.length>4&&new Set(l).size===l.length&&p>=16,s:['“Adequate. Darling, I never say adequate.”','“I have mentioned you. To whom, you needn’t know.”'],r:'People will pay a little more here.'},
+ {id:'gorbo',n:'Gorbo',k:'Maw',v:.2,w:'Two patties and two cheese.',ok:l=>l.filter(x=>x==='patty').length>1&&l.filter(x=>x==='cheese').length>1,s:['“MORE. No. Wait. That was enough. First time.”','“I told my stomachs about you. All of them.”'],r:'The Big Mess pays 10 cr more.'},
+ {id:'hush',n:'Aunt Hush',k:'Lull',v:.5,w:'Three layers, and nothing that was ever hot.',ok:l=>l.length===3&&!has(l,'patty','bacon'),s:['“Mmm.” She dozes off, smiling.','“I dreamt of this place. It was busier.”'],r:'Drinks and shakes earn 1 cr more.'},
+ {id:'twins',n:'The Twins',k:'Echo',v:.8,w:'The same thing twice in a row.',ok:l=>l.some((x,i)=>x===l[i+1]),s:['“Good.” “Good.”','“We told our cousin.” “He makes sauce.”'],r:'House sauce and Mustard are free.'},
+ {id:'verd',n:'M. Verdigris',k:'Sniff',v:.4,w:'Four layers, all different, with mustard.',ok:l=>l.length===4&&new Set(l).size===4&&l.includes('mustard'),s:['“Not entirely regrettable.”','“Two stars. I have never given two.”'],r:'Reputation from perfect orders grows a quarter faster.'}
 ];
 const GEAR={
  burner:{n:'Smart burners',c:55,g:1,t:'Patties on the grill can’t burn any more.'},
@@ -158,10 +166,10 @@ const fill=s=>{const f=fresh(false,false,false,false,0,false,false),o={...f,...s
  if(s.shake===undefined){o.shake=!o.begun;o.has={...o.has,shake:true}}delete o.free;if(o.begun)trim(o);return o};
 const KEY='zero-g-grill-1',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===1?fill(s):null}catch{return null}};
 const best=n=>{try{const K=KEY+'-best'+(S.st||'')+(S.easy?'e':''),b=+localStorage.getItem(K)||0;if(n>b)localStorage.setItem(K,n);return Math.max(b,n)}catch{return n}};
-const open4=d=>IDS.filter(i=>ING[i].d<=d&&local(ING[i])),price=i=>i==='bun'||i==='mid'||i==='potato'||i==='cup'||i==='icecream'?1:i==='pie'?3:ING[i].c-(i==='patty'&&S.perk.rosa?1:0);
+const open4=d=>IDS.filter(i=>ING[i].d<=d&&local(ING[i])),price=i=>i==='bun'||i==='mid'||i==='potato'||i==='cup'||i==='icecream'?1:i==='pie'?3:S.perk.twins&&(i==='house'||i==='mustard')?0:ING[i].c-(i==='patty'&&S.perk.rosa?1:0);
 const cost=()=>Object.keys(basket).reduce((a,k)=>a+basket[k]*price(k),0),have=k=>S.stock[k]+(basket[k]||0);
 const made=b=>BUNC+b.l.reduce((a,i)=>a+price(i),0);
-const CROWD2=[{n:'Vant embassy reception',w:{Vant:6}},{n:'Morrow collectors’ convention',w:{Morrow:6}},{n:'Skrit miners off shift',w:{Skrit:6}}];
+const CROWD2=[{n:'Vant embassy reception',w:{Vant:6}},{n:'Morrow collectors’ convention',w:{Morrow:6}},{n:'Skrit miners off shift',w:{Skrit:6}},{n:'Maw eating contest',w:{Maw:6}},{n:'Lull sleep retreat',w:{Lull:6}},{n:'Echo choir rehearsal',w:{Echo:6}},{n:'Food guide inspection',w:{Sniff:6}}];
 /* only crowds of a species in port can happen. A game without rotation gets exactly the old draw */
 const crowdOf=d=>{const a=here().cr,sp=here().sp,P=port(),as=c=>({n:c.n,w:Object.fromEntries(sp.map((k,i)=>[k,c.h[i]]))}),mix=as(a[5]),ok=[...a.slice(0,5).map(as),...CROWD2].filter(c=>P.includes(Object.keys(c.w).sort((x,y)=>c.w[y]-c.w[x])[0])),i=Math.floor(rngOf(S.seed+d*101)()*(ok.length+1)),c=d===1||i>=ok.length?mix:ok[i];
  return{n:c.n,w:Object.fromEntries(P.map(k=>[k,c.w[k]||(c===mix?2:1)]))}};
@@ -181,12 +189,12 @@ const worth=(sp,b,k=1,fresh)=>WHO[sp].b*k*(.45+.75*appeal(sp,b.l,fresh))*(.91+S.
 const visits=()=>.7+S.rep*.006+(S.gear.neon?.25:0)+(S.perk.pim?.14:0);
 const gap=()=>Math.max(6.4,10.4-.3*S.day)*(S.gear.belt?.84:1)*(S.grill?1.06:1)*(S.fries?1.06:1)*(S.drinks?1.04:1)*(S.shake?1.04:1)/visits();
 /* [how often they want one, favourites first, how often with ice] */
-const THIRST={Hauler:[.6,'cola lemonade orange nova',.7],Gloop:[.75,'nova orange lemonade cola',.3],Quill:[.5,'lemonade orange cola nova',.5],Zib:[.8,'orange nova cola lemonade',.6],Unit:[.35,'nova cola lemonade orange',1],Flurf:[.5,'lemonade cola orange nova',1],Drift:[.7,'nova orange lemonade cola',.5],Vant:[.5,'nova lemonade orange cola',.8],Morrow:[.4,'lemonade orange cola nova',0],Skrit:[.85,'cola orange lemonade nova',.7]};
+const THIRST={Hauler:[.6,'cola lemonade orange nova',.7],Gloop:[.75,'nova orange lemonade cola',.3],Quill:[.5,'lemonade orange cola nova',.5],Zib:[.8,'orange nova cola lemonade',.6],Unit:[.35,'nova cola lemonade orange',1],Flurf:[.5,'lemonade cola orange nova',1],Drift:[.7,'nova orange lemonade cola',.5],Vant:[.5,'nova lemonade orange cola',.8],Morrow:[.4,'lemonade orange cola nova',0],Skrit:[.85,'cola orange lemonade nova',.7],Maw:[.9,'cola orange nova lemonade',.9],Lull:[.6,'lemonade nova orange cola',.2],Echo:[.65,'orange cola lemonade nova',.5],Sniff:[.45,'nova lemonade orange cola',.4]};
 const thirst=k=>clamp(THIRST[k][0]*(1.7-S.dp/5.5),0,.85),drinkOdds=k=>S.drinks?thirst(k):0;
 /* [how often they want a shake, favourite flavour]. Nobody takes a drink and a shake */
-const SHAKE={Hauler:[.25,'choc'],Gloop:[.7,'local'],Quill:[.35,'berry'],Zib:[.75,'vanilla'],Unit:[.15,'vanilla'],Flurf:[.6,'local'],Drift:[.65,'local'],Vant:[.55,'berry'],Morrow:[.8,'vanilla'],Skrit:[.2,'choc']};
+const SHAKE={Hauler:[.25,'choc'],Gloop:[.7,'local'],Quill:[.35,'berry'],Zib:[.75,'vanilla'],Unit:[.15,'vanilla'],Flurf:[.6,'local'],Drift:[.65,'local'],Vant:[.55,'berry'],Morrow:[.8,'vanilla'],Skrit:[.2,'choc'],Maw:[.5,'choc'],Lull:[.8,'vanilla'],Echo:[.45,'berry'],Sniff:[.3,'local']};
 const creamy=k=>clamp(SHAKE[k][0]*(1.7-S.mp/11.4),0,.85),shakeOdds=k=>S.shake?creamy(k):0;
-const SWEET={Hauler:.35,Gloop:.5,Quill:.45,Zib:.85,Unit:.15,Flurf:.45,Drift:.6,Vant:.3,Morrow:.9,Skrit:.4},sweet=k=>clamp(SWEET[k]*(1.7-S.pp/8.5),0,.85),pieOdds=k=>S.oven?sweet(k):0;
+const SWEET={Hauler:.35,Gloop:.5,Quill:.45,Zib:.85,Unit:.15,Flurf:.45,Drift:.6,Vant:.3,Morrow:.9,Skrit:.4,Maw:.6,Lull:.7,Echo:.5,Sniff:.25},sweet=k=>clamp(SWEET[k]*(1.7-S.pp/8.5),0,.85),pieOdds=k=>S.oven?sweet(k):0;
 const hungry=k=>clamp(WHO[k].fr*(1.75-S.fp/6.5),0,.9),friesOdds=k=>S.fries?hungry(k):0;
 /* how many of today's buyers would want each extra, whether or not it is on the counter */
 function demand(buy){const c=crowdOf(S.day).w,tot=Object.values(c).reduce((a,b)=>a+b),n=f=>Math.round(buy*Object.keys(c).reduce((a,k)=>a+f(k)*c[k]/tot,0));return{fries:n(hungry),drinks:n(thirst),oven:n(sweet),shake:n(creamy)}}
@@ -393,7 +401,7 @@ function serve(t){
  const acc=clamp(1-off/tot,0,1),harsh=Math.max(S.st===2?1.5:1,repHit(p.kind));D.trays.splice(D.trays.indexOf(t),1);if(D.plates)D.plates.back.push(5+r()*3);p.st='out';p.food=t.lay.length?1:0;let pay=0;
  const quick=acc===1&&(D.t-t.t0)/tot<=FAST,brisk=t.pc===2;
  if(acc===1){D.run1++;D.top1=Math.max(D.top1,D.run1);S.bestRun=Math.max(S.bestRun,D.run1);
-  const tip=Math.max(1,Math.round(per*(.09+.13*clamp(1.1-t.u,0,1))*PACE[S.pace].tip*mult()*(S.perk.morten?1.3:1)*(S.st===2?2:1)*(D.boost||1)))+(S.perk.shell?1:0)+(quick?FASTCR*(t.big?BIGFAST:1):0)+(t.big?bigBonus():0);if(t.big)say(`A perfect Big Mess: ${bigBonus()+(quick?FASTCR*BIGFAST:0)} cr on top${quick?', and fast with it':''}.`,4);if(quick)D.fast=(D.fast||0)+1;D.tips+=tip;S.cash+=tip;pay=per;S.rep+=.9;D.perfect++;react(p,'heart');
+  const tip=Math.max(1,Math.round(per*(.09+.13*clamp(1.1-t.u,0,1))*PACE[S.pace].tip*mult()*(S.perk.morten?1.3:1)*(S.st===2?2:1)*(D.boost||1)))+(S.perk.shell?1:0)+(quick?FASTCR*(t.big?BIGFAST:1):0)+(t.big?bigBonus():0);if(t.big)say(`A perfect Big Mess: ${bigBonus()+(quick?FASTCR*BIGFAST:0)} cr on top${quick?', and fast with it':''}.`,4);if(quick)D.fast=(D.fast||0)+1;D.tips+=tip;S.cash+=tip;pay=per;S.rep+=.9*(S.perk.verd?1.25:1);D.perfect++;react(p,'heart');
   for(const c of combos(b.l))if(!S.found[c.id]){S.found[c.id]=1;D.news.push(`Discovered: ${c.n} (${c.t}). ${c.v>0?'People love it.':'People do not love it.'}`);say(`You discovered “${c.n}”: ${c.t}.`,6)}
   if(p.reg){const n=S.reg[p.reg.id]=(S.reg[p.reg.id]||0)+1;say(`${p.reg.n}: ${p.reg.s[Math.min(n,2)-1]}`,8);if(n>=2){S.perk[p.reg.id]=1;D.news.push(`${p.reg.n} did you a favour. ${p.reg.r}`)}else D.news.push(`${p.reg.n} left happy. One more perfect visit and you’ll have a friend.`)}
   else if(D.run1===3||D.run1===6||D.run1===10||D.run1===STREAK)say(`${D.run1} perfect in a row. Tips are now ×${mult()}.`,4);else if(r()<.35||S.day===1)say(`${p.kind}: ${pick(r,LOVE)}`)}
@@ -402,7 +410,7 @@ function serve(t){
  else if(acc>=.4){pay=Math.round(per/2);S.rep-=harsh;p.lost=harsh;blame('Wrong order');react(p,'meh');say(t.lay.includes('top')?`${who(p)}: “This isn’t what I ordered.” Pays half.`:`${who(p)}: “An open sandwich. How modern.” Pays half.`)}
  else{S.rep-=2*harsh;p.lost=2*harsh;blame(t.u>=1?'Fell off the belt':'Wrong order');react(p,'bad');say(`${who(p)}: ${pick(r,BAD)} No payment.`)}
  if(acc<1&&D.run1>2&&acc<.7)say(`There goes a streak of ${D.run1}.`,3);if(acc<.7)D.run1=0;
- const k=sig(p.kind,b.l);D.sp[k]=(D.sp[k]||0)+1;D.sold++;if(f)D.fsold=(D.fsold||0)+1;if(dk)D.dsold=(D.dsold||0)+1;if(pe)D.psold=(D.psold||0)+1;if(sk)D.shsold=(D.shsold||0)+1;if(brisk)pay=Math.round(pay*BRISK);D.rev+=pay;S.cash+=pay;if(bare('plates')){S.cash--;D.spent++;D.disp=(D.disp||0)+1}snd(acc===1?'coin':acc<.7?'bad':'ok');
+ const k=sig(p.kind,b.l);D.sp[k]=(D.sp[k]||0)+1;D.sold++;if(f)D.fsold=(D.fsold||0)+1;if(dk)D.dsold=(D.dsold||0)+1;if(pe)D.psold=(D.psold||0)+1;if(sk)D.shsold=(D.shsold||0)+1;if(pay&&S.perk.hush&&(dk||sk))pay++;if(pay&&t.big&&S.perk.gorbo)pay+=10;if(brisk)pay=Math.round(pay*BRISK);D.rev+=pay;S.cash+=pay;if(bare('plates')){S.cash--;D.spent++;D.disp=(D.disp||0)+1}snd(acc===1?'coin':acc<.7?'bad':'ok');
 }
 function step(dt){
  if(D.party)return partyStep(dt);

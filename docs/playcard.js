@@ -33,11 +33,12 @@ const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</t
  const pic=(n,t)=>`<div><h2>${t}</h2><img class="shot" src="data:image/jpeg;base64,${shots[n]}"><ol>${hints[n].map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
  /* the newcomers, who are not in port on day one */
  await p.evaluate(()=>{T.S.port=['Vant','Morrow','Skrit','Zib','Unit'];T.ui()});Object.assign(img,await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.feed .who span')].map(s=>[s.childNodes[1].textContent,s.querySelector('img').src]))));
+ await p.evaluate(()=>{T.S.port=['Maw','Lull','Echo','Sniff','Unit'];T.ui()});Object.assign(img,await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.feed .who span')].map(s=>[s.childNodes[1].textContent,s.querySelector('img').src]))));
  const font=(f,w)=>`@font-face{font-family:${f};font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(`${root}/node_modules/@fontsource/${f.toLowerCase()}/files/${f.toLowerCase()}-latin-${w}-normal.woff2`).toString('base64')})}`;
  const html=`<!DOCTYPE html><meta charset="utf-8"><style>${font('Bungee',400)}${font('Rubik',400)}${font('Rubik',700)}
- @page{size:A4;margin:11mm}body{margin:0;font:9pt/1.28 Rubik,sans-serif;color:#1b1438}h1,h2{font-family:Bungee;font-weight:400;margin:0}h1{font-size:23pt}h2{font-size:11.5pt;margin:9px 0 4px;border-bottom:2.5px solid #1b1438}
+ @page{size:A4;margin:11mm}body{margin:0;font:8.8pt/1.22 Rubik,sans-serif;color:#1b1438}h1,h2{font-family:Bungee;font-weight:400;margin:0}h1{font-size:23pt}h2{font-size:11.5pt;margin:7px 0 3px;border-bottom:2.5px solid #1b1438}
  p{margin:3px 0}ul{margin:3px 0;padding-left:15px}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:middle;padding:.3px 7px .3px 0;border-bottom:1px solid #c9c2dd}th{font-size:8.4pt}
- img{width:22px;height:22px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;margin-right:5px}li{margin:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+ img{width:18px;height:18px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;margin-right:5px}li{margin:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
  .page{break-before:page;display:grid;grid-template-columns:1fr 1fr;gap:0 9mm;align-items:start}.page h2{margin-top:0}img.shot{display:block;width:100%;height:178mm;object-fit:contain;object-position:top;image-rendering:auto;margin:0 0 4px}ol{margin:4px 0;padding-left:17px;font-size:9pt}</style>
  <h1>Zero-G Grill: the play card</h1><p><b>The short version:</b> keep two or three strong burgers, raise prices when the queue overflows, and change an ingredient when a species gets bored.</p>
  <h2>When to change the menu</h2>${table(['What you see','What to do'],[

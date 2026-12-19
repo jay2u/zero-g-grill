@@ -13,6 +13,10 @@ JW asked for this on the list on 19 December 2026. Nothing is designed yet. The 
 
 Like every station it can be switched on or off at the start of a game, and competes for the counter's three places. If the counter gets tight, try the drum first (see DESIGN.md).
 
+## Better spaceships in the background
+
+JW asked for this on 19 December 2026: the ships that float by behind the diner need more variety, and better art direction and graphic design. It applies to both looks.
+
 ## Built on 18 December 2026
 
 A longer shift with a lunch rush, a fairer start, the "Who you feed" overview with price limits, and off-menu requests. Then the station loadout with its forecast line, and three more species with a changing line-up and an easy-going switch, then the milkshake mixer and a warming tray for patties. See DESIGN.md.
