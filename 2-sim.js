@@ -124,7 +124,8 @@ let S,D=null,phase='plan',basket={},paused=false;
    in ten asks for it whatever they like, more when it's cheap and fewer when it's dear. 'mid' is a bun used in the middle */
 const TRIPLE=['patty','house','lettuce'],BIGL=[...TRIPLE,'mid',...TRIPLE,'mid',...TRIPLE],BIGSHARE=.1,DRUMT=.35,BIGSLOW=2,BIGP=60,BIGCR=40;
 let bigView=0;
-const heroB=()=>bigView&&S.big?bigB():S.menu[sel]||S.menu[0];
+/* what drifts beside the panel: the signature on the new game screen, otherwise the burger being edited */
+const heroB=()=>(bigView||!S.begun)&&S.big?bigB():S.menu[sel]||S.menu[0];
 const bigOn=()=>!!(S.big&&S.big.on),bigB=()=>({n:'The Big Mess',l:[...BIGL],p:S.big.p,big:1}),bigOdds=()=>bigOn()?clamp(BIGSHARE*(1-(S.big.p-BIGP)/40),0,.14):0;
 /* the top bun bin is a drum with middle buns on its other side */
 const face=()=>bigOn()&&D.drum?'mid':'top',drumP=()=>clamp((D.t-(D.drumAt??-9))/DRUMT,0,1),drumShown=()=>!bigOn()?'top':drumP()<.5?(D.drum?'top':'mid'):face();

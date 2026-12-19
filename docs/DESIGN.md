@@ -24,7 +24,7 @@ How Zero-G Grill works and why, for anyone adding to it. Ideas that aren't built
 
 ## The kitchen
 
-The new-game screen asks only for a venue and offers Start: all six stations exist, with grill, fries and drinks plugged in. Under Advanced, which unfolds in place, each station can be switched on or off at the start of a game. That decides which stations exist. A changed setup is carried to the next new game and summed up on the screen, with Back to basic. The counter holds three of them a day, and the belt runs slower for each one on it.
+The new-game screen shows The Big Mess drifting apart, asks only for a venue and offers Start: all six stations exist, with grill, fries and drinks plugged in. Under Advanced, which unfolds in place, each station can be switched on or off at the start of a game. That decides which stations exist. A changed setup is carried to the next new game and summed up on the screen, with Back to basic. The counter holds three of them a day, and the belt runs slower for each one on it.
 
 ### The sockets
 
