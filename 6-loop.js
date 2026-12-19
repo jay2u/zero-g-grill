@@ -14,8 +14,8 @@ $('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();setLook('retr
 
 /* ---------- loop: fixed 60 Hz simulation, free-running drawing ---------- */
 let last=0,acc=0;const DT=1/60;
-function live(dt){const t=note||(paused?'Paused.':phase==='day'?D.msg:'');if($('say').textContent!==t)$('say').textContent=t;if(note&&(noteT-=dt)<=0)note='';head();nextUp();asking();music();
- if(phase==='day'){if(D.run&&!paused)D.roll=(D.roll||0)+dt*BG.W*.8/travel();if(D.act>0)D.act-=dt;for(const p of D.grill)if(p&&p.hop>0)p.hop-=dt*2.6;const q=Math.round(D.brake*100)+'%',b=$('brake');if(b.dataset.q!==q){b.dataset.q=q;b.style.setProperty('--q',q)}b.classList.toggle('on',false)}}
+function live(dt){const t=note||(paused?'Paused.':phase==='day'?D.msg:'');if($('say').textContent!==t)$('say').textContent=t;if(note&&(noteT-=dt)<=0)note='';head();nextUp();asking();partyUI();music();
+ if(phase==='day'){if(D.run&&!paused&&!D.party)D.roll=(D.roll||0)+dt*BG.W*.8/travel();if(D.act>0)D.act-=dt;for(const p of D.grill)if(p&&p.hop>0)p.hop-=dt*2.6;const q=Math.round(D.brake*100)+'%',b=$('brake');if(b.dataset.q!==q){b.dataset.q=q;b.style.setProperty('--q',q)}b.classList.toggle('on',false)}}
 function render(dt){fit();look==='modern'&&three?three.draw(dt):drawRetro()}
 function tick(dt){if(phase==='day'&&!paused){acc+=dt;while(acc>=DT&&phase==='day'){step(DT);acc-=DT}}if(!paused)clock+=dt;live(dt)}
 function frame(t){const dt=Math.min(.1,(t-last)/1000||0);last=t;if(!self.HOLD){if(!document.hidden){fit();tick(dt)}render(dt)}requestAnimationFrame(frame)}
@@ -23,7 +23,7 @@ function frame(t){const dt=Math.min(.1,(t-last)/1000||0);last=t;if(!self.HOLD){i
 let morning=null;const open0=openDay;openDay=function(){morning=JSON.stringify(S);open0()};
 function start(d){S=d&&d.S&&d.S.v===1?fill(d.S):load()||fresh();let l;try{l=localStorage.getItem(KEY+'-look')}catch{}lookUI();fit();try{tune=clamp(+localStorage.getItem(KEY+'-tune')||0,0,TUNES.length-1);setSound(+localStorage.getItem(KEY+'-sound')||0,1)}catch{setSound(0,1)}if(l==='modern')setLook(l,true);requestAnimationFrame(frame)}
 const hot=self.claude?.hot;hot?.snapshot(()=>({S:phase==='day'?JSON.parse(morning):S}));
-if(location.hash==='#test')self.T={STN,here,setTune,get tune(){return tune},get rec(){return rec},get S(){return S},get D(){return D},get BG(){return BG},get RB(){return RB},get phase(){return phase},get three(){return three},get look(){return look},trayX,setLook,askYes,askNo,wishOf,tick,render,fit,ui,live1,wants,put1,lay1,flip,done,basket1,side,tap1,drink,wash1,drOk,scoop,mixTap,shake,pourOut,shOk,park,setSound,frOk,right,COMBO,SPR,FOOD,person,carton,cook,grab,openDay,preset,set tab(v){tab=v},set sel(v){sel=v}};
+if(location.hash==='#test')self.T={STN,here,setTune,get tune(){return tune},get rec(){return rec},get S(){return S},get D(){return D},get BG(){return BG},get RB(){return RB},get phase(){return phase},get three(){return three},get look(){return look},trayX,setLook,askYes,askNo,wishOf,knock,treat,onCabinet,roomAt,tick,render,fit,ui,live1,wants,put1,lay1,flip,done,basket1,side,tap1,drink,wash1,drOk,scoop,mixTap,shake,pourOut,shOk,park,setSound,frOk,right,COMBO,SPR,FOOD,person,carton,cook,grab,openDay,preset,set tab(v){tab=v},set sel(v){sel=v}};
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>

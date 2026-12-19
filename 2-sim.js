@@ -317,6 +317,42 @@ function peel(t){if(!t||t.fly||!t.lay.length)return;const i=t.lay.pop(),c=t.dn.p
 function dist(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const q=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]!==b[j-1]));p=q}}return d[b.length]}
 const LOVE=['“Five stars. All visible from here.”','“I have eaten worse in better places.”','“My compliments to the belt.”','“I’ll tell the whole hive.”','“Structurally sound. Delicious.”'],BAD=['“I ordered food.”','“Is this a puzzle?”','“My lawyer also eats here.”'];
 const mult=()=>1+Math.min(D.run1,STREAK)*.25;
+/* ---------- On the House: three knocks on the replicator cabinet and everyone in the room gets a treat, once a day.
+   The shift stands still while it lasts. c is the price a head ---------- */
+const TREATS={nova:{n:'Blue Nova round',c:3},shake:{n:'Milkshakes',c:5},slider:{n:'Sliders',c:6},cake:{n:'Birthday cake',c:9},surprise:{n:'Surprise me',c:2}};
+const BOOT=3.2,GIVE=.45,BEAM=.6,EAT=1.9,BUZZ=30,BOOST=1.25,REPMAX=8;
+function knock(){
+ if(phase!=='day'||paused||D.party)return;
+ if(D.partied){say('The replicator needs to cool down. Come back tomorrow.',3);snd('knock');return}
+ if(D.t-D.knockT>1.2)D.knocks=0;D.knockT=D.t;D.knocks=(D.knocks||0)+1;snd('knock');
+ if(D.knocks<3){if(D.knocks===1)say('The replicator hums. It seems to like a good knock.',2.5);return}
+ D.knocks=0;if(!D.ppl.length){say('The replicator looks around. Nobody to treat yet.',3);return}
+ D.hand=null;D.braking=false;D.party={st:'boot',t:0};snd('load')}
+/* pick a treat from the menu, or nothing to close it without using up the day's turn */
+function treat(k){
+ const q=D.party;if(!q||q.st!=='menu')return false;if(!k){D.party=null;return true}
+ const n=D.ppl.length,c=TREATS[k].c*n;if(S.cash<c){snd('bad');return false}
+ S.cash-=c;D.spent+=c;D.partied=1;
+ let what=k;if(k==='surprise'){const x=D.r();what=x<.4?pick(D.r,['nova','shake','slider','cake']):x<.7?'gold':pick(D.r,['duck','hat'])}
+ q.what=what;q.dud=what==='duck'||what==='hat';q.st='show';q.t=0;
+ q.guests=[...D.ppl].sort((a,b)=>a.x-b.x).map((p,i)=>{const w=WHO[p.kind],tip=q.dud?0:w.rich?Math.round(w.b*.25):what==='gold'||D.r()<.35?Math.round(w.b*.2):0;return{p,at:i*GIVE,tip:what==='gold'?tip*2:tip}});
+ if(what==='cake'){const g=pick(D.r,q.guests);g.crown=1;g.tip+=20}
+ q.end=(n-1)*GIVE+BEAM+EAT+1;snd('party');
+ say({duck:'The replicator misread that. Rubber ducks for everyone.',hat:'Party hats. Just the hats.',gold:'Jackpot! Golden sliders, on the house.'}[what]||`On the house: ${TREATS[what].n.toLowerCase()}!`,5);return true}
+function partyStep(dt){
+ const q=D.party;q.t+=dt;
+ if(q.st==='boot'){if(q.t>=BOOT)q.st='menu';return}
+ if(q.st!=='show')return;
+ q.guests.forEach((g,i)=>{if(!g.on&&q.t>=g.at){g.on=1;snd('spark',i/q.guests.length)}
+  if(!g.got&&q.t>=g.at+BEAM){g.got=1;react(g.p,'heart');if(g.tip){S.cash+=g.tip;D.tips+=g.tip;snd('coin')}}});
+ if(q.t>=q.end)endParty()}
+function endParty(){
+ const q=D.party,was=S.rep;let back=0;
+ for(const{p}of q.guests){back+=p.lost||0;p.lost=0;if(p.st==='look')p.st='out';if(p.st==='in')p.pat=p.max;react(p,'heart')}
+ if(D.ask)D.ask.t=8;
+ S.rep=clamp(S.rep+Math.min(REPMAX,q.guests.length)*(q.dud?.5:1)+back,S.endless?0:25,100);
+ D.buzz=BUZZ;if(!q.dud)D.boost=BOOST;D.party=null;
+ say(`The house is happy. Reputation +${Math.round(S.rep-was)}${q.dud?'':', and tips are up until closing'}.`,5)}
 function serve(t){
  const p=t.c,b=t.cu||S.menu[t.b],r=D.r,f=t.fr,dk=t.dr,pe=t.pi,sk=t.sh,tot=t.ord.length+(sk?2:0)+(f?1+f.s.length:0)+(dk?1+dk.ice:0)+(pe?1:0),cut=bare('grill')&&b.l.includes('patty')?Math.max(1,Math.round(b.p*READY)):0,per=b.p-cut+(f?S.fp:0)+(dk?S.dp:0)+(pe?S.pp:0)+(sk?S.mp:0);let off=dist(t.lay,t.ord);
  if(sk)off+=sk.got?!sameShake(sk.got.f,sk.f)+(sk.got.th!==sk.th):2;
@@ -327,20 +363,21 @@ function serve(t){
  const acc=clamp(1-off/tot,0,1),harsh=Math.max(S.st===2?1.5:1,repHit(p.kind));D.trays.splice(D.trays.indexOf(t),1);if(D.plates)D.plates.back.push(5+r()*3);p.st='out';p.food=t.lay.length?1:0;let pay=0;
  const quick=acc===1&&(D.t-t.t0)/tot<=FAST,brisk=t.pc===2;
  if(acc===1){D.run1++;D.top1=Math.max(D.top1,D.run1);S.bestRun=Math.max(S.bestRun,D.run1);
-  const tip=Math.max(1,Math.round(per*(.09+.13*clamp(1.1-t.u,0,1))*PACE[S.pace].tip*mult()*(S.perk.morten?1.3:1)*(S.st===2?2:1)))+(S.perk.shell?1:0)+(quick?FASTCR:0);if(quick)D.fast=(D.fast||0)+1;D.tips+=tip;S.cash+=tip;pay=per;S.rep+=.9;D.perfect++;react(p,'heart');
+  const tip=Math.max(1,Math.round(per*(.09+.13*clamp(1.1-t.u,0,1))*PACE[S.pace].tip*mult()*(S.perk.morten?1.3:1)*(S.st===2?2:1)*(D.boost||1)))+(S.perk.shell?1:0)+(quick?FASTCR:0);if(quick)D.fast=(D.fast||0)+1;D.tips+=tip;S.cash+=tip;pay=per;S.rep+=.9;D.perfect++;react(p,'heart');
   for(const c of combos(b.l))if(!S.found[c.id]){S.found[c.id]=1;D.news.push(`Discovered: ${c.n} (${c.t}). ${c.v>0?'People love it.':'People do not love it.'}`);say(`You discovered “${c.n}”: ${c.t}.`,6)}
   if(p.reg){const n=S.reg[p.reg.id]=(S.reg[p.reg.id]||0)+1;say(`${p.reg.n}: ${p.reg.s[Math.min(n,2)-1]}`,8);if(n>=2){S.perk[p.reg.id]=1;D.news.push(`${p.reg.n} did you a favour. ${p.reg.r}`)}else D.news.push(`${p.reg.n} left happy. One more perfect visit and you’ll have a friend.`)}
   else if(D.run1===3||D.run1===6||D.run1===10||D.run1===STREAK)say(`${D.run1} perfect in a row. Tips are now ×${mult()}.`,4);else if(r()<.35||S.day===1)say(`${p.kind}: ${pick(r,LOVE)}`)}
  else if(acc>=.7&&WHO[p.kind].full){pay=Math.round(per/2);react(p,'meh');say(`${who(p)}: “Close is not perfect.” Pays half.`)}
  else if(acc>=.7){pay=per;react(p,'good');say(`${who(p)}: “Close enough.”`)}
- else if(acc>=.4){pay=Math.round(per/2);S.rep-=harsh;blame('Wrong order');react(p,'meh');say(t.lay.includes('top')?`${who(p)}: “This isn’t what I ordered.” Pays half.`:`${who(p)}: “An open sandwich. How modern.” Pays half.`)}
- else{S.rep-=2*harsh;blame(t.u>=1?'Fell off the belt':'Wrong order');react(p,'bad');say(`${who(p)}: ${pick(r,BAD)} No payment.`)}
+ else if(acc>=.4){pay=Math.round(per/2);S.rep-=harsh;p.lost=harsh;blame('Wrong order');react(p,'meh');say(t.lay.includes('top')?`${who(p)}: “This isn’t what I ordered.” Pays half.`:`${who(p)}: “An open sandwich. How modern.” Pays half.`)}
+ else{S.rep-=2*harsh;p.lost=2*harsh;blame(t.u>=1?'Fell off the belt':'Wrong order');react(p,'bad');say(`${who(p)}: ${pick(r,BAD)} No payment.`)}
  if(acc<1&&D.run1>2&&acc<.7)say(`There goes a streak of ${D.run1}.`,3);if(acc<.7)D.run1=0;
  const k=sig(p.kind,b.l);D.sp[k]=(D.sp[k]||0)+1;D.sold++;if(f)D.fsold=(D.fsold||0)+1;if(dk)D.dsold=(D.dsold||0)+1;if(pe)D.psold=(D.psold||0)+1;if(sk)D.shsold=(D.shsold||0)+1;if(brisk)pay=Math.round(pay*BRISK);D.rev+=pay;S.cash+=pay;if(bare('plates')){S.cash--;D.spent++;D.disp=(D.disp||0)+1}snd(acc===1?'coin':acc<.7?'bad':'ok');
 }
 function step(dt){
+ if(D.party)return partyStep(dt);
  D.t+=dt;if(D.msgT>0)D.msgT-=dt;else D.msg='';
- D.next-=dt;if(D.next<=0&&D.t<DUR){spawn();D.next=gap()/(S.day===1?.8:rush(D.t/DUR))*(.7+D.r()*.6)}
+ D.next-=dt;if(D.buzz>0){D.buzz-=dt;D.next-=dt*.7}if(D.next<=0&&D.t<DUR){spawn();D.next=gap()/(S.day===1?.8:rush(D.t/DUR))*(.7+D.r()*.6)}
   if(!D.lr&&D.t>DUR*.1&&S.day>1){D.lr=1;if(!(D.msgT>1.2))say('Lunch rush. Here they come.',2.5)}
   if(D.lr===1&&D.t>DUR*.68&&S.day>1){D.lr=2;if(!(D.msgT>1.2))say('Dinner crowd at six. Brace.',2.5)}
  if(D.later&&D.later.length&&D.t>=D.later[0].t&&D.t<DUR)spawn(null,D.later.shift());if(D.reg&&D.t>D.regT){const q=D.reg;D.reg=null;spawn(q);say(`${q.n} just walked in.`,3)}
@@ -352,7 +389,7 @@ function step(dt){
   if(p.st==='look'){if(walk(p,-58,24,dt)){p.st='out';if(p.reg){react(p,'meh');say(`${p.reg.n}: “Nothing for me?” (${p.reg.w})`,7);D.news.push(`${p.reg.n} found nothing suitable. The wish: ${p.reg.w}`)}else if(p.full&&!p.back&&D.t<DUR-30&&D.r()<.5){(D.later=D.later||[]).push({t:D.t+22+D.r()*14,kind:p.kind,k:p.k});react(p,'meh');if(!(D.msgT>1.2))say(`${who(p)}: “Busy. I’ll come back in a bit.”`,2.4)}else if(p.full){blame('Queue too long');react(p,'meh');if(!(D.msgT>1.2))say(`${who(p)}: “${pick(D.r,['Four in the queue? I’ll eat at home.','I’m not queueing behind a Gloop.','Busy place. Next time, maybe.'])}”`,2.6)}else{const[k,t]=whyNot(p),b=k==='Nothing they like'&&!D.ask&&S.day>1&&D.t<DUR&&D.q.length<4&&D.r()<.6?wishOf(p):null;if(b){p.st='ask';D.ask={p,b,t:8};snd('bell');continue}blame(k);if(k==='Nothing they like'){D.nk=D.nk||{};D.nk[p.kind]=(D.nk[p.kind]||0)+1}react(p,k==='Too expensive'?'price':k==='Bored of the menu'?'meh':'bad');if(!(D.msgT>1.2))say(t,2.6)}}}
   else if(p.st==='ask'){if((D.ask.t-=dt)<=0)askNo()}
   else if(p.st==='in'){const i=D.q.indexOf(p),[x,y]=QX(i);p.here=walk(p,x,y,dt);if(p.here){p.dir=i?[1,0]:UP;if(!i)order(p)}
-   if(p.st==='in'){p.pat-=dt*(p.here&&!i?.5:1);if(p.pat<=0){D.q.splice(i,1);p.st='out';S.rep-=.7*repHit(p.kind);blame('Waited too long');react(p,'bad');say(`${who(p)} gave up and will eat a vending machine instead.`);snd('bad')}}}
+   if(p.st==='in'){p.pat-=dt*(p.here&&!i?.5:1);if(p.pat<=0){D.q.splice(i,1);p.st='out';p.lost=.7*repHit(p.kind);S.rep-=p.lost;blame('Waited too long');react(p,'bad');say(`${who(p)} gave up and will eat a vending machine instead.`);snd('bad')}}}
   else if(p.st==='wait'){const[x,y]=PX(p.slot);if(walk(p,x,y,dt))p.dir=UP}
   else{if(p.y<21&&p.x>-60)walk(p,p.x-5,23,dt);else if(walk(p,DOOR[0]-9,DOOR[1]+2,dt))D.ppl.splice(D.ppl.indexOf(p),1)}
  }
@@ -378,4 +415,4 @@ function endDay(){
 /* ---------- sound ---------- */
 let ac,mute=true;
 function snd(n,v0=0){if(mute)return;try{ac=ac||new AudioContext();const t=ac.currentTime,b=(f,d,w,u,v=.06,to=f)=>{const o=ac.createOscillator(),a=ac.createGain();o.type=w;o.frequency.setValueAtTime(f,t+u);o.frequency.linearRampToValueAtTime(to,t+u+d);a.gain.setValueAtTime(v,t+u);a.gain.exponentialRampToValueAtTime(.0005,t+u+d);o.connect(a).connect(ac.destination);o.start(t+u);o.stop(t+u+d)};
- ({coin(){b(880,.08,'square',0,.03);b(1320,.16,'square',.07,.03)},plop(){b(420,.09,'sine',0,.14,170)},peel(){b(200,.12,'sawtooth',0,.03,520)},take(){b(640,.04,'triangle',0,.07)},ok(){b(523,.1,'triangle',0);b(784,.16,'triangle',.1)},bad(){b(220,.22,'square',0,.03,130)},fizz(){for(let i=0;i<9;i++)b(3200+Math.random()*2600,.04,'triangle',i*.07,.01);b(260,2,'sine',0,.035,620)},clink(){b(2350,.09,'triangle',0,.05);b(3120,.07,'sine',.03,.03)},plates(){for(let i=0;i<3;i++)b(1900+i*260,.09,'triangle',i*.07,.05)},slosh(){for(let i=0;i<7;i++)b(300+Math.random()*260,.13,'sine',i*.09,.05,180+Math.random()*120)},full(){b(990,.12,'sine',0,.05);b(1320,.16,'sine',.08,.04)},ice(){b(2100,.06,'triangle',0,.09);b(2700,.05,'triangle',.06,.07)},hum(){b(70,4.2,'sine',0,.07,210);b(105,4.2,'triangle',0,.025,318)},spark(){const q=[523,587,698,784,932,1047,1175,1397,1568,1865],k=Math.min(9,Math.floor(v0*7+Math.random()*3));b(q[k],.34,'sine',0,.035,q[k]*1.01);b(q[k]*2.01,.22,'sine',.05,.016)},done(){b(784,.5,'sine',0,.06);b(1175,.6,'sine',.07,.05);b(1568,.9,'sine',.15,.045);b(3136,.5,'sine',.2,.012)},door(){b(150,.12,'triangle',0,.12,90);b(1250,.05,'square',.02,.012)},oven(){b(1319,.5,'sine',0,.07);b(1760,.8,'sine',.16,.06)},ding(){b(1760,.18,'triangle',0,.05)},warn(){b(880,.09,'square',0,.025);b(880,.09,'square',.14,.025)},sizzle(){for(let i=0;i<5;i++)b(2600+Math.random()*1800,.05,'sawtooth',i*.05,.012)},bell(){b(1480,.4,'triangle',0,.05)}})[n]()}catch{}}
+ ({knock(){b(170,.09,'sine',0,.22,70);b(900,.03,'triangle',0,.04)},load(){for(let i=0;i<44;i++)b(Math.random()<.5?1100:2200,.03,'square',.9+i*.05,.012)},party(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>b(f,i>5?.4:.1,'square',i*.11,.03))},coin(){b(880,.08,'square',0,.03);b(1320,.16,'square',.07,.03)},plop(){b(420,.09,'sine',0,.14,170)},peel(){b(200,.12,'sawtooth',0,.03,520)},take(){b(640,.04,'triangle',0,.07)},ok(){b(523,.1,'triangle',0);b(784,.16,'triangle',.1)},bad(){b(220,.22,'square',0,.03,130)},fizz(){for(let i=0;i<9;i++)b(3200+Math.random()*2600,.04,'triangle',i*.07,.01);b(260,2,'sine',0,.035,620)},clink(){b(2350,.09,'triangle',0,.05);b(3120,.07,'sine',.03,.03)},plates(){for(let i=0;i<3;i++)b(1900+i*260,.09,'triangle',i*.07,.05)},slosh(){for(let i=0;i<7;i++)b(300+Math.random()*260,.13,'sine',i*.09,.05,180+Math.random()*120)},full(){b(990,.12,'sine',0,.05);b(1320,.16,'sine',.08,.04)},ice(){b(2100,.06,'triangle',0,.09);b(2700,.05,'triangle',.06,.07)},hum(){b(70,4.2,'sine',0,.07,210);b(105,4.2,'triangle',0,.025,318)},spark(){const q=[523,587,698,784,932,1047,1175,1397,1568,1865],k=Math.min(9,Math.floor(v0*7+Math.random()*3));b(q[k],.34,'sine',0,.035,q[k]*1.01);b(q[k]*2.01,.22,'sine',.05,.016)},done(){b(784,.5,'sine',0,.06);b(1175,.6,'sine',.07,.05);b(1568,.9,'sine',.15,.045);b(3136,.5,'sine',.2,.012)},door(){b(150,.12,'triangle',0,.12,90);b(1250,.05,'square',.02,.012)},oven(){b(1319,.5,'sine',0,.07);b(1760,.8,'sine',.16,.06)},ding(){b(1760,.18,'triangle',0,.05)},warn(){b(880,.09,'square',0,.025);b(880,.09,'square',.14,.025)},sizzle(){for(let i=0;i<5;i++)b(2600+Math.random()*1800,.05,'sawtooth',i*.05,.012)},bell(){b(1480,.4,'triangle',0,.05)}})[n]()}catch{}}

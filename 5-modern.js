@@ -350,7 +350,7 @@ function makeModern(THREE,gl){
  function people(dt,t){
   const on=new Set(D?D.ppl:[]);for(const[p,g]of crowd)if(!on.has(p)){g.visible=false;(spare[g.key]||(spare[g.key]=[])).push(g);crowd.delete(p)}
   for(const p of on){const kk=p.kind+Math.floor(p.v*3)+(p.kind==='Hauler'&&p.v<.5?'a':''),a=Math.atan2(p.dir[0],p.dir[1]);let g=crowd.get(p);if(!g){g=(spare[kk]||[]).pop();if(!g){g=body3(p.kind,p.v);g.key=kk;sc.add(g)}g.visible=true;g.rotation.y=a;crowd.set(p,g)}
-   turn(g,a,dt);const mv=p.f>0,ph=p.f*1.5,s=mv?Math.sin(ph)*.6:0,br=Math.sin(t*2.1+p.id);if(g.l[0]){g.l[0].rotation.x=s;g.l[1].rotation.x=-s}if(g.a[0]){g.a[0].rotation.x=p.food?-1.2:-s*.8;g.a[1].rotation.x=p.food?-1.2:s*.8}if(g.w)g.w.rotation.x=p.x*.28+p.y*.28;if(g.blob){const q=mv?Math.sin(ph*1.3)*.13:br*.035;g.blob.scale.set(1-q*.6,1+q,1-q*.6)}if(g.t)g.t.forEach((q,i)=>{q.rotation.x=Math.sin(t*2.1+i*.9+p.id)*.2+(mv?.35:0);q.rotation.z=Math.cos(t*1.7+i*1.3)*.16});const fy=g.t?3.4+(calm?0:Math.sin(t*1.8+p.id)*1.1):0;if(g.t)g.sh.position.y=.2-fy;g.food.visible=!!p.food;g.position.set(p.x,g.t?fy:g.w||g.blob?0:mv?Math.abs(Math.cos(ph))*.7:br*.12+.1,p.y)}
+   turn(g,a,dt);const mv=p.f>0,ph=p.f*1.5,s=mv?Math.sin(ph)*.6:0,br=Math.sin(t*2.1+p.id);if(g.l[0]){g.l[0].rotation.x=s;g.l[1].rotation.x=-s}if(g.a[0]){g.a[0].rotation.x=p.food?-1.2:-s*.8;g.a[1].rotation.x=p.food?-1.2:s*.8}if(g.w)g.w.rotation.x=p.x*.28+p.y*.28;if(g.blob){const q=mv?Math.sin(ph*1.3)*.13:br*.035;g.blob.scale.set(1-q*.6,1+q,1-q*.6)}if(g.t)g.t.forEach((q,i)=>{q.rotation.x=Math.sin(t*2.1+i*.9+p.id)*.2+(mv?.35:0);q.rotation.z=Math.cos(t*1.7+i*1.3)*.16});const fy=g.t?3.4+(calm?0:Math.sin(t*1.8+p.id)*1.1):0;if(g.t)g.sh.position.y=.2-fy;g.food.visible=!!p.food;g.position.set(p.x,g.t?fy:g.w||g.blob?0:mv?Math.abs(Math.cos(ph))*.7:br*.12+.1,p.y);const o=partyPose(p);g.scale.set(1,1,1);if(o){g.position.x+=o.sway;g.position.z-=o.sway;g.position.y+=o.lift*1.2247;g.rotation.y=a+o.spin;g.scale.set(1-o.sq*.6,1+o.sq,1-o.sq*.6)}}
  }
  const trays3=[];for(let i=0;i<5;i++){const g=new THREE.Group(),p=mesh(plateG,china);g.add(p);const L=['bun','patty','cheese','lettuce','top'].map((q,k)=>{const m=food(q);m.position.y=[1.4,8,15,16,20][k];g.add(m);return m});g.L=L;g.scale.setScalar(.2);sc.add(g);trays3.push(g)}
  const puffs=[...Array(9)].map((_,i)=>{const s=puff(i);sc.add(s);return s}),dropM=mesh(sph(.55,8),M({color:'#8ff0e4',roughness:.05}));dropM.scale.y=1.6;sc.add(dropM);
@@ -383,6 +383,6 @@ function makeModern(THREE,gl){
   if(D)for(const p of D.ppl){const a=p.x-p.y+X,b=(p.x+p.y)/2-({Hauler:32,Gloop:24,Quill:41,Zib:33,Unit:41,Flurf:43,Drift:46,Vant:42,Morrow:24,Skrit:30})[p.kind]*1.2247+Y;
    if(p.mt>0){c.save();c.shadowColor='rgba(20,10,40,.5)';c.shadowBlur=5*K;c.shadowOffsetY=1.5*K;c.fillStyle='#fffaf0';rr(a-11,b-23,22,20,6);c.moveTo(a-3,b-3.5);c.lineTo(a,b+1);c.lineTo(a+3,b-3.5);c.fill();c.restore();c.drawImage(icon2[p.mood],a-8,b-21,16,16)}
    else if(p.st==='in'&&p.here){const f=clamp(p.pat/p.max,0,1);c.fillStyle='rgba(27,20,56,.8)';rr(a-8,b-3.6,16,3.6,1.8);c.fill();c.fillStyle=f>.5?'#8fe04e':f>.25?'#ffc531':'#f23d2c';rr(a-7.3,b-2.9,Math.max(2.2,14.6*f),2.2,1.1);c.fill()}}
-  c.restore();c.setTransform(1,0,0,1,0,0);tags();labels()}
+  c.restore();c.setTransform(1,0,0,1,0,0);tags();labels();partyDraw()}
  return{draw:draw3,info:()=>ren.info.render};
 }

@@ -11,7 +11,16 @@ function ui(){
 }
 /* the order screen: faces and extras of whoever orders next. No layers, so nobody mistakes it for a ticket */
 let nextK='';/* an off-menu request, with a bar that runs out */
-let askK='';function asking(){const e=$('ask'),a=phase==='day'&&D.ask;if(e.hidden===!!a)e.hidden=!a;if(!a){askK='';return}const k=a.p.id+look;if(k!==askK){askK=k;$('askt').textContent=`${who(a.p)}: “Nothing here for me. Could you do ${a.b.l.map(i=>NAME(i).toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1')} for ${a.b.p} cr?”`;$('askl').innerHTML=a.b.l.map(i=>im(i,48)).join('')}$('askbar').style.transform=`scaleX(${Math.max(0,a.t/8)})`}
+/* On the House: the replicator boots like a C64, types its way into the party and shows the menu */
+let otrK='';function partyUI(){
+ const e=$('otr'),q=phase==='day'&&D.party;$('stage').classList.toggle('party',!!q);if(!q||q.st==='show'){if(!e.hidden)e.hidden=true;otrK='';return}if(e.hidden)e.hidden=false;
+ if(q.st==='boot'){const L='LOAD"PARTY",8,1',n=Math.floor(clamp((q.t-.6)/1.1,0,1)*L.length),k='b'+n+(q.t>2)+(q.t>2.4);if(k===otrK)return;otrK=k;
+  e.classList.toggle('load',q.t>2.4);$('otrm').innerHTML='';$('otrt').innerHTML=`**** Zero-G Basic V2 ****\n\nReady.\n${L.slice(0,n)}${q.t>2?'\n\nSearching for party\nLoading':''}<i></i>`;return}
+ const n=D.ppl.length,k='m'+n+Math.floor(S.cash);if(k===otrK)return;otrK=k;e.classList.remove('load');
+ $('otrt').innerHTML=`Ready.\nOn the house! ${n} guest${n===1?'':'s'}.<i></i>`;
+ $('otrm').innerHTML=Object.entries(TREATS).map(([id,o],i)=>`<button data-t="${id}"${S.cash<o.c*n?' disabled':''}><span>${i+1} ${o.n}</span><span>${o.c*n} cr</span></button>`).join('')+'<button data-t=""><span>0 Not now</span></button>'}
+$('otr').onclick=e=>{const b=e.target.closest('[data-t]');if(b)treat(b.dataset.t||null);else if(phase==='day'&&D.party&&D.party.st==='boot')D.party.t=BOOT};
+let askK='';function asking(){const e=$('ask'),a=phase==='day'&&!D.party&&D.ask;if(e.hidden===!!a)e.hidden=!a;if(!a){askK='';return}const k=a.p.id+look;if(k!==askK){askK=k;$('askt').textContent=`${who(a.p)}: “Nothing here for me. Could you do ${a.b.l.map(i=>NAME(i).toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1')} for ${a.b.p} cr?”`;$('askl').innerHTML=a.b.l.map(i=>im(i,48)).join('')}$('askbar').style.transform=`scaleX(${Math.max(0,a.t/8)})`}
 function nextUp(){const e=$('upnext'),on=phase==='day'&&S.gear.screen;if(e.hidden===!!on)e.hidden=!on;if(!on)return;
  const l=D.q.slice(0,2).map(p=>[p.kind,...(p.wish.fr?['fries']:[]),...(p.wish.dr?[p.wish.dr.k]:[]),...(p.wish.pi?['slice']:[]),...(p.wish.sh?[p.wish.sh.f[0]]:[])]),k=look+S.st+JSON.stringify(l);if(k===nextK)return;nextK=k;
  e.innerHTML='<b>Next</b>'+[0,1].map(i=>`<p>${l[i]?im(l[i][0],22)+(l[i].length>1?l[i].slice(1).map(x=>`<span class="${DRINK[x]?'dk':''}">${im(x,DRINK[x]?60:44)}</span>`).join(''):'<i>no extras</i>'):'<i>nobody yet</i>'}</p>`).join('')}
@@ -164,7 +173,7 @@ $('pause').onclick=()=>{paused=!paused;if(D){D.hand=null;D.braking=false}$('paus
 $('snd').onclick=()=>openSound($('smenu').hidden);
 $('pace').onclick=e=>{const b=e.target.closest('button');if(b){S.pace=+b.dataset.s;for(const q of $('pace').children)q.setAttribute('aria-pressed',q===b)}};
 {const b=$('brake'),on=v=>{if(D)D.braking=v&&D.brake>.04};b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}on(true)};b.onpointerup=b.onpointercancel=()=>on(false);b.oncontextmenu=e=>e.preventDefault();
-addEventListener('keydown',e=>{if(phase!=='day'||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase(),t=live1()[0],ft=live1().find(x=>x.fr&&!frOk(x)),dt=live1().find(x=>x.dr&&!drOk(x));
+addEventListener('keydown',e=>{if(phase!=='day'||e.ctrlKey||e.metaKey||e.altKey)return;if(D.party){const k=e.key;if(D.party.st==='menu'){if(k==='Escape'||k==='0')treat(null);else if(Object.keys(TREATS)[k-1])treat(Object.keys(TREATS)[k-1])}return}const k=e.key.toLowerCase(),t=live1()[0],ft=live1().find(x=>x.fr&&!frOk(x)),dt=live1().find(x=>x.dr&&!drOk(x));
  if(k===' '&&!$('brake').hidden){e.preventDefault();if(!e.repeat)on(true);return}if(e.repeat||paused)return;
  if(D.ask&&(k==='y'||k==='n')){k==='y'?askYes():askNo();return}
  if(k==='g')setLook(look==='modern'?'retro':'modern');
@@ -188,7 +197,7 @@ const kitAt=(x,y,k)=>BG.kit.find(c=>(!k||c.k===k)&&x>=c.x&&x<c.x+c.w&&y>=c.y&&y<
 const onCarton=(t,x)=>{if(!t)return 0;const d=x-trayX(t);return(t.dr||t.sh)&&Math.abs(d-cupX(t))<(t.fr?11:15)?2:t.fr&&d>31?1:0};
 let press=null;
 cv.addEventListener('pointerdown',e=>{
- if(phase!=='day'||paused||e.button)return;const[x,y]=toBelt(e);if(y<0)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}press=null;
+ if(phase!=='day'||paused||e.button)return;const[x,y]=toBelt(e);if(D.party){if(D.party.st==='boot')D.party.t=BOOT;return}if(y<0){const r=cv.getBoundingClientRect();if(onCabinet((e.clientX-r.left)*DPR,(e.clientY-r.top)*DPR))knock();return}e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}press=null;
  if(D.hand){const t=trayAt(x,y),h=D.hand;if(t){drop(t);return}D.hand=null;const b=binAt(x,y)||kitAt(x,y);if(h.i==='shake'&&b&&b.k==='m'){pourOut();return}if(b&&b.i===h.i)return}
  const b=binAt(x,y),c=kitAt(x,y);if(b)take(b,x,y);
  else if(c){if(c.k==='g'){if(D.grill[c.q])D.hand={i:'patty',g:c.q,x,y,sx:x,sy:y,held:1,tap:()=>{const p=D.grill[c.q];flip(c.q);if(p)p.hop=1}}}else if(c.k==='f')basket1(c.q);else if(c.k==='t'){if(D.tub)take({i:'fries'},x,y);else say(D.fry.some(Boolean)?'Nothing to scoop yet. Wait for the fryer.':'The container is empty. Tap a basket to fry some.',3)}else if(c.k==='w'||c.k==='p')wash1();else if(c.k==='u')scoop(c.q);else if(c.k==='h'){if(D.hold[c.q]){snd('take');D.hand={i:'patty',w:c.q,x,y,sx:x,sy:y,held:1}}else say('Drag a cooked patty here to keep it warm.',2)}else if(c.k==='m'){if(D.mix.on===2){snd('take');D.hand={i:'shake',x,y,sx:x,sy:y,held:1}}else mixTap()}else if(c.k==='o'){const o=D.oven[c.q];if(o&&(o.n||o.t>=BAKE&&o.t<=CHAR)){snd('take');D.hand={i:'slice',o:c.q,x,y,sx:x,sy:y,held:1,tap:o.n?null:()=>oven1(c.q)}}else oven1(c.q)}else if(c.k==='d'){if(D.tap[c.q]===1){snd('take');D.hand={i:DRINKS[c.q],cup:c.q,x,y,sx:x,sy:y,held:1}}else tap1(c.q)}else take(c,x,y)}

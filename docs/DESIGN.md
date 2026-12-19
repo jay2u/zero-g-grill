@@ -53,6 +53,7 @@ In the code, `S.has` is what exists in the game, and `S.grill` and friends are w
 - **Dessert oven:** two ovens, 25 seconds per pie, three slices each. A finished pie burns if you leave it in. There is one flavour per station: apple, frostberry and gold-dust.
 - **Order screen:** a kitchen upgrade for 35 cr. It shows the faces and extras of the next two customers, but not their burger layers. Customers pick their extras in the queue, two at most.
 - **Food replicator:** JW's idea, instead of an emergency drone. Tap an empty bin or fryer basket and it makes four more at double price, in 4.5 seconds, one batch at a time.
+- **On the House (easter egg, JW's idea; kept off the play card on purpose):** knock three times on the replicator cabinet in the room during a shift. It boots like a C64 (`LOAD"PARTY",8,1`) and offers a treat for everyone inside: Blue Nova 3 cr a head, milkshake 5, slider 6, birthday cake 9 (one guest gets a crown and tips 20 cr extra), or Surprise me 2 (a treat, golden sliders with double tips, or rubber ducks or party hats). Once a day, and the shift stands still meanwhile. It gives +1 reputation a guest up to +8 (half for ducks and hats), wins back what angry leavers cost, refills patience, brings extra customers for 30 s and, unless it was ducks or hats, adds 25% to tips until closing. With simulated players it is no money printer, but used daily it takes reputation to nearly 100.
 
 ## Stocking
 
