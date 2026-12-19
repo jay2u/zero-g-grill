@@ -388,7 +388,7 @@ function drawKit(){
 function drawHero(){
  const{W,H:h}=BG,b=heroB(),t=calm?.6:clock;g.drawImage(bbg,0,0);const he=th().hero;px(0,0,W,h,he[0]);const cx=Math.round(W/2),cy=Math.round(h*.8);
  for(let i=0;i<18;i++){const a=i/18*6.283+t*.05,c=i%2?he[1]:he[0];poly([[cx,h*.5],[cx+Math.cos(a)*400,h*.5+Math.sin(a)*400],[cx+Math.cos(a+.35)*400,h*.5+Math.sin(a+.35)*400]],c)}
- const L=[...b.l,'top'],tot=L.reduce((a,i)=>a+TH(i)-1,TH('bun')),big=b.l.includes('mid'),lid=FOOD.top.lid??=(d=>{let y=0;while(y<53&&!d.slice(y*304,y*304+304).some((v,i)=>i%4===3&&v))y++;return y})(FOOD.top.getContext('2d').getImageData(0,0,76,54).data),sp=(big?clamp((cy+3-(tot-TH('top'))-34+lid-heroF()*.3/BG.K)/(L.length+.3),0,12):clamp((h*.72-tot)/(L.length+1),0,7))*(.55+.45*Math.sin(t*.9));
+ const L=[...b.l,'top'],tot=L.reduce((a,i)=>a+TH(i)-1,TH('bun')),big=b.l.includes('mid'),lid=FOOD.top.lid??=(d=>{let y=0;while(y<53&&!d.slice(y*304,y*304+304).some((v,i)=>i%4===3&&v))y++;return y})(FOOD.top.getContext('2d').getImageData(0,0,76,54).data),sp=(big?clamp((cy+3-(tot-TH('top'))-34+lid-heroF()*.9/BG.K)/(L.length+.3),0,12):clamp((h*.72-tot)/(L.length+1),0,7))*(.55+.45*Math.sin(t*.9));
  ell(cx,cy+8,32,8,he[2]);let y=cy+3-Math.round(sp*.3);g.drawImage(FOOD.bun,cx-37,y-34);y-=TH('bun')-1;L.forEach((i,k)=>{y-=sp;const d=Math.round(y+Math.sin(t*1.3+k)*sp*.15)-34;g.drawImage(FOOD[i],cx-37,d);BG.lid=big&&i==='top'?[cx-37,d]:null;y-=TH(i)-1});
 }
 function drawRetro(){drawDiner();drawBelt();cg.setTransform(1,0,0,1,0,0);cg.imageSmoothingEnabled=false;cg.clearRect(0,0,cv.width,cv.height);
@@ -530,7 +530,7 @@ const repBar=(c,j,x,y,w)=>{c.fillStyle='rgba(27,20,56,.85)';c.fillRect(x,y-5*DPR
 /* tickets and bin labels, at full resolution so they stay readable */
 /* the new-game title; The Big Mess stretches up until its lid hides part of it */
 const heroF=()=>Math.round(Math.min(22*DPR,RB.w/11));
-function heroTitle(c,x,y){const f=heroF(),max=RB.w*.9,w=[];c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#fff6e4';c.font=`400 ${f}px Bungee,sans-serif`;for(const q of heroB().n.split(' '))if(w.length&&c.measureText(w.at(-1)+' '+q).width<max)w[w.length-1]+=' '+q;else w.push(q);w.slice(0,2).forEach((s,i)=>c.fillText(s,x,y+f*(1+i*1.1),max))}
+function heroTitle(c,x,y){const f=heroF(),max=RB.w*.9,w=[];c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#fff6e4';c.font=`400 ${f}px Bungee,sans-serif`;for(const q of heroB().n.split(' '))if(w.length&&c.measureText(w.at(-1)+' '+q).width<max)w[w.length-1]+=' '+q;else w.push(q);w.slice(0,2).forEach((s,i)=>c.fillText(s,x,y+f*(1.6+i*1.1),max))}
 function labels(){
  const c=cg,K=BG.K,m=look==='modern',ic=m?icon2:ico,F=(s,w=700)=>`${w} ${s}px ${m?'Rubik':'"Pixelify Sans",Rubik'},sans-serif`;c.textBaseline='middle';
  const R0=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,m?r:0)};c.imageSmoothingEnabled=m;
