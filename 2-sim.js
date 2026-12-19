@@ -127,8 +127,8 @@ function pickStation(k,at){if(!S.has[k])return false;const s=sockets(),from=s.in
  S.sock=s;return true}
 const fresh=(grill=true,fries=true,drinks=true,plates=true,st=0,oven=true,shake=true)=>({v:1,begun:0,st,grill,fries,drinks,plates,oven,shake,has:{grill,fries,drinks,plates,oven,shake},fp:5,dp:4,pp:6,mp:8,seed:Math.floor(Math.random()*1e6),day:1,cash:120,rep:50,pace:1,gear:{},perk:{},reg:{},rot:1,easy:false,port:[...STN[st].sp],seen:[...STN[st].sp],tired:{},found:{},bestRun:0,earned:0,endless:0,
  stock:{bun:0,potato:0,cup:0,pie:0,icecream:0,...Object.fromEntries(IDS.map(i=>[i,0]))},hist:[],
- /* something for every species from the first day: meat and onion, greens, and a cheap cheesy one for Zibs */
- menu:[{n:'The Regular',l:['patty','cheese','onion','lettuce'],p:16},{n:'Garden Variety',l:['lettuce','tomato','cheese','sauce'],p:14},{n:'Cheese Dream',l:['cheese','cheese','sauce'],p:13}]});
+ /* something for every species from the first day: three meat burgers, one of them cheap for Zibs, and one for the greens lovers */
+ menu:[{n:'The Regular',l:['patty','cheese','onion','lettuce'],p:16},{n:'Garden Variety',l:['lettuce','tomato','cheese','sauce'],p:14},{n:'Cheese Rocket',l:['patty','cheese','sauce'],p:13},{n:'Red Giant',l:['patty','tomato','sauce'],p:14}]});
 /* games saved before grills, fries and stations existed keep the ones they had, three at a time */
 const fill=s=>{const f=fresh(false,false,false,false,0,false,false),o={...f,...s,stock:{...f.stock,...s.stock}};if(!STN[o.st])o.st=0;if(s.begun===undefined)o.begun=o.old=1;if(s.drinks===undefined){o.nod=1;if(!o.begun)o.drinks=true}if(s.plates===undefined){o.nop=1;if(!o.begun)o.plates=true}if(s.oven===undefined){o.noo=1;if(!o.begun)o.oven=true}
  /* a game from before the sockets gets them now, with its first three stations plugged in */
