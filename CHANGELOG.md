@@ -2,6 +2,12 @@
 
 What changed for players. Versions before 1.11.0 were numbered afterwards, from the commit history, on 19 December 2026.
 
+## 1.12.1 (2026-12-19)
+- The Big Mess has a new recipe with three different floors.
+- It pays better: 75 cr, more on a streak, and a big bonus for building it fast.
+- The next order can queue behind it on the belt, and long tickets are easier to read.
+- Pickle is on sale from day 1.
+
 ## 1.12.0 (2026-12-19)
 - The Big Mess: a triple-decker signature burger with its own menu slot. It pays well, and even better built perfectly.
 - Middle buns come from the back of the bun bin: flip the lever, or on a phone let the bin work it out.
