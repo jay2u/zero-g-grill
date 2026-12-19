@@ -24,7 +24,7 @@ How Zero-G Grill works and why, for anyone adding to it. Ideas that aren't built
 
 ## The kitchen
 
-Each station can be switched on or off at the start of a game. That decides which stations exist. The counter holds three of them a day, and the belt runs slower for each one on it.
+The new-game screen asks only for a venue and offers Start: all six stations exist, with grill, fries and drinks plugged in. Under Advanced, which unfolds in place, each station can be switched on or off at the start of a game. That decides which stations exist. A changed setup is carried to the next new game and summed up on the screen, with Back to basic. The counter holds three of them a day, and the belt runs slower for each one on it.
 
 ### The sockets
 
@@ -81,7 +81,7 @@ Five species are in port at a time, out of a bigger pool, so the screens stay fi
 - Vant and Morrow are wealthy: a wrong order or a walk-out from the queue costs double reputation.
 - Days 1 to 3 keep the station's own five. The line-up changes on days 4, 7 and 10, then every 3 days. Two leave and two arrive, newcomers not yet seen first. Flurf and Drift never leave their station.
 - The evening report says who arrives and who leaves. Only crowds of species in port can happen, and each newcomer has a crowd of its own.
-- **Easy going** is a switch on the new-game screen: changes on days 4 and 8 (then every 4), no double reputation hit, a queue that waits 25% longer, rent 20% lower, the replicator at 1.5 times the price, and a best score of its own.
+- **Easy going** is a switch under Advanced on the new-game screen: changes on days 4 and 8 (then every 4), no double reputation hit, a queue that waits 25% longer, rent 20% lower, the replicator at 1.5 times the price, and a best score of its own.
 - Games saved before this keep their five species.
 
 ## Customers

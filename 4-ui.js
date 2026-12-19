@@ -15,14 +15,18 @@ let askK='';function asking(){const e=$('ask'),a=phase==='day'&&D.ask;if(e.hidde
 function nextUp(){const e=$('upnext'),on=phase==='day'&&S.gear.screen;if(e.hidden===!!on)e.hidden=!on;if(!on)return;
  const l=D.q.slice(0,2).map(p=>[p.kind,...(p.wish.fr?['fries']:[]),...(p.wish.dr?[p.wish.dr.k]:[]),...(p.wish.pi?['slice']:[]),...(p.wish.sh?[p.wish.sh.f[0]]:[])]),k=look+S.st+JSON.stringify(l);if(k===nextK)return;nextK=k;
  e.innerHTML='<b>Next</b>'+[0,1].map(i=>`<p>${l[i]?im(l[i][0],22)+(l[i].length>1?l[i].slice(1).map(x=>`<span class="${DRINK[x]?'dk':''}">${im(x,DRINK[x]?60:44)}</span>`).join(''):'<i>no extras</i>'):'<i>nobody yet</i>'}</p>`).join('')}
-/* new game: pick how much of the kitchen you run yourself */
+/* new game: pick a venue and start. How much of the kitchen you run, and easy going, wait under Advanced */
+let adv=false;
 function setup(){
+ const on=STA.filter(k=>S[k]),basic=on.length===STA.length&&!S.easy,few=a=>a.join(', ').replace(/, ([^,]*)$/,' and $1'),mine=on.length?few(on.map(k=>({grill:'grill',fries:'fries',drinks:'drinks',plates:'dish washer',oven:'oven',shake:'milkshake mixer'})[k])):'just you and the belt';
  $('tabs').innerHTML='';$('body').innerHTML=`<h2>New game</h2><div><b>Where do you want to work?</b><div class="stns">${STN.map((q,i)=>`<button data-st="${i}" aria-pressed="${S.st===i}">${q.n}</button>`).join('')}</div></div>
  <div class="card"><b>${here().t}</b><p>${here().q}</p>${here().new?`<div class="new">${im(here().new[0],48)}<p><b>${here().new[0]}</b>${WHO[here().new[0]].tag}</p>${im(here().new[1],48)}<p><b>${NAME(here().new[1])}</b>${ING[here().new[1]].t}</p></div>`:''}</div>
- <p><b>How much of the kitchen do you want to run yourself?</b> You can’t change this halfway. The counter holds three stations a day.</p>
+ <p>${basic?'You start with grill, fries and drinks. Three more wait on the shelf.':`Your setup: ${mine}${S.easy?', easy going':''}.`}</p>
+ ${basic?'':'<button id="basic">Back to basic</button>'}<button id="adv" aria-expanded="${adv}" aria-controls="advp">Advanced ${adv?'▴':'▾'}</button>
+ <div id="advp" ${adv?'':'hidden'}><p><b>How much of the kitchen do you want to run yourself?</b> You can’t change this halfway. The counter holds three stations a day.</p>
  ${[['grill','Grill the patties yourself','patty0','Cook both sides and take them off in time. From day 3, customers ask for rare, medium or well done. When off, patties arrive cooked.'],['fries','Fries station','fries','Deep-fry, scoop into cartons and add mayo, ketchup or peanut sauce. When off, nobody orders fries.'],['drinks','Drinks station','cola','Pour lemonade, cola, orange or Blue Nova, and add ice if they want it. When off, nobody orders drinks.'],['plates','Wash the dishes','dish','You start with five plates, and they come back dirty. No clean plate, no new order. When off, plates clean themselves.'],['oven','Dessert oven','slice','Pies take a while to bake, so start one before anybody asks. Each pie is three slices. When off, nobody orders pie.'],['shake','Milkshake mixer','vanilla','Two scoops into the mixer, then stop it: early for thick, later for smooth. When off, nobody orders shakes.']].map(([k,n,i,t])=>`<button class="opt" data-o="${k}" aria-pressed="${S[k]}">${im(i,64)}<span><b>${n}</b><small>${t}</small></span><em>${S[k]?'On':'Off'}</em></button>`).join('')}
  <button class="opt" data-easy="1" aria-pressed="${!!S.easy}">${im('heart',64)}<span><b>Easy going</b><small>Customers change less often and wait longer. Rent is lower, the replicator cheaper and wealthy guests forgiving. Best scores are kept separately.</small></span><em>${S.easy?'On':'Off'}</em></button>
- <div class="card"><p>${['All off: just you and the belt. The gentlest way to start.','One on: a good middle ground. The belt runs a little slower.','Two on: plenty to juggle. The belt runs slower to make up for it.','Three on: a busy kitchen. The belt runs slower to make up for it.','Four on: each morning you pick three of them for the counter.','Five on: each morning you pick three of them for the counter.','All on: each morning you pick three of the six for the counter.'][S.grill+S.fries+S.drinks+S.plates+S.oven+S.shake]}</p></div>`;
+ <div class="card"><p>${['All off: just you and the belt. The gentlest way to start.','One on: a good middle ground. The belt runs a little slower.','Two on: plenty to juggle. The belt runs slower to make up for it.','Three on: a busy kitchen. The belt runs slower to make up for it.','Four on: each morning you pick three of them for the counter.','Five on: each morning you pick three of them for the counter.','All on: each morning you pick three of the six for the counter.'][S.grill+S.fries+S.drinks+S.plates+S.oven+S.shake]}</p></div></div>`;
  $('foot').innerHTML='<button class="go" id="begin">Start</button>';head()}
 /* what this order of layers does; you learn each one by selling it */
 const taste=b=>{const c=combos(b.l),all=COMBO.filter(local),n=all.filter(q=>S.found[q.id]);return`<div class="card"><b>Layer order</b>${c.length?c.map(q=>S.found[q.id]?`<p>${q.n}: ${q.t}. ${q.v>0?'Loved.':'Disliked.'}</p>`:'<p>Something happens between these layers. Sell one to find out what.</p>').join(''):'<p>Nothing special about this order yet.</p>'}<small>${n.length} of ${all.length} discovered${n.length?': '+n.map(q=>q.n.toLowerCase()).join(', '):''}</small></div>`};
@@ -106,6 +110,8 @@ $('side').addEventListener('click',e=>{
  else if(d.st){S.st=+d.st;snd('ok');ui();return}
  else if(d.o){S[d.o]=!S[d.o];setup();return}
  else if(d.easy){S.easy=!S.easy;setup();return}
+ else if(b.id==='adv'){adv=!adv;setup();$('adv').focus();return}
+ else if(b.id==='basic'){for(const k of STA)S[k]=true;S.easy=false;snd('ok');setup();return}
  else if(d.lo){if(pickStation(d.lo)){snd('ok');save()}else tell('All three sockets are in use. Drag it onto the one you want to replace.')}
  else if(b.id==='begin'){S.port=[...here().sp];S.seen=[...S.port];S.rot=1;S.has={grill:S.grill,fries:S.fries,drinks:S.drinks,plates:S.plates,oven:S.oven,shake:S.shake};trim(S);S.begun=1;save();snd('ok');laySig='';plan();return}
  else if(b.id==='fresh'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Sure? This wipes your current game';return}restart();return}
@@ -147,7 +153,7 @@ $('jw').querySelector('img').src=pixJW(30);$('about').querySelector('img').src=p
 let abHeld=false;$('jw').onclick=()=>{abHeld=phase==='day'&&!paused;if(abHeld){paused=true;D.hand=null;D.braking=false}$('about').showModal()};
 $('abx').onclick=()=>$('about').close();$('about').addEventListener('click',e=>{if(e.target===$('about'))$('about').close()});$('about').addEventListener('close',()=>{if(abHeld&&phase==='day')paused=false;abHeld=false});
 /* new game from the top bar: a first tap pauses and asks, a second one within five seconds does it */
-function restart(){const h=S.has,e=S.easy;S=fresh(!!(S.old||h.grill),!!(S.old||h.fries),!!(S.old||S.nod||h.drinks),!!(S.old||S.nop||h.plates),S.st,!!(S.old||S.noo||h.oven),h.shake!==false);S.easy=e;D=null;basket={};sel=0;tab='menu';phase='plan';paused=false;save();ui()}
+function restart(){const h=S.has,e=S.easy;S=fresh(!!(S.old||h.grill),!!(S.old||h.fries),!!(S.old||S.nod||h.drinks),!!(S.old||S.nop||h.plates),S.st,!!(S.old||S.noo||h.oven),h.shake!==false);S.easy=e;adv=false;D=null;basket={};sel=0;tab='menu';phase='plan';paused=false;save();ui()}
 let asked=0,askT=0,held=false;
 const unask=()=>{if(!asked)return;clearTimeout(askT);asked=0;$('anew').textContent='New game';$('anew').classList.remove('ask');if(held&&phase==='day')paused=false;held=false;note='';head()};
 $('anew').onclick=()=>{if(!S.begun)return;if(!asked){asked=performance.now();held=phase==='day'&&!paused;if(held){paused=true;D.hand=null;D.braking=false}$('anew').textContent='Sure?';$('anew').classList.add('ask');note='Tap “Sure?” to wipe this run and start a new game.';noteT=5;head();askT=setTimeout(unask,5000);return}

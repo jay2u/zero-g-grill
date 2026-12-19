@@ -1,0 +1,9 @@
+/* the new game screen: a venue and Start, with stations and easy going under Advanced, and the last setup remembered */
+const{chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:390,height:844}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.route(/fonts\.g/,r=>r.fulfill({contentType:'text/css',body:fs.readFileSync('fonts.css','utf8')}));await p.route(/jsdelivr/,r=>r.abort());await p.goto('file://'+__dirname+'/../index.html#test');await p.waitForTimeout(400);
+const q=()=>p.evaluate(()=>({line:[...document.querySelectorAll('#body>p')].map(e=>e.textContent)[0],open:!document.getElementById('advp').hidden,back:!!document.getElementById('basic'),easy:T.S.easy,on:['grill','fries','drinks','plates','oven','shake'].filter(k=>T.S[k]).join()})),check=(what,ok,s)=>console.log(ok?'ok ':'ERR',what,JSON.stringify(s));
+let s=await q();check('starts basic and closed',!s.open&&!s.back&&/^You start with/.test(s.line),s);await p.screenshot({path:'setup-basic.png'});
+await p.click('#adv');s=await q();check('advanced unfolds',s.open,s);await p.click('[data-o=oven]');await p.click('[data-easy]');s=await q();check('summary follows',s.back&&/^Your setup: .*easy going/.test(s.line)&&!/oven/.test(s.line),s);await p.screenshot({path:'setup-advanced.png'});
+await p.click('#basic');s=await q();check('back to basic',!s.back&&!s.easy&&s.on.split(',').length===6,s);
+await p.click('[data-o=oven]');await p.click('#begin');s=await p.evaluate(()=>({on:['grill','fries','drinks'].every(k=>T.S[k]),oven:T.S.has.oven}));check('begins without the oven, three plugged in',s.on&&!s.oven,s);
+await p.click('#anew');await p.waitForTimeout(500);await p.click('#anew');s=await q();check('next game remembers, panel closed',!s.open&&s.back&&!/oven/.test(s.line),s);await b.close()})();
