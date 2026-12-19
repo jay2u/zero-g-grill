@@ -18,7 +18,7 @@ const ING={
  house:{n:'House sauce',c:2,d:1,h:2,t:'The recipe is classified. There are bits in it.'},
  mustard:{n:'Mustard',c:1,d:1,h:2,t:'Yellow, and proud of it.'},
  onion:{n:'Onion',c:1,d:1,h:3,t:'Makes robots cry.'},
- pickle:{n:'Pickle',c:1,d:3,h:3,t:'Expiry date: yes.'},
+ pickle:{n:'Pickle',c:1,d:1,h:3,t:'Expiry date: yes.'},
  bacon:{n:'Bacon',c:2,d:5,h:3,t:'From a pig, allegedly.'},
  jelly:{n:'Glow jelly',c:2,d:5,h:6,t:'Glows. Do not ask.'},
  /* st: only sold at that station */
@@ -122,7 +122,8 @@ let S,D=null,phase='plan',basket={},paused=false;
    Leaving one out costs something: no sales, disposable plates, or ready-made patties that sell for less */
 /* The Big Mess, JW's signature: a fifth menu slot with a locked recipe. It has its own fame, so about one customer
    in ten asks for it whatever they like, more when it's cheap and fewer when it's dear. 'mid' is a bun used in the middle */
-const TRIPLE=['patty','house','lettuce'],BIGL=[...TRIPLE,'mid',...TRIPLE,'mid',...TRIPLE],BIGSHARE=.1,DRUMT=.35,BIGSLOW=2,BIGP=60,BIGCR=40;
+/* three floors, each with its own character: two after the burger that inspired it, the top one after the other chain's */
+const BIGL=['patty','cheese','house','lettuce','mid','patty','house','onion','pickle','mid','patty','tomato','sauce'],BIGSHARE=.1,DRUMT=.35,BIGSLOW=2,BIGP=75,BIGCR=30,BIGRUN=4,BIGGO=.5,BIGGAP=.35;
 let bigView=0;
 /* what drifts beside the panel: the signature on the new game screen, otherwise the burger being edited */
 const heroB=()=>(bigView||!S.begun)&&S.big?bigB():S.menu[sel]||S.menu[0];
@@ -143,12 +144,14 @@ function pickStation(k,at){if(!S.has[k])return false;const s=sockets(),from=s.in
  if(at===undefined)at=from<0?s.indexOf(null):null;
  if(at===null){if(from<0)return false;s[from]=null;off(k)}else{const old=s[at];if(at<0||old===k)return false;if(from>=0)s[from]=old;else{if(old)off(old);S[k]=true}s[at]=k}
  S.sock=s;return true}
-const fresh=(grill=true,fries=true,drinks=true,plates=true,st=0,oven=true,shake=true)=>({v:1,begun:0,st,grill,fries,drinks,plates,oven,shake,has:{grill,fries,drinks,plates,oven,shake},fp:5,dp:4,pp:6,mp:8,seed:Math.floor(Math.random()*1e6),day:1,cash:120,rep:50,pace:1,gear:{},perk:{},reg:{},rot:1,easy:false,port:[...STN[st].sp],seen:[...STN[st].sp],big:{p:60,on:1},tired:{},found:{},bestRun:0,earned:0,endless:0,
+const fresh=(grill=true,fries=true,drinks=true,plates=true,st=0,oven=true,shake=true)=>({v:1,begun:0,st,grill,fries,drinks,plates,oven,shake,has:{grill,fries,drinks,plates,oven,shake},fp:5,dp:4,pp:6,mp:8,seed:Math.floor(Math.random()*1e6),day:1,cash:120,rep:50,pace:1,gear:{},perk:{},reg:{},rot:1,easy:false,port:[...STN[st].sp],seen:[...STN[st].sp],big:{p:75,on:1,v:2},tired:{},found:{},bestRun:0,earned:0,endless:0,
  stock:{bun:0,potato:0,cup:0,pie:0,icecream:0,...Object.fromEntries(IDS.map(i=>[i,0]))},hist:[],
  /* something for every species from the first day: three meat burgers, one of them cheap for Zibs, and one for the greens lovers */
  menu:[{n:'The Regular',l:['lettuce','patty','house','cheese','onion'],p:17},{n:'Garden Variety',l:['lettuce','tomato','cheese','sauce'],p:14},{n:'Cheese Rocket',l:['patty','cheese','sauce'],p:13},{n:'Red Giant',l:['patty','tomato','sauce'],p:14}]});
 /* games saved before grills, fries and stations existed keep the ones they had, three at a time */
-const fill=s=>{const f=fresh(false,false,false,false,0,false,false),o={...f,...s,stock:{...f.stock,...s.stock}};if(!STN[o.st])o.st=0;if(s.begun===undefined)o.begun=o.old=1;if(s.drinks===undefined){o.nod=1;if(!o.begun)o.drinks=true}if(s.plates===undefined){o.nop=1;if(!o.begun)o.plates=true}if(s.oven===undefined){o.noo=1;if(!o.begun)o.oven=true}
+const fill=s=>{const f=fresh(false,false,false,false,0,false,false),o={...f,...s,stock:{...f.stock,...s.stock}};
+ /* The Big Mess cost 60 cr in 1.12.0: a game still at that price moves to the new one */
+ if(s.big&&!s.big.v)o.big={...s.big,v:2,p:s.big.p===60?75:s.big.p};if(!STN[o.st])o.st=0;if(s.begun===undefined)o.begun=o.old=1;if(s.drinks===undefined){o.nod=1;if(!o.begun)o.drinks=true}if(s.plates===undefined){o.nop=1;if(!o.begun)o.plates=true}if(s.oven===undefined){o.noo=1;if(!o.begun)o.oven=true}
  /* a game from before the sockets gets them now, with its first three stations plugged in */
  if(!s.port){o.port=null;o.seen=null;o.rot=o.begun?0:1}
  if(!s.has){o.has=Object.fromEntries(['grill','fries','drinks','plates','oven'].map(k=>[k,!!o[k]]));}/* the milkshake mixer arrives on the shelf of a game already under way */
@@ -240,7 +243,7 @@ function spawn(reg,ret){
 function walk(p,tx,ty,dt){const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);if(d<.8){p.x=tx;p.y=ty;p.f=0;return true}const m=Math.min(d,WHO[p.kind].sp*dt);p.x+=dx/d*m;p.y+=dy/d*m;p.f+=m/6;p.dir=[dx/d,dy/d];return false}
 const who=p=>p.reg?p.reg.n:p.kind;
 const UP=[0,-1],lanes=()=>S.gear.belt?2:1;
-function freeLane(){for(let l=0;l<lanes();l++){const a=D.trays.filter(t=>t.lane===l&&!t.fly);if(a.length<2&&a.every(t=>t.u>.72)&&!D.trays.some(t=>!t.fly&&t.u<.25))return l}return-1}
+function freeLane(){for(let l=0;l<lanes();l++){const a=D.trays.filter(t=>t.lane===l&&!t.fly);if(a.length<2&&a.every(t=>t.u>(t.big?BIGGO:.72))&&!D.trays.some(t=>!t.fly&&t.u<.25))return l}return-1}
 function order(p){
  /* out of the makings for the big one: they settle for something else */
  if(p.cust&&p.cust.big&&!inStock(p.cust)){p.cust=null;p.want=choose(p)}
@@ -339,6 +342,8 @@ function peel(t){if(!t||t.fly||!t.lay.length)return;const i=t.lay.pop(),c=t.dn.p
 function dist(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const q=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]!==b[j-1]));p=q}}return d[b.length]}
 const LOVE=['“Five stars. All visible from here.”','“I have eaten worse in better places.”','“My compliments to the belt.”','“I’ll tell the whole hive.”','“Structurally sound. Delicious.”'],BAD=['“I ordered food.”','“Is this a puzzle?”','“My lawyer also eats here.”'];
 const mult=()=>1+Math.min(D.run1,STREAK)*.25;
+/* a perfect Big Mess pays a bonus that climbs with the streak, and a fast one earns the speed bonus once per floor */
+const bigBonus=()=>BIGCR+BIGRUN*Math.min(D.run1,STREAK),BIGFAST=8;
 /* ---------- On the House: three knocks on the replicator cabinet and everyone in the room gets a treat, once a day.
    The shift stands still while it lasts. c is the price a head ---------- */
 const TREATS={nova:{n:'Blue Nova round',c:3},shake:{n:'Milkshakes',c:5},slider:{n:'Sliders',c:6},cake:{n:'Birthday cake',c:9},surprise:{n:'Surprise me',c:2}};
@@ -388,7 +393,7 @@ function serve(t){
  const acc=clamp(1-off/tot,0,1),harsh=Math.max(S.st===2?1.5:1,repHit(p.kind));D.trays.splice(D.trays.indexOf(t),1);if(D.plates)D.plates.back.push(5+r()*3);p.st='out';p.food=t.lay.length?1:0;let pay=0;
  const quick=acc===1&&(D.t-t.t0)/tot<=FAST,brisk=t.pc===2;
  if(acc===1){D.run1++;D.top1=Math.max(D.top1,D.run1);S.bestRun=Math.max(S.bestRun,D.run1);
-  const tip=Math.max(1,Math.round(per*(.09+.13*clamp(1.1-t.u,0,1))*PACE[S.pace].tip*mult()*(S.perk.morten?1.3:1)*(S.st===2?2:1)*(D.boost||1)))+(S.perk.shell?1:0)+(quick?FASTCR:0)+(t.big?BIGCR:0);if(t.big)say(`A perfect Big Mess: ${BIGCR} cr on top.`,4);if(quick)D.fast=(D.fast||0)+1;D.tips+=tip;S.cash+=tip;pay=per;S.rep+=.9;D.perfect++;react(p,'heart');
+  const tip=Math.max(1,Math.round(per*(.09+.13*clamp(1.1-t.u,0,1))*PACE[S.pace].tip*mult()*(S.perk.morten?1.3:1)*(S.st===2?2:1)*(D.boost||1)))+(S.perk.shell?1:0)+(quick?FASTCR*(t.big?BIGFAST:1):0)+(t.big?bigBonus():0);if(t.big)say(`A perfect Big Mess: ${bigBonus()+(quick?FASTCR*BIGFAST:0)} cr on top${quick?', and fast with it':''}.`,4);if(quick)D.fast=(D.fast||0)+1;D.tips+=tip;S.cash+=tip;pay=per;S.rep+=.9;D.perfect++;react(p,'heart');
   for(const c of combos(b.l))if(!S.found[c.id]){S.found[c.id]=1;D.news.push(`Discovered: ${c.n} (${c.t}). ${c.v>0?'People love it.':'People do not love it.'}`);say(`You discovered “${c.n}”: ${c.t}.`,6)}
   if(p.reg){const n=S.reg[p.reg.id]=(S.reg[p.reg.id]||0)+1;say(`${p.reg.n}: ${p.reg.s[Math.min(n,2)-1]}`,8);if(n>=2){S.perk[p.reg.id]=1;D.news.push(`${p.reg.n} did you a favour. ${p.reg.r}`)}else D.news.push(`${p.reg.n} left happy. One more perfect visit and you’ll have a friend.`)}
   else if(D.run1===3||D.run1===6||D.run1===10||D.run1===STREAK)say(`${D.run1} perfect in a row. Tips are now ×${mult()}.`,4);else if(r()<.35||S.day===1)say(`${p.kind}: ${pick(r,LOVE)}`)}
@@ -426,6 +431,8 @@ function step(dt){
   if(t.fly){t.fly+=dt/.95;if(t.fly>=1)serve(t);continue}
   if(t.first&&t.u>.42){t.held=1;continue}
   if(S.pace<t.pc)t.pc=S.pace;t.u+=t.u<.2?dt*.22:v*dt/(t.big?BIGSLOW:1);
+  /* the next order may follow a Big Mess down the belt, but not drive through it */
+  if(!t.big){const b=D.trays.find(o=>o.big&&!o.fly&&o.lane===t.lane&&o.t0<t.t0);if(b)t.u=Math.min(t.u,Math.max(.2,b.u-BIGGAP))}
   if(t.u>=1){t.first=false;serve(t)}
  }
  S.rep=clamp(S.rep,S.endless?0:25,100);if(D.t>=DUR&&!D.ppl.length&&!D.trays.length)endDay();

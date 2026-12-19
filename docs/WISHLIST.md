@@ -2,6 +2,17 @@
 
 Ideas for Zero-G Grill that are picked, liked or only suggested. Everything that is built is in [DESIGN.md](DESIGN.md).
 
+## Taiwan street food, as new stations
+
+JW asked for this on the list on 19 December 2026. Nothing is designed yet. The ideas below came up in a side conversation and were suggested by Claude.
+
+- **Stinky tofu station:** fry it, split it, stuff it with pickled cabbage, add sauce (chilli at the night market). The multi-stage assembly JW likes.
+- **A smell mechanic:** some species queue up for it, while others leave the room until the air scrubbers catch up.
+- **Name:** “Void Tofu” or “Airlock Tofu”.
+- **More Taiwanese street food** could follow the same pattern. Which dishes is still open.
+
+Like every station it can be switched on or off at the start of a game, and competes for the counter's three places. If the counter gets tight, try the drum first (see DESIGN.md).
+
 ## Built on 18 December 2026
 
 A longer shift with a lunch rush, a fairer start, the "Who you feed" overview with price limits, and off-menu requests. Then the station loadout with its forecast line, and three more species with a changing line-up and an easy-going switch, then the milkshake mixer and a warming tray for patties. See DESIGN.md.
