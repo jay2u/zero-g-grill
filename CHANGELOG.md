@@ -2,6 +2,11 @@
 
 What changed for players. Versions before 1.11.0 were numbered afterwards, from the commit history, on 19 December 2026.
 
+## 1.14.0 (2026-12-19)
+- Proper space traffic behind the diner: noodle freighters, soft-serve vans, pizza-disc couriers and tow tugs, in near and far lanes, in both looks.
+- Each venue has two ships of its own, and three wireframe craft tumble past for those who remember 1984.
+- Keep watching: something much bigger drifts by now and then.
+
 ## 1.13.0 (2026-12-19)
 - Four new customers drop in from day 4: Maw, mostly mouth; Lull, who will wait as long as it takes; two-headed Echo; and Sniff, who writes for a food guide.
 - Each has a regular with a new favour to earn.
