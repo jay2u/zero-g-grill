@@ -101,6 +101,7 @@ Five species are in port at a time, out of a bigger pool, so the screens stay fi
 - **Who you feed:** the Menu tab shows each species with their best burger, or what they like when the menu has nothing for them. In the burger editor, each species shows what a typical customer would pay. The day report lists the species who found nothing.
 - **Off-menu requests:** from day 2, a customer who finds nothing they like may ask for a burger of their own, made of what they like and what's in stock, at about 92% of what it's worth to them. A box shows it with Make it and No thanks (Y and N on a keyboard). Nobody answers within 8 seconds, and they leave.
 - **Coming back:** when the queue is full, about half of the people come back once, 22 to 36 seconds later.
+- **Choosing a burger:** a customer only buys one that's worth its price to them, but doesn't always take the best deal. Each such burger gets a chance by the square of (what they'd save + 3). The stock forecast uses the same odds. Regulars still take the best one that meets their wish.
 - **The first visitor on day one** always wants something from the menu, so the first order comes within a few seconds.
 
 What the simulated players taught us: a full queue is the most common reason to walk out, now 6 to 10 people a day. It means more people want to eat than you can serve: raise your prices, make simpler burgers or buy upgrades. Before 18 December, two of the five species found nothing on the starting menu (Units and Zibs), at about 3 people a day.
@@ -168,3 +169,13 @@ Ships drift past behind the diner, in both looks. It is scenery only: nothing in
 - **Warming tray:** a heat lamp station: a ridged tray under a chrome hood with an amber lamp, brighter and steaming when a patty rests there.
 - Reduced motion keeps the glow and drops the movement. Scenery only: the rules are unchanged.
 
+
+## Takeaway bags
+
+- Every order leaves in a brown kraft bag with the JW logo. It is packed on the counter in front of the customer: the order drops in, the top rolls shut and the stamp thumps on, in one second.
+- **Pay at pickup:** money, tips, hearts and the coin sound arrive when the customer lifts the bag. The score itself is settled when the tray leaves the belt.
+- **Size** follows the order: burger alone, with one extra, with two, or The Big Mess. Fries poke out of the top, a drink or shake stands beside it and pie peeks out.
+- **Mistakes** get a crumpled, leaning bag with a grease spot. When nobody pays at all, it is left on the counter and fades. A tray with nothing on it gets no bag.
+- A customer holds their wait spot until they have the bag. Plates still come back for washing.
+- **Order console (modern look):** a white kiosk on the counter in place of the till. It shows a picture and price for each thing ordered and the total, takes payment by contactless, card or coins (picked at random, acted out by the hardware), then spits out a receipt that drops to the floor. It follows the bag being packed, else the oldest tray on the belt, else shows the JW logo.
+- **Takings board (modern look):** a lit board on the back wall, between the neon sign and the grill, with the day's takings, split into sales and tips, plus customers served and the current streak. The total counts up and flashes when money comes in. A bar along the bottom fills towards break-even (ingredients plus rent) and turns green beyond it.

@@ -2,6 +2,15 @@
 
 What changed for players. Versions before 1.11.0 were numbered afterwards, from the commit history, on 19 December 2026.
 
+## 1.15.0 (2026-12-19)
+- Customers vary what they order more, so two new games no longer open the same way.
+- Takeaway bags: every order is packed into a brown paper JW bag on the counter. You’re paid when the customer picks it up, and a botched order gets a crumpled one.
+- In the modern look, an order console on the counter shows what was ordered, takes contactless, card or coins, and spits out receipts.
+- A big takings screen by the grill (modern look): sales, tips, customers served, your streak, and a bar that turns green once the day has paid for itself.
+- Glowing grills, a proper heat lamp station and a new extractor in the modern look.
+- A bun drum that really turns, bigger kitchen appliances, sunflower-yellow fryer oil, better middle buns and a new pickle mayo.
+- Patties on the warming tray cook on much more slowly, up to well done, and never burn.
+
 ## 1.14.0 (2026-12-19)
 - Proper space traffic behind the diner: noodle freighters, soft-serve vans, pizza-disc couriers and tow tugs, in near and far lanes, in both looks.
 - Each venue has two ships of its own, and three wireframe craft tumble past for those who remember 1984.

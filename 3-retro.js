@@ -164,10 +164,35 @@ function person(kind,v,back,f,food){
    poly([[9,Y-38],[14,Y-28],[9,Y-28]],l);poly([[26,Y-38],[21,Y-28],[26,Y-28]],l);px(16,Y-31,3,14,'#fff6e4');px(16,Y-30,3,2,'#f23d2c');
    ell(17,Y-38,6,8,sk);px(20,Y-43,3,11,sd);ell(17,Y-46,7,3,d);px(13,Y-50,9,4,d);
    if(!back){px(14,Y-41,2,2,INK);disc(21,Y-40,3,'#ffc531');disc(21,Y-40,2,'#dff6ff');px(21,Y-40,1,1,INK);line([23,Y-38],[24,Y-27],'#ffc531');poly([[17,Y-39],[29,Y-34],[18,Y-34]],sk);px(22,Y-35,7,1,sd);px(15,Y-31,6,1,'#5a2f55')}}
-  if(food){const Y={Maw:28,Lull:34,Echo:30,Sniff:32,Hauler:29,Gloop:36,Quill:30,Zib:36,Unit:30,Flurf:29,Drift:34,Vant:30,Morrow:39,Skrit:32}[kind];ell(27,Y+3,5,2,'#b4621f');px(22,Y+1,11,1,'#8fe04e');ell(27,Y-1,5,2.4,'#e8993c')}
  },1,PAD);
 }
 for(const k of SP){const c=canvas(24,24);c.getContext('2d').drawImage(person(k,.1,false,0,0),-6-PAD,-PAD-({Hauler:9,Gloop:20,Quill:2,Zib:10,Unit:1,Flurf:3,Drift:5,Vant:1,Morrow:15,Skrit:13,Maw:13,Lull:10,Echo:6,Sniff:1}[k]));c.url=c.toDataURL();ico[k]=c}
+/* ---------- the takeaway bag: brown kraft with the maker's mark, sized to the order ---------- */
+const BAGW=[13,14,16,20],BAGH=[13,15,18,23],HELD={Maw:28,Lull:34,Echo:30,Sniff:32,Hauler:29,Gloop:36,Quill:30,Zib:36,Unit:30,Flurf:29,Drift:34,Vant:30,Morrow:39,Skrit:32},bagC={},marks={};
+function mark(w){return marks[w]||(marks[w]=(()=>{const h=Math.round(w*.481),c=canvas(w,h),x=c.getContext('2d'),t=canvas(w,h),q=t.getContext('2d',{willReadFrequently:true});q.scale(w/47.2,w/47.2);q.translate(-1.1,-.95);q.fill(JW);const d=q.getImageData(0,0,w,h).data;x.fillStyle='#8e1f18';for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d[(j*w+i)*4+3]>90)x.fillRect(i,j,1,1);return c})())}
+/* o runs from 0, standing open, to 4, rolled shut */
+function bagS(n,bad,o){const key=[n,bad,o].join();return bagC[key]||(bagC[key]=sprite(34,42,17,38,()=>{
+ const w=BAGW[n],h=BAGH[n],x=17-(w>>1),top=38-h,k=o/4,lean=y=>bad?Math.round((38-y)/h*3+((y*7)%5===0?1:0)):0,row=(y,a,len,c)=>len>0&&px(x+a+lean(y),y,len,1,c),inset=y=>Math.round(k*Math.max(0,(38-y)/h-.45)/.55*(w*.17));
+ if(o<4){row(top-1,0,w,'#a9743f');row(top,1,w-2,'#4a3020');row(top+1,1,w-2,'#4a3020')}
+ for(let y=o<4?top+2:top;y<38;y++){const i=inset(y),g2=3+Math.round(Math.max(0,(y-top)/h-.5)*2);row(y,i,w-i*2,'#c9955a');row(y,w-i-g2,g2,'#a9743f');if(y<top+h*.6&&o===4)row(y,w-i-g2-1,1,'#dcaa6c')}
+ row(37,0,w,'#8a5a30');for(let i=0;i<3;i++)row(36-i,w-3+i,1,'#8a5a30');
+ if(o===4){const i=inset(top),len=w-i*2;for(let y=top-2;y<top+1;y++)row(y,i,len,'#dcaa6c');for(let a=0;a<len;a+=2)row(top-3,i+a,1,'#dcaa6c');row(top+1,i,len,'#8a5a30')}
+ if(bad){for(const[a,b,l]of[[3,6,4],[w-9,10,4],[4,h-5,3]])row(top+b,a,l,'#8a5a30');ell(x+w*.66,38-h*.24,2.6,2,'#7d5230')}}))}
+/* what goes in: the burger, the fries and the cup, dropping one after another */
+function dropItem(k,b,X,Y){if(k==='burger'){ell(X,Y,6,2.6,'#e8993c');px(X-6,Y-4,13,2,'#6b3319');px(X-6,Y-5,13,1,'#8fe04e');ell(X,Y-7,6,3,'#e8993c')}
+ else if(k==='fries'){for(let i=0;i<5;i++)px(X-5+i*2,Y-12+(i*3)%4,2,7,'#ffd34a');px(X-5,Y-6,11,7,'#f23d2c')}
+ else if(k==='pie'){poly([[X-6,Y],[X+7,Y],[X+1,Y-7]],'#e8993c');px(X-6,Y,14,2,'#94a3b0')}
+ else g.drawImage(cupS(k==='shake'?P_(b.shake):b.drink,1,0,1),Math.round(X-7),Math.round(Y-18),14,21)}
+/* base of the bag at X,Y. t: how far the packing has got */
+function drawBag(b,X,Y,t,held){X=Math.round(X);Y=Math.round(Y);const u=held?1:Math.min(1,t/PACK),w=BAGW[b.n],h=BAGH[b.n],o=u<.5?0:Math.min(4,Math.floor((u-.5)/.25*5)),cup=b.shake?'shake':b.drink?'drink':null;
+ if(u>=.75){ /* extras that stick out of the closed bag */
+  if(b.fries)for(let i=0;i<4;i++)px(X-(w>>1)+1+i*3,Y-h-7+(i*5)%4,2,7,'#ffd34a')}
+ const s=bagS(b.n,b.bad,o);g.drawImage(s,X-s.ax,Y-s.ay);
+ if(u<.5){const all=[b.burger&&'burger',b.fries&&'fries',b.pie&&'pie',cup].filter(Boolean);all.forEach((k,i)=>{const q=(u/.5*(all.length+.6)-i)/1.6;if(q>0&&q<1)dropItem(k,b,X+(i%2?2:-2),Y-h-3-(1-q*q)*22)})}
+ if(u>=.75){const m=mark(w-4),z=u<.85?1.5-(u-.75)*5:1,mw=Math.round(m.width*z),mh=Math.round(m.height*z);g.save();g.translate(X+(b.bad?1:0),Y-Math.round(h*.36));if(b.bad)g.rotate(.16);g.drawImage(m,-(mw>>1),-(mh>>1),mw,mh);g.restore();
+  if(cup)dropItem(cup,b,X+(w>>1)+5,Y+1);if(b.pie){px(X-(w>>1)-5,Y-h-3,6,2,'#e8993c');px(X-(w>>1)-4,Y-h-1,4,2,'#f0a93a')}}}
+function counterBags(){if(!D)return;for(const p of D.ppl)if(p.st==='bag'){const[a,b]=P(PX(p.slot)[0]+7,-4,17);drawBag(p.bag,a,b,p.bag.t)}
+ for(const q of D.bags){const[a,b]=P(q.x+7,-4,17);g.globalAlpha=clamp((LINGER-q.t)/.8,0,1);drawBag(q.b,a,b,PACK);g.globalAlpha=1}}
 const cook=f=>pc['cook'+f]||(pc['cook'+f]=sprite(34,62,17,56,()=>{const Y=55;px(11,Y-10,5,11,'#4a3f6b');px(18,Y-10,5,11,'#3a3054');px(8,Y-27,18,18,'#fff6e4');px(22,Y-27,4,18,'#d9cbbd');px(11,Y-24,11,15,'#f23d2c');px(13,Y-21,3,3,'#ffc531');
  px(5,Y-26+(f?-1:0),4,10,'#fff6e4');px(25,Y-26-(f?2:0),4,10,'#d9cbbd');px(5,Y-16+(f?-2:0),4,3,'#f0b98a');px(25,Y-16-(f?3:0),4,3,'#d99a6c');
  px(10,Y-39,14,12,'#f0b98a');px(21,Y-39,3,12,'#d99a6c');px(9,Y-41,16,4,'#a33a1e');px(10,Y-47,14,7,'#fff');px(12,Y-49,10,2,'#fff');px(10,Y-42,14,2,'#f23d2c');px(16,Y-35,2,2,INK);px(21,Y-35,2,2,INK);px(16,Y-30,6,1,'#8a3b2a')},1,PAD));
@@ -287,9 +312,9 @@ function drawDiner(){
  miniTrays((x,tr)=>{const[a,b]=P(x,-27,15);ell(a,b,7,3,'#f2f6f7');ell(a,b-1,5,2,'#e0943b');tr.lay.forEach((i,k)=>px(Math.round(a)-5,Math.round(b)-3-k*2,11,2,{patty:'#6b3319',cheese:'#ffc42e',lettuce:'#78d043',tomato:'#f2442f',sauce:'#e62a1a',house:'#f49a6c',mustard:'#eebc00',onion:'#f9e9ff',pickle:'#9ccb3a',bacon:'#b5271f',jelly:'#c779ff',frost:'#58b4ea',truffle:'#8a6a4c',top:'#e8993c'}[i]))});
  if(!calm)for(let i=0;i<5;i++){const q=(t*.5+i*.2)%1,[a,b]=P(60+i*5,-26,18+q*22);disc(a,b,1+q*3,q<.5?'#ffd9b8':'#f5b596')}
  const it=[];ckx+=(cookX()-ckx)*.06;
- it.push([-30,()=>put(cook(D&&D.act>0?1:0),ckx,-15)],[20,()=>put(sp('counter'),0,0)],[-60,()=>put(sp('plant'),-82,-24)],[-55,()=>cabLive()],[96,()=>put(st===2?SPR.bucket2[calm?0:Math.floor(t*3)%3]:sp('bucket'),80,12)]);
+ it.push([-30,()=>put(cook(D&&D.act>0?1:0),ckx,-15)],[20,()=>put(sp('counter'),0,0)],[20.5,counterBags],[-60,()=>put(sp('plant'),-82,-24)],[-55,()=>cabLive()],[96,()=>put(st===2?SPR.bucket2[calm?0:Math.floor(t*3)%3]:sp('bucket'),80,12)]);
  for(const[x,y]of[[22,35],[62,35]])it.push([x+y,()=>put(sp('table'),x,y)],[x+y-14,()=>put(sp('stool'),x-13,y-2)],[x+y+15,()=>put(sp('stool'),x+14,y+1)]);
- if(D)for(const p of D.ppl)it.push([p.x+p.y+(p.y>6?20:0),()=>{const{back,flip}=facing(p),o=partyPose(p),x=p.x+(o?o.sway:0),y=p.y-(o?o.sway:0),[a,b]=P(p.x,p.y);const fl=p.kind==='Drift';ell(Math.round(a),Math.round(b),8,3,th().shade);put(person(p.kind,p.v,back,fl?Math.floor(t*3+p.id)%4:Math.floor(p.f)%4,p.food),x,y,(fl?3+Math.round(Math.sin(t*2+p.id)*1.5):0)+(o?Math.round(o.lift+o.sq*20):0),o&&o.flip?!flip:flip)}]);
+ if(D)for(const p of D.ppl)it.push([p.x+p.y+(p.y>6?20:0),()=>{const{back,flip}=facing(p),o=partyPose(p),x=p.x+(o?o.sway:0),y=p.y-(o?o.sway:0),[a,b]=P(p.x,p.y);const fl=p.kind==='Drift';ell(Math.round(a),Math.round(b),8,3,th().shade);put(person(p.kind,p.v,back,fl?Math.floor(t*3+p.id)%4:Math.floor(p.f)%4,p.food),x,y,(fl?3+Math.round(Math.sin(t*2+p.id)*1.5):0)+(o?Math.round(o.lift+o.sq*20):0),o&&o.flip?!flip:flip);if(p.food&&p.bag)drawBag(p.bag,a+((o&&o.flip?!flip:flip)?-11:11),b-(52-HELD[p.kind])+BAGH[p.bag.n]*.6-(o?Math.round(o.lift):0),PACK,1)}]);
  it.sort((a,b)=>a[0]-b[0]);for(const q of it)q[1]();
  if(!calm&&!st){const q=(t*.8)%1,[a,b]=P(80,12,54*(1-q*q)+8);px(Math.round(a),Math.round(b),1,3,'#8ff0e4')}
  if(D)for(const p of D.ppl){const[a0,b0]=P(p.x,p.y),a=Math.round(a0),b=Math.round(b0)-HEAD[p.kind];

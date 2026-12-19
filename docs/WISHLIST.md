@@ -83,12 +83,26 @@ Both are counter stations. The loadout is in, so they can join the daily choice 
 - **Saved games:** saves are kept per browser and per web address. On some phones the installed app may start with a save of its own.
 - **Testing on phones:** the installable app is tested in a desktop browser set to phone size, not yet on a real phone.
 
-## Graphics passes, asked for on 19 December 2026
-
-To discuss with JW before building.
-
-- **Takeaway bag:** today every customer walks out holding a burger, whatever they ordered. Instead, a classic paper bag with the JW logo holds the order. It sits on the counter once the order is assembled, then the customer picks it up and walks out with it.
-
 ## Energy meter
 
-JW's idea, 19 December 2026: perhaps a kWh meter. To discuss: what draws power (grills, fryers, lamps, oven, mixer, washer), whether it costs credits on the day report, and whether you can switch things off to save.
+JW's idea, 19 December 2026: perhaps a kWh meter. Parked the same day. Ask JW these when picking it up (none answered yet; the first option is the recommendation):
+
+1. **What should the meter do?**
+   - *Costs money:* a live meter runs during the shift and the day report gets a "Power" line. Saving energy earns credits.
+   - *Just a gadget:* a spinning meter with a daily total and a best-ever low. No effect on money, no balancing.
+   - *Hard power limit:* too many machines at once trips the fuse and everything stops for a moment. Tense, but the most work to balance.
+2. **How does the player save energy?**
+   - *Idle vs working:* no new buttons. Machines draw more while cooking, so not overfilling grills and fryers saves money.
+   - *Off switches:* tap to switch a grill slot, fryer or lamp off, and it needs time to heat up again. More skill, more to tap.
+   - *Both:* usage-based draw, plus switches on only the grill and fryer.
+3. **What shows up on the meter?** Pick any; the first three are recommended.
+   - Grills and fryers.
+   - Heat lamps (the patty hot plate and warming spots).
+   - Pie oven and plate washer.
+   - Small machines: drinks, shake mixer, potato slicer, replicator, turning drum.
+4. **How hard should the bill bite?**
+   - *Rent shift:* lower docking rent by about what a normal day of power costs, so a tidy cook comes out ahead and a wasteful one behind.
+   - *Extra cost:* power on top of today's rent, so the game gets harder.
+   - *Tiny:* a few credits a day, more flavour than pressure.
+
+To settle after those: where the meter is shown, and how easy going treats it. Whatever it becomes, check the balance with the simulated players.

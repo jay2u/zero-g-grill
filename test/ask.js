@@ -9,7 +9,7 @@ const a=await setup();console.log('asked',JSON.stringify(a));if(!a)process.exit(
 await p.evaluate(()=>{T.fit();T.render&&T.render(0)});await p.waitForTimeout(300);await p.screenshot({path:`ask-${tag}.png`});
 console.log('box says',await p.locator('#askt').textContent());
 await p.click('#ay');const r=await p.evaluate(async()=>{const D=T.D,S=T.S,c0=S.cash,id=D.ask?-1:D.q.at(-1).id;for(let i=0;i<60*60&&!D.trays.some(t=>t.id===id);i++)T.tick(1/60);const t=D.trays.find(t=>t.id===id);if(!t)return{err:'no tray'};
- const ord=[...t.ord];for(const x of ord){T.put1(t,x)}for(let i=0;i<60*60&&D.trays.includes(t);i++)T.tick(1/60);return{name:t.name,ord,served:!D.trays.includes(t),cash:Math.round(S.cash-c0),sold:D.sold}});
+ const ord=[...t.ord];for(const x of ord){T.put1(t,x)}for(let i=0;i<60*60&&(D.trays.includes(t)||D.ppl.some(p=>p.st==="bag"));i++)T.tick(1/60);return{name:t.name,ord,served:!D.trays.includes(t),cash:Math.round(S.cash-c0),sold:D.sold}});
 console.log('built',JSON.stringify(r));
 const a2=await setup();console.log('asked again',!!a2);await p.evaluate(()=>{for(let i=0;i<60*9;i++)T.tick(1/60)});console.log('after 9 s',await p.evaluate(()=>({ask:!!T.D.ask,why:T.D.why,nk:T.D.nk,msg:T.D.msg})),'box hidden',await p.locator('#ask').isHidden());
 await b.close()})();
