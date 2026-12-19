@@ -265,13 +265,33 @@ function makeModern(THREE,gl){
  room3.add(cyl(6,4.6,8,24),yel,[-82,4,-24]).add(cyl(5.4,5.4,.6,24),M({color:'#3a2418',roughness:1}),[-82,8,-24]);const leafG=M({color:'#4d9c2c',roughness:.4,side:2}),leafY=M({color:'#9a8a34',roughness:.6,side:2});for(let i=0;i<15;i++){const a=i*2.4,l=12+(i%4)*3.4;room3.add(grid(8,4,(u,v)=>{const w=Math.sin(u*PI)**.7*2.6*(v*2-1),r=u*l*.62,y=8+Math.sin(u*2.3)*l*.85;return[Math.cos(a)*r-Math.sin(a)*w,y-Math.abs(w)*.25,Math.sin(a)*r+Math.cos(a)*w]}),i%5===2?leafY:leafG,[-82,0,-24])}
  }else if(st===1)frozen(room3);else gilded(room3);
  /* the replicator cabinet, between the poster and the door */
- room3.box(-92,-8,0,11,16,5,iron,.8).box(-92,-8,24,11,16,6,steel,1.2).box(-92,-8,5,2.5,16,19,steel,.4).box(-92,-8,5,11,2.4,19,steel,.5).box(-92,5.6,5,11,2.4,19,steel,.5).box(-89.6,-5.6,5,.6,11.2,19,repG,.1).box(-89,-5,5,8,10,.8,chromeM,.3).box(-81.2,-5.5,25.4,.8,11,1.4,repG,.2).box(-81.2,-5,1.6,.8,3,1.6,yel,.2).box(-81.2,-1,1.4,.8,6,2,red,.2);blob(-86,.14,0,20,24,sc);
+ {const C=cabinet();sc.add(C.g);sc.userData.cab=C}blob(-86,.14,0,20,24,sc);
  sc.add(room3.done());
  for(const[x,y,w,d]of[[19,-4,140,24],[-14,-26,136,24],[69,-26,48,26],[22,35,34,34],[62,35,34,34],[9,33,16,16],[36,36,16,16],[49,33,16,16],[76,36,16,16],[-82,-24,24,24],[80,12,18,18]])blob(x,.14,y,w,d,sc);
  /* neon sign, the R flickers until you fix it */
  const tube=(s,u,z,k,m)=>{const G=new THREE.Group(),P0={Z:[[0,4],[2,4],[0,0],[2,0]],E:[[2,4],[0,4],[0,2],[1.6,2],[0,2],[0,0],[2,0]],R:[[0,0],[0,4],[2,3.7],[2,2.3],[0,2],[2,0]],O:[[0,0],[0,4],[2,4],[2,0],[0,0]],'-':[[.2,2],[1.8,2]],G:[[2,3.6],[1.6,4],[0,4],[0,0],[2,0],[2,1.9],[1.1,1.9]],I:[[1,0],[1,4]],L:[[0,4],[0,0],[2,0]]};let x=u;for(const ch of s){const b=batch(),p=P0[ch],mt=ch==='R'&&k===1?m.r:m.n;for(let i=0;i+1<p.length;i++){const A=[x+p[i][0]*2,z+p[i][1]*2.1,Y0+2],B=[x+p[i+1][0]*2,z+p[i+1][1]*2.1,Y0+2];b.beam(A,B,.5,mt);b.add(sph(.5,10),mt,B).add(sph(.5,10),mt,A)}G.add(b.done({cast:false}));x+=ch==='I'?5:6.5}sc.add(G)};
  tube('ZERO-G',6,29,0,{n:nC,r:nC});tube('GRILL',9,18.5,1,{n:nY,r:nR});{const b=batch();b.box(3,Y0,16.4,44,1.2,24.4,M({color:'#2a1636',roughness:.3,clearcoat:.8}),.8);sc.add(b.done())}
  return sc}
+ /* the replicator cabinet, one per venue: its own group, so it can hop, shake and throw its doors open */
+ function cabinet(){
+  const g=new THREE.Group(),b=batch(),flat=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false}),add=(geo,m,x,y,z,to=g)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);to.add(q);return q};
+  b.box(-92,-8,0,11,16,5,iron,.8).box(-92,-8,24,11,16,6,steel,1.2).box(-92,-8,5,2.5,16,19,steel,.4).box(-92,-8,5,11,2.4,19,steel,.5).box(-92,5.6,5,11,2.4,19,steel,.5).box(-89.6,-5.6,5,.6,11.2,19,repG,.1).box(-89,-5,5,8,10,.8,chromeM,.3).box(-81.2,-5,1.6,.8,3,1.6,yel,.2).box(-81.2,-1,1.4,.8,6,2,red,.2);g.add(b.done());
+  const cv2=document.createElement('canvas');cv2.width=80;cv2.height=144;const x=cv2.getContext('2d');x.scale(8,8);const map=new THREE.CanvasTexture(cv2);map.colorSpace=THREE.SRGBColorSpace;
+  add(new THREE.PlaneGeometry(11.2,18.2),new THREE.MeshBasicMaterial({map,toneMapped:false}),-81.5,14.7,0).rotation.y=Math.PI/2;
+  /* neon down both posts, in ten segments */
+  const seg=new THREE.BoxGeometry(.6,2,1.5),strips=[];for(const z of[6.8,-6.8])for(let k=0;k<10;k++)strips.push({k,m:add(seg,flat('#22324a'),-80.9,4+k*2.6,z)});
+  const bulb=new THREE.SphereGeometry(.9,12,8),lamps=[0,1,2].map(k=>add(bulb,flat('#3a2a3a'),-81,27,3-k*3));
+  add(new THREE.CylinderGeometry(.35,.35,5,8),chromeM,-86.5,32,0);const tip=add(new THREE.SphereGeometry(1.4,14,10),flat('#5dffe0'),-86.5,35,0);
+  const puffM=new THREE.MeshBasicMaterial({color:'#e8f7ff',transparent:true,opacity:.22,depthWrite:false}),puffs=[0,1,2].map(()=>add(bulb,puffM,-88,31,0));
+  const doors=[1,-1].map(s=>{const h=new THREE.Group();h.position.set(-80.6,14.7,s*6);g.add(h);add(new THREE.BoxGeometry(.6,18.6,6),steel,0,0,-s*3,h);h.visible=false;return{s,h}});
+  return{g,x,map,strips,lamps,tip,puffs,doors}}
+ function cabMove(C,o){
+  cabScreen(C.x,o);C.map.needsUpdate=true;C.g.position.set(0,o.hop,o.shake*.6);
+  for(const{k,m}of C.strips)m.material.color.set(k<o.fill*10?o.col(k):'#22324a');
+  C.lamps.forEach((m,k)=>m.material.color.set(o.lamp(k)?['#ff5c6c','#ffd23a','#8fe04e'][k]:'#3a2a3a'));
+  C.tip.material.color.set(calm||Math.floor(o.t*(o.mode==='idle'?1.5:6))%2?o.col(0):'#44566e');
+  C.puffs.forEach((m,i)=>{const v=(o.t*(o.mode==='idle'?.3:.9)+i/3)%1;m.visible=!calm&&o.mode!=='spent';m.position.set(-88+i*2,31+v*13,3-i*3+Math.sin(v*6)*2);m.scale.setScalar(1.6*(1-v)+.2)});
+  for(const{s,h}of C.doors){h.visible=o.open>0;h.rotation.y=s*o.open*2.2}}
  const roomOf=st=>rooms[st]||(rooms[st]=makeRoom(st),sc.add(rooms[st]),rooms[st]);
  const pt=(c,i,d,x,y,z)=>{const p=new THREE.PointLight(c,i,d,1.6);p.position.set(x,y,z);sc.add(p);return p},neonL=pt('#8affd0',260,90,30,28,Y0+16),heatL=pt('#ff6a2a',260,60,69,20,-18),warmL=[pt('#ffc98a',900,150,-30,46,10),pt('#ffc98a',900,150,42,46,12)],doorL=pt('#5ad8ff',200,60,X0+8,26,24);
  const sun=new THREE.DirectionalLight('#ffe2c0',2.1);sun.position.set(90,300,170);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);{const s=sun.shadow.camera;s.left=s.bottom=-150;s.right=s.top=150;s.near=50;s.far=700}sun.shadow.bias=-.0006;sun.shadow.normalBias=.6;sun.shadow.radius=4;const hemi=new THREE.HemisphereLight('#a9b8ff','#ff9a6a',.5);sc.add(sun,hemi);
@@ -355,9 +375,9 @@ function makeModern(THREE,gl){
  const trays3=[];for(let i=0;i<5;i++){const g=new THREE.Group(),p=mesh(plateG,china);g.add(p);const L=['bun','patty','cheese','lettuce','top'].map((q,k)=>{const m=food(q);m.position.y=[1.4,8,15,16,20][k];g.add(m);return m});g.L=L;g.scale.setScalar(.2);sc.add(g);trays3.push(g)}
  const puffs=[...Array(9)].map((_,i)=>{const s=puff(i);sc.add(s);return s}),dropM=mesh(sph(.55,8),M({color:'#8ff0e4',roughness:.05}));dropM.scale.y=1.6;sc.add(dropM);
  function drawDiner3(dt,t){
-  const st=S.st||0;home(st);people(dt,t);ckx+=(cookX()-ckx)*Math.min(1,dt*4);cook3.position.set(ckx,0,-15.4);cook3.a[0].rotation.x=D&&D.act>0?-1.6:-.7+Math.sin(t*2)*.08;cook3.a[1].rotation.x=D&&D.act>0?-1.9:-.7;
+  const st=S.st||0;home(st);cabMove(roomOf(st).userData.cab,cab());people(dt,t);ckx+=(cookX()-ckx)*Math.min(1,dt*4);cook3.position.set(ckx,0,-15.4);cook3.a[0].rotation.x=D&&D.act>0?-1.6:-.7+Math.sin(t*2)*.08;cook3.a[1].rotation.x=D&&D.act>0?-1.9:-.7;
   trays3.forEach((g,i)=>{const tr=D&&D.trays.filter(t=>!t.fly)[i];g.visible=!!tr;if(tr){g.position.set(-70+tr.u*110,14*Q+1,-27);g.L.forEach((m,k)=>m.visible=k===0||k<4&&tr.lay.length>k-1)}});
-  {const w=D&&phase==='day'&&D.rep.length;repG.emissiveIntensity=w?1.5+(calm?0:Math.sin(t*17)*.5):.3;repPt.intensity=w?260+(calm?0:Math.sin(t*17)*80):20}
+  {const w=D&&phase==='day'&&D.rep.length;repG.emissiveIntensity=w?1.5+(calm?0:Math.sin(t*17)*.5):.3+(calm?0:Math.sin(t*1.6)*.15);repPt.intensity=w?260+(calm?0:Math.sin(t*17)*80):20}
   const on=litN(t);nR.emissiveIntensity=on?1.5:.06;neonL.intensity=on?280:210;heatL.intensity=240+Math.sin(t*9)*30;const n=phase==='night'?1:0;warmL.forEach(l=>l.intensity=n?160:LT[st].w[1]);sun.intensity=n?.55:LT[st].s[1];sun.color.set(n?'#8fa0ff':LT[st].s[0]);(moodM[st]||[]).forEach(m=>m.color.set(n?'#7d83bb':'#ffffff'));bulbs.forEach((b,i)=>b.emissiveIntensity=calm||Math.floor(t*4)%3===i?3.2:.9);if(st===1){flakes.visible=!calm;const p=flakes.p,W0=cam.right-cam.left,H1=cam.top-cam.bottom;flakes.material.size=3.2*KD*(ren.domElement.width/cv.width);for(let i=0;i<170;i++){const k=jag(i,3),u=(t*(.035+k*.05)+jag(i,8))%1,v=scr3(cam.left+((jag(i,1)+t*.012+Math.sin(t*.7+i)*.01)%1)*W0,cam.top-u*H1,-640);p[i*3]=v.x;p[i*3+1]=v.y;p[i*3+2]=v.z}flakes.geometry.attributes.position.needsUpdate=true}if(st===2&&outs[2].wh){outs[2].pl.material.uniforms.o.value=t*.004;if(!calm)outs[2].wh.rotateZ(dt*.12)}
   planet.material.uniforms.o.value=t*.004;const q=(t*7)%520;ship.position.copy(scr3(230-q,70-q*.1,-500));ship.visible=!calm;puffs.forEach((s,i)=>{const q=(t*.35+i/9)%1;s.visible=!calm;s.position.set(60+(i*7)%20,16+q*20,-26);s.scale.setScalar(9+q*15);s.material.opacity=(1-q)**1.2*Math.min(1,q*5)*.85});{const q=(t*.8)%1;dropM.visible=!calm&&!st;dropM.position.set(80,lerp(WQ,7,q*q),12)}
  }

@@ -77,9 +77,32 @@ function record(on){
  rec.gain.gain.setTargetAtTime(phase==='night'?.22:.4,ac.currentTime,.12);
  if(!rec.src){const a=ac.createBufferSource();a.buffer=rec.buf;a.loop=true;a.connect(rec.gain);a.start(0,rec.pos);rec.src=a;rec.at=ac.currentTime}
 }
+/* On the House: twelve seconds of dance floor, the same in both looks. Six voices: kick, snare, hat, bass,
+   arpeggio and lead. Sixteen steps to a bar: a drum fill, five bars of groove and a last chord */
+const PE=60/140/4,PCH=[[45,[69,72,76]],[45,[69,72,76]],[41,[65,69,72]],[48,[67,72,76]],[43,[67,71,74]],[41,[65,69,72]],[48,[72,76,79]]],
+ PL=[[],[81,0,84,81,0,88,86,84],[81,0,84,81,0,89,88,84],[88,0,91,88,0,84,86,88],[86,0,83,86,0,91,89,86],[81,84,88,89,88,86,84,83]];
+let pg=null;
+function party1(k,t){
+ const bar=Math.floor(k/16),s=k%16,[root,ch]=PCH[bar],kick=v=>note1('triangle',165,t,.11,v,{to:44,a:.001}),snare=v=>{hit(t,.13,v,1500);note1('triangle',220,t,.07,v*.5,{to:140,a:.001})};
+ if(bar===6){if(!s){kick(.24);hit(t,1.1,.12,6000);note1('triangle',hz(36),t,1.2,.13,{hold:1});note1('pulse',hz(96),t,1.2,.08,{hold:1,vib:7});ch.forEach(m=>note1('square',hz(m),t,1,.03,{hold:1}))}if(s<8)note1('pulse',hz(ch[s%3]+(s>3?12:0)),t,PE*.9,.04,{a:.002});return}
+ note1('pulse',hz(ch[s%3]+(s%8>5?12:0)),t,PE*.85,bar?.045:.022+s*.002,{hold:1,a:.002});
+ if(!bar){if(!(s%8))kick(.22);if([0,4,8,10,12,13,14,15].includes(s))snare(.05+s*.007);if(s>11)note1('triangle',hz(root+s-12),t,PE*.9,.09,{hold:1,a:.002});return}
+ if(!(s%4)){kick(.22);note1('triangle',hz(root+(s===12?7:0)),t,PE*1.8,.13,{hold:1,a:.002})}
+ if(s%4===2){snare(.13);note1('triangle',hz(root+12),t,PE*.9,.06,{hold:1,a:.002})}
+ if(s%2)hit(t,.035,.045,8000);
+ if(!(s%2)&&PL[bar][s/2])note1(bar>3?'square':'pulse',hz(PL[bar][s/2]),t,PE*(PL[bar][s/2+1]?1.8:3.4),bar>3?.075:.11,{hold:1,a:.002,vib:5})}
+function dance(q){
+ if(!mus)mus=band();
+ if(!pg){pg={g:ac.createGain(),k:Math.ceil(q.t/PE),t0:ac.currentTime+.05-q.t};pg.g.gain.value=.85;pg.g.connect(ac.destination)}
+ if(Math.abs(ac.currentTime+.05-q.t-pg.t0)>.15)pg.t0=ac.currentTime+.05-q.t;
+ const own=mus.g;mus.g=pg.g;while(pg.k<PCH.length*16&&pg.k*PE<q.t+.2){party1(pg.k,Math.max(ac.currentTime,pg.t0+pg.k*PE));pg.k++}mus.g=own}
 /* called every frame: schedules a fraction of a second ahead, and simply stops while the game is paused */
 function music(){
- if(!ac)return;const on=sm===1&&!paused,file=!!TUNES[tune].file;if(on&&file){record(true);if(mus)mus.g.gain.setTargetAtTime(0,ac.currentTime,.06);return}record(false);if(!on){if(mus)mus.g.gain.setTargetAtTime(0,ac.currentTime,.06);return}
+ if(!ac)return;const on=sm===1&&!paused,file=!!TUNES[tune].file,q=on&&phase==='day'&&D.party;
+ /* the party has its own tune: yours waits, and picks up where it was */
+ if(q&&q.st==='show'){record(false);if(mus)mus.g.gain.setTargetAtTime(0,ac.currentTime,.04);if(ac.state!=='suspended')dance(q);return}
+ if(pg){pg.g.gain.setTargetAtTime(0,ac.currentTime,.05);pg=null}
+ if(on&&file){record(true);if(mus)mus.g.gain.setTargetAtTime(0,ac.currentTime,.06);return}record(false);if(!on){if(mus)mus.g.gain.setTargetAtTime(0,ac.currentTime,.06);return}
  if(ac.state==='suspended')return;if(!mus)mus=band();mus.g.gain.setTargetAtTime(phase==='night'?.5:.85,ac.currentTime,.12);
  const E=30/TUNES[tune].bpm;if(mus.at<ac.currentTime)mus.at=ac.currentTime+.06;while(mus.at<ac.currentTime+.22){play1(mus.pos++,mus.at);mus.at+=E}}
 const SMN=['Sound off','Music on','Sound only'];

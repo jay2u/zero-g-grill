@@ -320,7 +320,8 @@ const mult=()=>1+Math.min(D.run1,STREAK)*.25;
 /* ---------- On the House: three knocks on the replicator cabinet and everyone in the room gets a treat, once a day.
    The shift stands still while it lasts. c is the price a head ---------- */
 const TREATS={nova:{n:'Blue Nova round',c:3},shake:{n:'Milkshakes',c:5},slider:{n:'Sliders',c:6},cake:{n:'Birthday cake',c:9},surprise:{n:'Surprise me',c:2}};
-const BOOT=3.2,GIVE=.45,BEAM=.6,EAT=1.9,BUZZ=30,BOOST=1.25,REPMAX=8;
+/* the show runs in three acts: the lights drop, at ACT the cabinet fires the treats, at DEMO the C64 takes over */
+const BOOT=3.2,SHOW=12,ACT=2.5,DEMO=6.6,GIVE=.45,BEAM=.75,EAT=2.6,BUZZ=30,BOOST=1.25,REPMAX=8;
 function knock(){
  if(phase!=='day'||paused||D.party)return;
  if(D.partied){say('The replicator needs to cool down. Come back tomorrow.',3);snd('knock');return}
@@ -335,16 +336,18 @@ function treat(k){
  S.cash-=c;D.spent+=c;D.partied=1;
  let what=k;if(k==='surprise'){const x=D.r();what=x<.4?pick(D.r,['nova','shake','slider','cake']):x<.7?'gold':pick(D.r,['duck','hat'])}
  q.what=what;q.dud=what==='duck'||what==='hat';q.st='show';q.t=0;
- q.guests=[...D.ppl].sort((a,b)=>a.x-b.x).map((p,i)=>{const w=WHO[p.kind],tip=q.dud?0:w.rich?Math.round(w.b*.25):what==='gold'||D.r()<.35?Math.round(w.b*.2):0;return{p,at:i*GIVE,tip:what==='gold'?tip*2:tip}});
+ q.guests=[...D.ppl].sort((a,b)=>a.x-b.x).map((p,i,all)=>{const w=WHO[p.kind],tip=q.dud?0:w.rich?Math.round(w.b*.25):what==='gold'||D.r()<.35?Math.round(w.b*.2):0;return{p,at:ACT+.4+i*Math.min(GIVE,2.4/all.length),tip:what==='gold'?tip*2:tip}});
  if(what==='cake'){const g=pick(D.r,q.guests);g.crown=1;g.tip+=20}
- q.end=(n-1)*GIVE+BEAM+EAT+1;snd('party');
+ q.end=SHOW;snd('party');
  say({duck:'The replicator misread that. Rubber ducks for everyone.',hat:'Party hats. Just the hats.',gold:'Jackpot! Golden sliders, on the house.'}[what]||`On the house: ${TREATS[what].n.toLowerCase()}!`,5);return true}
+/* a tap cuts the show short. Everyone still gets their treat and their tip */
+function skipShow(){const q=D&&D.party;if(q&&q.st==='show'&&q.t>1){q.t=q.end;q.skip=1}}
 function partyStep(dt){
  const q=D.party;q.t+=dt;
  if(q.st==='boot'){if(q.t>=BOOT)q.st='menu';return}
  if(q.st!=='show')return;
- q.guests.forEach((g,i)=>{if(!g.on&&q.t>=g.at){g.on=1;snd('spark',i/q.guests.length)}
-  if(!g.got&&q.t>=g.at+BEAM){g.got=1;react(g.p,'heart');if(g.tip){S.cash+=g.tip;D.tips+=g.tip;snd('coin')}}});
+ q.guests.forEach((g,i)=>{if(!g.on&&q.t>=g.at){g.on=1;if(!q.skip)snd('spark',i/q.guests.length)}
+  if(!g.got&&q.t>=g.at+BEAM){g.got=1;react(g.p,'heart');if(g.tip){S.cash+=g.tip;D.tips+=g.tip;if(!q.skip)snd('coin')}}});
  if(q.t>=q.end)endParty()}
 function endParty(){
  const q=D.party,was=S.rep;let back=0;
@@ -414,5 +417,5 @@ function endDay(){
 }
 /* ---------- sound ---------- */
 let ac,mute=true;
-function snd(n,v0=0){if(mute)return;try{ac=ac||new AudioContext();const t=ac.currentTime,b=(f,d,w,u,v=.06,to=f)=>{const o=ac.createOscillator(),a=ac.createGain();o.type=w;o.frequency.setValueAtTime(f,t+u);o.frequency.linearRampToValueAtTime(to,t+u+d);a.gain.setValueAtTime(v,t+u);a.gain.exponentialRampToValueAtTime(.0005,t+u+d);o.connect(a).connect(ac.destination);o.start(t+u);o.stop(t+u+d)};
+function snd(n,v0=0){if(mute||n==='party'&&typeof sm==='number'&&sm===1)return;try{ac=ac||new AudioContext();const t=ac.currentTime,b=(f,d,w,u,v=.06,to=f)=>{const o=ac.createOscillator(),a=ac.createGain();o.type=w;o.frequency.setValueAtTime(f,t+u);o.frequency.linearRampToValueAtTime(to,t+u+d);a.gain.setValueAtTime(v,t+u);a.gain.exponentialRampToValueAtTime(.0005,t+u+d);o.connect(a).connect(ac.destination);o.start(t+u);o.stop(t+u+d)};
  ({knock(){b(170,.09,'sine',0,.22,70);b(900,.03,'triangle',0,.04)},load(){for(let i=0;i<44;i++)b(Math.random()<.5?1100:2200,.03,'square',.9+i*.05,.012)},party(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>b(f,i>5?.4:.1,'square',i*.11,.03))},coin(){b(880,.08,'square',0,.03);b(1320,.16,'square',.07,.03)},plop(){b(420,.09,'sine',0,.14,170)},peel(){b(200,.12,'sawtooth',0,.03,520)},take(){b(640,.04,'triangle',0,.07)},ok(){b(523,.1,'triangle',0);b(784,.16,'triangle',.1)},bad(){b(220,.22,'square',0,.03,130)},fizz(){for(let i=0;i<9;i++)b(3200+Math.random()*2600,.04,'triangle',i*.07,.01);b(260,2,'sine',0,.035,620)},clink(){b(2350,.09,'triangle',0,.05);b(3120,.07,'sine',.03,.03)},plates(){for(let i=0;i<3;i++)b(1900+i*260,.09,'triangle',i*.07,.05)},slosh(){for(let i=0;i<7;i++)b(300+Math.random()*260,.13,'sine',i*.09,.05,180+Math.random()*120)},full(){b(990,.12,'sine',0,.05);b(1320,.16,'sine',.08,.04)},ice(){b(2100,.06,'triangle',0,.09);b(2700,.05,'triangle',.06,.07)},hum(){b(70,4.2,'sine',0,.07,210);b(105,4.2,'triangle',0,.025,318)},spark(){const q=[523,587,698,784,932,1047,1175,1397,1568,1865],k=Math.min(9,Math.floor(v0*7+Math.random()*3));b(q[k],.34,'sine',0,.035,q[k]*1.01);b(q[k]*2.01,.22,'sine',.05,.016)},done(){b(784,.5,'sine',0,.06);b(1175,.6,'sine',.07,.05);b(1568,.9,'sine',.15,.045);b(3136,.5,'sine',.2,.012)},door(){b(150,.12,'triangle',0,.12,90);b(1250,.05,'square',.02,.012)},oven(){b(1319,.5,'sine',0,.07);b(1760,.8,'sine',.16,.06)},ding(){b(1760,.18,'triangle',0,.05)},warn(){b(880,.09,'square',0,.025);b(880,.09,'square',.14,.025)},sizzle(){for(let i=0;i<5;i++)b(2600+Math.random()*1800,.05,'sawtooth',i*.05,.012)},bell(){b(1480,.4,'triangle',0,.05)}})[n]()}catch{}}
