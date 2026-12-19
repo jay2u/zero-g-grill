@@ -2,6 +2,10 @@
 
 Ideas for Zero-G Grill that are picked, liked or only suggested. Everything that is built is in [DESIGN.md](DESIGN.md).
 
+## Next, once JW has vetted the new sauces and The Big Mess
+
+- Show The Big Mess, not The Regular, as the drifting burger on the new-game screen. The Menu tab keeps showing the burger being edited. Agreed with JW on 19 December 2026.
+
 ## Built on 18 December 2026
 
 A longer shift with a lunch rush, a fairer start, the "Who you feed" overview with price limits, and off-menu requests. Then the station loadout with its forecast line, and three more species with a changing line-up and an easy-going switch, then the milkshake mixer and a warming tray for patties. See DESIGN.md.

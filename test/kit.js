@@ -13,5 +13,5 @@ await p.evaluate(()=>{T.S.fp=2;T.preset();T.openDay()});
 const step=s=>p.evaluate(s=>{for(let i=0;i<s*30;i++){T.fit();T.tick(1/30)}},s);
 await step(8);await p.evaluate(()=>{T.lay1(0);T.lay1(1);T.basket1(0);T.tap1(0);if(T.D.plates){T.D.plates.dirty=2;T.D.plates.clean=1}});await step(4.3);await p.evaluate(()=>{T.flip(0);T.lay1(2)});await step(3);await p.evaluate(()=>{T.basket1(0);T.basket1(1);T.wash1();if(T.D.plates)T.D.plates.dirty=2});
 await step(2);await p.evaluate(()=>{const t=T.live1()[0];T.D.run1=4;if(t){t.fr={s:['mayo','ketchup'],n:0,got:[]};T.side(t,'fries');T.side(t,'fries');T.side(t,'mayo');const i=T.wants(t);if(i==='patty')T.put1(t,'patty',2);else T.put1(t,i);const j=T.wants(t);if(j!=='patty')T.put1(t,j);t.dr={k:'cola',ice:true,cup:null,gi:0};T.drink(t,'cola')}T.tap1(1)});await step(1);await R('cook');
-await p.evaluate(()=>{T.S.gear.belt=1;T.ui()});await step(9);await p.evaluate(()=>{for(const t of T.live1()){if(!t.fr)t.fr={s:['peanut'],n:1,got:[]};if(!t.dr){t.dr={k:'nova',ice:false,cup:null,gi:0}}}});await step(.3);await R('two');
+await p.evaluate(()=>{T.S.gear.belt=1;T.ui()});await step(9);await p.evaluate(()=>{for(const t of T.live1()){if(!t.fr)t.fr={s:['pmayo'],n:1,got:[]};if(!t.dr){t.dr={k:'nova',ice:false,cup:null,gi:0}}}});await step(.3);await R('two');
 await p.close()}await b.close()})()

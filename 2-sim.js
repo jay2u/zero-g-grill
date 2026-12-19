@@ -14,7 +14,9 @@ const ING={
  cheese:{n:'Cheese',c:2,d:1,h:2,t:'Melts politely.'},
  lettuce:{n:'Lettuce',c:1,d:1,h:4,t:'Grown in the shower.'},
  tomato:{n:'Tomato',c:1,d:1,h:4,t:'Round in all gravities.'},
- sauce:{n:'Sauce',c:1,d:1,h:2,t:'Red. That is the recipe.'},
+ sauce:{n:'Red Shift',c:1,d:1,h:2,t:'Red. That is the recipe.'},
+ house:{n:'House sauce',c:2,d:1,h:2,t:'The recipe is classified. There are bits in it.'},
+ mustard:{n:'Mustard',c:1,d:1,h:2,t:'Yellow, and proud of it.'},
  onion:{n:'Onion',c:1,d:1,h:3,t:'Makes robots cry.'},
  pickle:{n:'Pickle',c:1,d:3,h:3,t:'Expiry date: yes.'},
  bacon:{n:'Bacon',c:2,d:5,h:3,t:'From a pig, allegedly.'},
@@ -22,26 +24,26 @@ const ING={
  /* st: only sold at that station */
  frost:{n:'Frost cap',c:2,d:1,h:5,st:1,t:'A mushroom. Bites back, coldly.'},
  truffle:{n:'Moon truffle',c:3,d:1,h:4,st:2,t:'Tastes of dust and money.'}
-},IDS=Object.keys(ING),BINS=[...IDS,'top'],H={...Object.fromEntries(IDS.map(i=>[i,ING[i].h])),bun:8,top:16},BUNC=1;
+},IDS=Object.keys(ING),BINS=[...IDS,'top'],H={...Object.fromEntries(IDS.map(i=>[i,ING[i].h])),bun:8,top:16,mid:6},BUNC=1;
 for(let i=0;i<5;i++)H['patty'+i]=H.patty;
-const SAUCE={mayo:{n:'Mayo'},ketchup:{n:'Ketchup'},peanut:{n:'Peanut'}},SAUCES=Object.keys(SAUCE);
+const SAUCE={mayo:{n:'Mayo'},ketchup:{n:'Ketchup'},pmayo:{n:'Pickle mayo'}},SAUCES=Object.keys(SAUCE);
 const DRINK={lemonade:{n:'Lemonade',c:'#ffe24a'},cola:{n:'Cola',c:'#5c2412'},orange:{n:'Orange',c:'#ff8a1c'},nova:{n:'Blue Nova',c:'#3f86ff'}},DRINKS=Object.keys(DRINK);
 /* milkshake flavours. 'local' is the station's own, so it has one entry per station */
 const TUB={vanilla:{n:'Vanilla',c:'#fff0b8'},choc:{n:'Chocolate',c:'#8a4a22'},berry:{n:'Starberry',c:'#ff6f9f'},local0:{n:'Rust fudge',c:'#d88a2a'},local1:{n:'Glacier mint',c:'#8fe8c8'},local2:{n:'Gold ripple',c:'#ffd23f'}},FLAVS=['vanilla','choc','berry','local'];
 const EXTRA={icecream:'Ice cream',fries:'Fries',potato:'Frozen fries',cup:'Cups',ice:'Ice',pie:'Frozen pies'},PIES=['Apple pie','Frostberry pie','Gold-dust pie'];
-const NAME=i=>i==='slice'?PIES[S.st]:i==='top'?'Top bun':i==='bun'?'Bun':EXTRA[i]||(SAUCE[i]||DRINK[i]||TUB[i]||i==='local'&&TUB[i+S.st]||ING[i]).n;
+const NAME=i=>i==='mid'?'Mid bun':i==='slice'?PIES[S.st]:i==='top'?'Top bun':i==='bun'?'Bun':EXTRA[i]||(SAUCE[i]||DRINK[i]||TUB[i]||i==='local'&&TUB[i+S.st]||ING[i]).n;
 /* w: taste per ingredient, b: budget, i: how many layers they like */
 const WHO={
- Hauler:{w:{patty:.4,cheese:.2,tomato:.05,sauce:.1,onion:.1,pickle:.05,bacon:.35,jelly:-.3,truffle:.1},b:16,i:5,pat:62,sp:34,dn:2,fr:.75,tag:'Wants meat, and then more meat.'},
- Gloop:{w:{sauce:.35,jelly:.45,tomato:.25,cheese:.1,lettuce:-.05,patty:.05,onion:-.2,bacon:-.2,frost:.25},b:14,i:4,pat:70,sp:24,dn:1,fr:.4,tag:'Likes anything wetter than itself.'},
- Quill:{w:{lettuce:.35,tomato:.2,pickle:.25,onion:.15,cheese:.1,patty:-.3,bacon:-.4,jelly:.1,frost:.15,truffle:.3},b:15,i:4,pat:56,sp:34,dn:2,fr:.5,tag:'Strictly greens. Keeps receipts.'},
- Zib:{w:{cheese:.35,sauce:.25,patty:.2,pickle:-.25,onion:-.35,lettuce:-.15,bacon:.15,jelly:.3,frost:-.1,truffle:-.2},b:11,i:3,pat:52,sp:38,dn:3,fr:.85,tag:'Small eater, small pocket money.'},
- Unit:{w:{onion:.3,pickle:.3,bacon:.3,patty:.1,sauce:-.3,tomato:-.05,lettuce:.15,jelly:-.2,frost:.2,truffle:.05},b:17,i:5,pat:80,sp:30,dn:3,fr:.35,tag:'Eats for the crunch. Has no stomach.'},
- Flurf:{w:{patty:.3,frost:.4,bacon:.25,cheese:.2,sauce:.1,lettuce:-.25,tomato:-.1,jelly:-.2,onion:.05},b:18,i:5,pat:75,sp:26,dn:1,fr:.6,tag:'Two metres of fur. Prefers it barely cooked.'},
- Vant:{w:{lettuce:.35,tomato:.3,cheese:.12,pickle:.1,onion:.05,sauce:.05,jelly:-.15,bacon:-.15,truffle:.15,frost:.1},b:24,i:6,pat:58,sp:24,dn:2,fr:.3,rich:1,tag:'Three metres of crystal and protocol. Likes it tall.'},
- Morrow:{w:{onion:.35,tomato:.3,cheese:.12,pickle:.12,patty:.08,lettuce:.05,jelly:-.2,sauce:-.05,frost:.1,truffle:.1},b:22,i:4,pat:95,sp:14,dn:3,fr:.25,rich:1,full:1,tag:'Older than the station. Pays for perfect, and only perfect.'},
- Skrit:{w:{pickle:.4,onion:.35,patty:.1,bacon:.1,cheese:.05,sauce:-.2,jelly:-.25,lettuce:-.1,tomato:-.05,frost:.05},b:13,i:3,pat:36,sp:44,dn:2,fr:.7,tag:'Six legs, no patience. Smells faintly of ore.'},
- Drift:{w:{truffle:.45,jelly:.3,tomato:.15,lettuce:.1,cheese:.15,sauce:.1,pickle:-.1,onion:-.3,patty:-.05},b:20,i:4,pat:60,sp:28,dn:1,fr:.35,tag:'Floats in, judges everything.'}
+ Hauler:{w:{house:.2,mustard:.1,patty:.4,cheese:.2,tomato:.05,sauce:.1,onion:.1,pickle:.05,bacon:.35,jelly:-.3,truffle:.1},b:16,i:5,pat:62,sp:34,dn:2,fr:.75,tag:'Wants meat, and then more meat.'},
+ Gloop:{w:{house:.3,mustard:-.1,sauce:.35,jelly:.45,tomato:.25,cheese:.1,lettuce:-.05,patty:.05,onion:-.2,bacon:-.2,frost:.25},b:14,i:4,pat:70,sp:24,dn:1,fr:.4,tag:'Likes anything wetter than itself.'},
+ Quill:{w:{house:.05,mustard:.05,lettuce:.35,tomato:.2,pickle:.25,onion:.15,cheese:.1,patty:-.3,bacon:-.4,jelly:.1,frost:.15,truffle:.3},b:15,i:4,pat:56,sp:34,dn:2,fr:.5,tag:'Strictly greens. Keeps receipts.'},
+ Zib:{w:{house:.2,mustard:-.2,cheese:.35,sauce:.25,patty:.2,pickle:-.25,onion:-.35,lettuce:-.15,bacon:.15,jelly:.3,frost:-.1,truffle:-.2},b:11,i:3,pat:52,sp:38,dn:3,fr:.85,tag:'Small eater, small pocket money.'},
+ Unit:{w:{house:-.15,mustard:.3,onion:.3,pickle:.3,bacon:.3,patty:.1,sauce:-.3,tomato:-.05,lettuce:.15,jelly:-.2,frost:.2,truffle:.05},b:17,i:5,pat:80,sp:30,dn:3,fr:.35,tag:'Eats for the crunch. Has no stomach.'},
+ Flurf:{w:{house:.15,mustard:.05,patty:.3,frost:.4,bacon:.25,cheese:.2,sauce:.1,lettuce:-.25,tomato:-.1,jelly:-.2,onion:.05},b:18,i:5,pat:75,sp:26,dn:1,fr:.6,tag:'Two metres of fur. Prefers it barely cooked.'},
+ Vant:{w:{house:.1,mustard:.1,lettuce:.35,tomato:.3,cheese:.12,pickle:.1,onion:.05,sauce:.05,jelly:-.15,bacon:-.15,truffle:.15,frost:.1},b:24,i:6,pat:58,sp:24,dn:2,fr:.3,rich:1,tag:'Three metres of crystal and protocol. Likes it tall.'},
+ Morrow:{w:{house:.05,mustard:.1,onion:.35,tomato:.3,cheese:.12,pickle:.12,patty:.08,lettuce:.05,jelly:-.2,sauce:-.05,frost:.1,truffle:.1},b:22,i:4,pat:95,sp:14,dn:3,fr:.25,rich:1,full:1,tag:'Older than the station. Pays for perfect, and only perfect.'},
+ Skrit:{w:{house:-.05,mustard:.3,pickle:.4,onion:.35,patty:.1,bacon:.1,cheese:.05,sauce:-.2,jelly:-.25,lettuce:-.1,tomato:-.05,frost:.05},b:13,i:3,pat:36,sp:44,dn:2,fr:.7,tag:'Six legs, no patience. Smells faintly of ore.'},
+ Drift:{w:{house:.1,mustard:-.1,truffle:.45,jelly:.3,tomato:.15,lettuce:.1,cheese:.15,sauce:.1,pickle:-.1,onion:-.3,patty:-.05},b:20,i:4,pat:60,sp:28,dn:1,fr:.35,tag:'Floats in, judges everything.'}
 },SP=Object.keys(WHO),NEWSP=['Vant','Morrow','Skrit'];
 const CR=(n,h,g,q,z,u)=>({n,h:[h,g,q,z,u]});
 /* the stations: five species each, their crowds, and a quirk */
@@ -65,13 +67,15 @@ const up=(l,a,b)=>l.some((x,i)=>x===a&&l[i+1]===b),by=(l,a,b)=>up(l,a,b)||up(l,b
 const COMBO=[
  {id:'melt',n:'Proper melt',t:'cheese right on the patty',v:.12,hot:1,f:l=>up(l,'patty','cheese')},
  {id:'juicy',n:'Juicy',t:'sauce right on the patty',v:.08,hot:1,f:l=>up(l,'patty','sauce')},
+ {id:'stack',n:'Special stack',t:'house sauce touching lettuce',v:.1,f:l=>by(l,'house','lettuce')},
+ {id:'deli',n:'Deli bite',t:'mustard touching pickle',v:.1,f:l=>by(l,'mustard','pickle')},
  {id:'fresh',n:'Garden fresh',t:'lettuce touching tomato',v:.08,f:l=>by(l,'lettuce','tomato')},
  {id:'crunch',n:'Big crunch',t:'onion touching pickle',v:.1,f:l=>by(l,'onion','pickle')},
  {id:'smoky',n:'Smoky melt',t:'bacon touching cheese',v:.1,hot:1,f:l=>by(l,'bacon','cheese')},
  {id:'thaw',n:'Slow thaw',t:'frost cap right on the patty',v:.1,hot:1,st:1,f:l=>up(l,'patty','frost')},
  {id:'rich',n:'High roller',t:'moon truffle touching cheese',v:.12,st:2,f:l=>by(l,'truffle','cheese')},
  {id:'sweet',n:'Sweet and sour',t:'glow jelly touching pickle',v:.12,f:l=>by(l,'jelly','pickle')},
- {id:'soggy',n:'Soggy bun',t:'something wet right on the bottom bun',v:-.12,f:l=>['sauce','tomato','jelly'].includes(l[0])},
+ {id:'soggy',n:'Soggy bun',t:'something wet right on the bottom bun',v:-.12,f:l=>['sauce','house','mustard','tomato','jelly'].includes(l[0])},
  {id:'wilt',n:'Wilted lettuce',t:'a hot patty on the lettuce',v:-.08,f:l=>up(l,'lettuce','patty')},
  {id:'boil',n:'Boiling jelly',t:'glow jelly touching the patty',v:-.1,f:l=>by(l,'jelly','patty')}
 ];
@@ -81,7 +85,7 @@ const has=(l,...a)=>a.some(i=>l.includes(i));
 /* regulars: serve their wish perfectly twice and they do you a favour */
 const REG=[
  {id:'rosa',n:'Big Rosalind',k:'Hauler',v:.1,w:'Meat, and nothing that ever grew in soil.',ok:l=>has(l,'patty','bacon')&&!has(l,'lettuce','tomato','onion','pickle'),s:['“Forty years hauling ore. First lunch that didn’t taste of it.”','“I told my supplier about you. He owes me for the incident.”'],r:'Patties now cost 1 cr less.'},
- {id:'blup',n:'Blup',k:'Gloop',v:.5,w:'Sauce touching tomato or jelly. Wet on wet.',ok:l=>by(l,'sauce','tomato')||by(l,'sauce','jelly'),s:['“Blup.” You sense this was a long and moving story.','“Blup blup.” It leaves some of itself behind. People find it soothing.'],r:'Queues stay patient a quarter longer.'},
+ {id:'blup',n:'Blup',k:'Gloop',v:.5,w:'Any sauce touching tomato or jelly. Wet on wet.',ok:l=>['sauce','house','mustard'].some(x=>by(l,x,'tomato')||by(l,x,'jelly')),s:['“Blup.” You sense this was a long and moving story.','“Blup blup.” It leaves some of itself behind. People find it soothing.'],r:'Queues stay patient a quarter longer.'},
  {id:'thrace',n:'Inspector Thrace',k:'Quill',v:.9,w:'Exactly four layers. No meat.',ok:l=>l.length===4&&!has(l,'patty','bacon'),s:['“I shall note the bucket as decorative.”','“I have misfiled your rent assessment. Do not thank me. Ever.”'],r:'Docking rent drops by 30%.'},
  {id:'pim',n:'Pim',k:'Zib',v:.4,w:'Three layers at most, with cheese on top.',ok:l=>l.length<=3&&l[l.length-1]==='cheese',s:['“I paid with my own money. It was mum’s, but I was holding it.”','“I gave a talk about you in class. I got a six.”'],r:'More visitors, most of them short.'},
  {id:'toast',n:'TOAST-4',k:'Unit',v:.1,w:'The same from top to bottom as from bottom to top. Three layers or more.',ok:l=>l.length>2&&l.every((x,i)=>x===l[l.length-1-i]),s:['“SYMMETRY DETECTED. EMOTION DETECTED. INVESTIGATING.”','“I HAVE SPOKEN TO YOUR BELT. IT WILL BEHAVE.”'],r:'The belt gives you 12% more time.'},
@@ -116,6 +120,19 @@ const travel=()=>Math.max(20,PACE[S.pace].s*(1-.012*Math.min(S.day-1,15)))*(S.ge
 let S,D=null,phase='plan',basket={},paused=false;
 /* the loadout: S.has is what exists in this game, S.grill and friends what is on the counter today. You pick three each morning.
    Leaving one out costs something: no sales, disposable plates, or ready-made patties that sell for less */
+/* The Big Mess, JW's signature: a fifth menu slot with a locked recipe. It has its own fame, so about one customer
+   in ten asks for it whatever they like, more when it's cheap and fewer when it's dear. 'mid' is a bun used in the middle */
+const TRIPLE=['patty','house','lettuce'],BIGL=[...TRIPLE,'mid',...TRIPLE,'mid',...TRIPLE],BIGSHARE=.1,DRUMT=.35,BIGSLOW=2,BIGP=60,BIGCR=40;
+let bigView=0;
+const heroB=()=>bigView&&S.big?bigB():S.menu[sel]||S.menu[0];
+const bigOn=()=>!!(S.big&&S.big.on),bigB=()=>({n:'The Big Mess',l:[...BIGL],p:S.big.p,big:1}),bigOdds=()=>bigOn()?clamp(BIGSHARE*(1-(S.big.p-BIGP)/40),0,.14):0;
+/* the top bun bin is a drum with middle buns on its other side */
+const face=()=>bigOn()&&D.drum?'mid':'top',drumP=()=>clamp((D.t-(D.drumAt??-9))/DRUMT,0,1),drumShown=()=>!bigOn()?'top':drumP()<.5?(D.drum?'top':'mid'):face();
+function roll(to=D.drum?0:1){if(!bigOn()||!D||+!!D.drum===to)return;D.drum=to;D.drumAt=D.t;snd('peel')}
+/* on a phone there is no lever: the bin shows the bun the leading burger needs next, and a bun dropped on any burger
+   turns into the one that burger is waiting for. 4-ui.js decides what counts as a phone */
+let autoDrum=false;
+const isBun=i=>i==='top'||i==='mid',autoRoll=()=>{if(!autoDrum||!bigOn())return;const t=live1().find(t=>isBun(wants(t)));roll(t&&wants(t)==='mid'?1:0)}
 const STA=['grill','fries','drinks','plates','oven','shake'],SLOTS=3,READY=.25;
 const bare=k=>S.has[k]&&!S[k],picked=()=>STA.filter(k=>S[k]).length,trim=s=>{let n=0;for(const k of STA)if(s[k]&&++n>SLOTS)s[k]=false;return s};
 /* three sockets on the counter. S.grill and friends say what is plugged in; S.sock only remembers which socket each one sits in */
@@ -125,10 +142,10 @@ function pickStation(k,at){if(!S.has[k])return false;const s=sockets(),from=s.in
  if(at===undefined)at=from<0?s.indexOf(null):null;
  if(at===null){if(from<0)return false;s[from]=null;off(k)}else{const old=s[at];if(at<0||old===k)return false;if(from>=0)s[from]=old;else{if(old)off(old);S[k]=true}s[at]=k}
  S.sock=s;return true}
-const fresh=(grill=true,fries=true,drinks=true,plates=true,st=0,oven=true,shake=true)=>({v:1,begun:0,st,grill,fries,drinks,plates,oven,shake,has:{grill,fries,drinks,plates,oven,shake},fp:5,dp:4,pp:6,mp:8,seed:Math.floor(Math.random()*1e6),day:1,cash:120,rep:50,pace:1,gear:{},perk:{},reg:{},rot:1,easy:false,port:[...STN[st].sp],seen:[...STN[st].sp],tired:{},found:{},bestRun:0,earned:0,endless:0,
+const fresh=(grill=true,fries=true,drinks=true,plates=true,st=0,oven=true,shake=true)=>({v:1,begun:0,st,grill,fries,drinks,plates,oven,shake,has:{grill,fries,drinks,plates,oven,shake},fp:5,dp:4,pp:6,mp:8,seed:Math.floor(Math.random()*1e6),day:1,cash:120,rep:50,pace:1,gear:{},perk:{},reg:{},rot:1,easy:false,port:[...STN[st].sp],seen:[...STN[st].sp],big:{p:60,on:1},tired:{},found:{},bestRun:0,earned:0,endless:0,
  stock:{bun:0,potato:0,cup:0,pie:0,icecream:0,...Object.fromEntries(IDS.map(i=>[i,0]))},hist:[],
  /* something for every species from the first day: three meat burgers, one of them cheap for Zibs, and one for the greens lovers */
- menu:[{n:'The Regular',l:['patty','cheese','onion','lettuce'],p:16},{n:'Garden Variety',l:['lettuce','tomato','cheese','sauce'],p:14},{n:'Cheese Rocket',l:['patty','cheese','sauce'],p:13},{n:'Red Giant',l:['patty','tomato','sauce'],p:14}]});
+ menu:[{n:'The Regular',l:['lettuce','patty','house','cheese','onion'],p:17},{n:'Garden Variety',l:['lettuce','tomato','cheese','sauce'],p:14},{n:'Cheese Rocket',l:['patty','cheese','sauce'],p:13},{n:'Red Giant',l:['patty','tomato','sauce'],p:14}]});
 /* games saved before grills, fries and stations existed keep the ones they had, three at a time */
 const fill=s=>{const f=fresh(false,false,false,false,0,false,false),o={...f,...s,stock:{...f.stock,...s.stock}};if(!STN[o.st])o.st=0;if(s.begun===undefined)o.begun=o.old=1;if(s.drinks===undefined){o.nod=1;if(!o.begun)o.drinks=true}if(s.plates===undefined){o.nop=1;if(!o.begun)o.plates=true}if(s.oven===undefined){o.noo=1;if(!o.begun)o.oven=true}
  /* a game from before the sockets gets them now, with its first three stations plugged in */
@@ -137,7 +154,7 @@ const fill=s=>{const f=fresh(false,false,false,false,0,false,false),o={...f,...s
  if(s.shake===undefined){o.shake=!o.begun;o.has={...o.has,shake:true}}delete o.free;if(o.begun)trim(o);return o};
 const KEY='zero-g-grill-1',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===1?fill(s):null}catch{return null}};
 const best=n=>{try{const K=KEY+'-best'+(S.st||'')+(S.easy?'e':''),b=+localStorage.getItem(K)||0;if(n>b)localStorage.setItem(K,n);return Math.max(b,n)}catch{return n}};
-const open4=d=>IDS.filter(i=>ING[i].d<=d&&local(ING[i])),price=i=>i==='bun'||i==='potato'||i==='cup'||i==='icecream'?1:i==='pie'?3:ING[i].c-(i==='patty'&&S.perk.rosa?1:0);
+const open4=d=>IDS.filter(i=>ING[i].d<=d&&local(ING[i])),price=i=>i==='bun'||i==='mid'||i==='potato'||i==='cup'||i==='icecream'?1:i==='pie'?3:ING[i].c-(i==='patty'&&S.perk.rosa?1:0);
 const cost=()=>Object.keys(basket).reduce((a,k)=>a+basket[k]*price(k),0),have=k=>S.stock[k]+(basket[k]||0);
 const made=b=>BUNC+b.l.reduce((a,i)=>a+price(i),0);
 const CROWD2=[{n:'Vant embassy reception',w:{Vant:6}},{n:'Morrow collectors’ convention',w:{Morrow:6}},{n:'Skrit miners off shift',w:{Skrit:6}}];
@@ -174,12 +191,12 @@ const regOf=d=>{if(d<2)return null;const l=REG.filter(q=>port().includes(q.k)&&!
 function forecast(){
  const c=crowdOf(S.day).w,tot=Object.values(c).reduce((a,b)=>a+b),n=DUR*.9/gap(),f=S.menu.map(()=>0);let buy=0;
  for(const sp in c)for(let i=0;i<9;i++){const k=.86+i*.035,v=S.menu.map(b=>b.l.length?worth(sp,b,k)-b.p:-1),m=Math.max(...v);if(m>=0){const q=n*c[sp]/tot/9;f[v.indexOf(m)]+=q;buy+=q}}
- let fr=0,dr=0,pi=0,sh=0;for(const sp in c){const d=drinkOdds(sp),m=shakeOdds(sp);pi+=pieOdds(sp)*c[sp]/tot;fr+=friesOdds(sp)*c[sp]/tot;dr+=d*(1-m/2)*c[sp]/tot;sh+=m*(1-d/2)*c[sp]/tot}return{sh:Math.round(buy*sh),pi:Math.round(buy*pi),dr:Math.round(buy*dr),n:Math.round(n),buy:Math.round(buy),f,fr:Math.round(buy*fr)};
+ let fr=0,dr=0,pi=0,sh=0;for(const sp in c){const d=drinkOdds(sp),m=shakeOdds(sp);pi+=pieOdds(sp)*c[sp]/tot;fr+=friesOdds(sp)*c[sp]/tot;dr+=d*(1-m/2)*c[sp]/tot;sh+=m*(1-d/2)*c[sp]/tot}const big=buy*bigOdds();for(let k=0;k<f.length;k++)f[k]*=1-bigOdds();return{big,sh:Math.round(buy*sh),pi:Math.round(buy*pi),dr:Math.round(buy*dr),n:Math.round(n),buy:Math.round(buy),f,fr:Math.round(buy*fr)};
 }
 /* what to stock for: today's demand, held down to what the kitchen managed yesterday. Stocking for everyone who'd like to eat
    filled the bins with food that spoiled, and lost slow players their money */
 const toStock=buy=>Math.min(buy,S.last===undefined?S.day>1?buy:8:S.last+2);
-function need(){const q={bun:0};if(S.fries)q.potato=0;if(S.drinks||S.shake)q.cup=0;if(S.shake)q.icecream=0;if(S.oven)q.pie=0;for(const i of IDS)q[i]=0;const F=forecast(),h=F.buy?toStock(F.buy)/F.buy:0;S.menu.forEach((b,k)=>{const n=F.f[k]*h*1.1;q.bun+=n;for(const i of b.l)q[i]+=n});if(S.fries)q.potato=Math.ceil(F.fr*h*1.2)*2+2;if(S.drinks||S.shake)q.cup=Math.ceil((F.dr+F.sh)*h*1.2)+2;if(S.shake)q.icecream=Math.ceil(F.sh*h*1.2)*2+2;if(S.oven)q.pie=Math.ceil(F.pi*h*1.2/SLICES)+1;for(const k in q)q[k]=Math.ceil(q[k]);return q}
+function need(){const q={bun:0};if(S.fries)q.potato=0;if(S.drinks||S.shake)q.cup=0;if(S.shake)q.icecream=0;if(S.oven)q.pie=0;for(const i of IDS)q[i]=0;const F=forecast(),h=F.buy?toStock(F.buy)/F.buy:0;S.menu.forEach((b,k)=>{const n=F.f[k]*h*1.1;q.bun+=n;for(const i of b.l)q[i]+=n});if(F.big){const n=F.big*h*1.1+1;/* one spare set: it's three patties at a time */q.bun+=n;for(const i of BIGL)q[i==='mid'?'bun':i]+=n}if(S.fries)q.potato=Math.ceil(F.fr*h*1.2)*2+2;if(S.drinks||S.shake)q.cup=Math.ceil((F.dr+F.sh)*h*1.2)+2;if(S.shake)q.icecream=Math.ceil(F.sh*h*1.2)*2+2;if(S.oven)q.pie=Math.ceil(F.pi*h*1.2/SLICES)+1;for(const k in q)q[k]=Math.ceil(q[k]);return q}
 
 function openDay(){
  const spent=cost();S.cash-=spent;for(const k in basket)S.stock[k]+=basket[k];basket={};
@@ -191,7 +208,7 @@ const DOOR=[-84,22],QX=i=>[-16-i*18,9],PX=i=>[8+i*19,9];
 const blame=k=>D.why[k]=(D.why[k]||0)+1,say=(t,s=4)=>{D.msg=t;D.msgT=s},react=(p,m)=>{p.mood=m;p.mt=2.4};
 const pattiesOut=()=>[...D.grill,...D.hold].filter(q=>q&&done(q)<4).length;
 /* why somebody walked out, and what they say about it. Checked in order: what would have changed their mind */
-const short=b=>{const q={bun:1};for(const i of b.l)q[i]=(q[i]||0)+1;for(const t of D.trays)if(!t.fly){for(const i of t.ord)if(i!=='top'&&q[i]!==undefined)q[i]+=1;for(const i of t.lay)if(q[i]!==undefined&&t.ord.includes(i))q[i]-=1}return Object.keys(q).find(i=>S.stock[i]+(i==='patty'?pattiesOut():0)+(making(i)?REPN:0)<q[i])};
+const short=b=>{const q={bun:1};for(const i of b.l){const j=i==='mid'?'bun':i;q[j]=(q[j]||0)+1}for(const t of D.trays)if(!t.fly){for(const i of t.ord)if(i!=='top'&&q[i]!==undefined)q[i]+=1;for(const i of t.lay)if(q[i]!==undefined&&t.ord.includes(i))q[i]-=1}return Object.keys(q).find(i=>S.stock[i]+(i==='patty'?pattiesOut():0)+(making(i)?REPN:0)<q[i])};
 /* off-menu requests: someone who finds nothing they like may ask for their own burger, built from what they like and what's in stock */
 function wishOf(p){const w=WHO[p.kind].w,a=open4(S.day).filter(i=>w[i]>0&&S.stock[i]>0).sort((x,y)=>w[y]-w[x]),n=clamp(WHO[p.kind].i,2,4);if(a.length<2||S.stock.bun<1)return null;
  const l=a.slice(0,n);while(l.length<n&&S.stock[a[0]]>1)l.push(a[0]);l.sort((x,y)=>(y==='patty')-(x==='patty'));const c=1+l.reduce((s,i)=>s+price(i),0),b={n:`${p.kind}’s special`,l,p:0};b.p=Math.round(worth(p.kind,b,p.k,1)*.92);return b.p>=c+2?b:null}
@@ -201,7 +218,7 @@ function whyNot(p){const m=S.menu.filter(b=>b.l.length),ok=(b,k=p.k,f)=>worth(p.
  b=m.find(b=>inStock(b)&&ok(b,p.k,1));if(b)return['Bored of the menu',`${who(p)}: “The ${b.n} again? Had it yesterday.”`];
  b=m.filter(b=>inStock(b)&&appeal(p.kind,b.l)>=.4).sort((a,c)=>worth(p.kind,c,p.k)-c.p-(worth(p.kind,a,p.k)-a.p))[0];if(b)return['Too expensive',`${who(p)}: “${b.p} cr for the ${b.n}? I’ll pass.”`];
  return['Nothing they like',`${who(p)}: “Nothing here for a ${p.kind}.”`]}
-const inStock=b=>{const q={bun:1};for(const i of b.l)q[i]=(q[i]||0)+1;for(const t of D.trays)if(!t.fly){for(const i of t.ord)if(i!=='top'&&q[i]!==undefined)q[i]+=1;for(const i of t.lay)if(q[i]!==undefined&&t.ord.includes(i))q[i]-=1}return Object.keys(q).every(i=>S.stock[i]+(i==='patty'?pattiesOut():0)+(making(i)?REPN:0)>=q[i])};
+const inStock=b=>{const q={bun:1};for(const i of b.l){const j=i==='mid'?'bun':i;q[j]=(q[j]||0)+1}for(const t of D.trays)if(!t.fly){for(const i of t.ord)if(i!=='top'&&q[i]!==undefined)q[i]+=1;for(const i of t.lay)if(q[i]!==undefined&&t.ord.includes(i))q[i]-=1}return Object.keys(q).every(i=>S.stock[i]+(i==='patty'?pattiesOut():0)+(making(i)?REPN:0)>=q[i])};
 function choose(p){let m=-1,w=-1;if(p.reg){S.menu.forEach((b,k)=>{if(b.l.length&&p.reg.ok(b.l,b.p)&&inStock(b)){const v=worth(p.kind,b,1);if(v>m){m=v;w=k}}});return w}S.menu.forEach((b,k)=>{if(!b.l.length||!inStock(b))return;const v=worth(p.kind,b,p.k)-b.p;if(v>m&&v>=0){m=v;w=k}});return w}
 /* what goes next to the burger, decided in the queue so the order screen can tell. Two extras at most, for everyone's sake */
 function extras(p){const w={};if(S.day<2&&p.id<2)return w;
@@ -213,9 +230,10 @@ function spawn(reg,ret){
  const r=D.r,w=D.w.w;let n=r()*Object.values(w).reduce((a,b)=>a+b),kind=port()[0];for(const k in w)if((n-=w[k])<0){kind=k;break}if(reg)kind=reg.k;if(ret)kind=ret.kind;
  const p={id:++D.id,kind,reg,v:reg?reg.v:r(),x:DOOR[0]-8,y:DOOR[1],f:r()*4,st:'in',k:ret?ret.k:.86+r()*.28,dir:[1,0],mt:0,back:ret?1:0};p.pat=p.max=WHO[kind].pat*(.9+r()*.25)*(S.gear.lamps?1.4:1)*(S.perk.blup?1.25:1)*(S.grill?1.15:1)*(S.fries?1.15:1)*(S.drinks?1.1:1)*(S.shake?1.08:1)*(S.oven?1.05:1)*(S.st===1?.85:1)*(reg?1.6:1)*(S.easy?1.25:1)*1.4;
  p.want=choose(p);
+ if(!reg&&!ret&&p.id>2&&bigOn()&&D.r()<bigOdds()&&inStock(bigB())){p.cust=bigB();p.want=-2;p.pat=p.max*=1.5}
  /* nobody should start their first day looking at an empty belt */
  if(S.day===1&&p.id===1)for(let i=0;p.want<0&&i<40;i++){p.kind=pick(r,port());p.k=.9+r()*.24;p.want=choose(p)}
- if(p.want<0)p.st='look';else if(D.q.length>=4&&!reg){p.st='look';p.full=1}else{p.wish=extras(p);D.q.push(p)}
+ if(p.want<0&&!p.cust)p.st='look';else if(D.q.length>=4&&!reg){p.st='look';p.full=1}else{p.wish=extras(p);D.q.push(p)}
  D.ppl.push(p);
 }
 function walk(p,tx,ty,dt){const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);if(d<.8){p.x=tx;p.y=ty;p.f=0;return true}const m=Math.min(d,WHO[p.kind].sp*dt);p.x+=dx/d*m;p.y+=dy/d*m;p.f+=m/6;p.dir=[dx/d,dy/d];return false}
@@ -223,14 +241,16 @@ const who=p=>p.reg?p.reg.n:p.kind;
 const UP=[0,-1],lanes=()=>S.gear.belt?2:1;
 function freeLane(){for(let l=0;l<lanes();l++){const a=D.trays.filter(t=>t.lane===l&&!t.fly);if(a.length<2&&a.every(t=>t.u>.72)&&!D.trays.some(t=>!t.fly&&t.u<.25))return l}return-1}
 function order(p){
- if(!inStock(p.cust||S.menu[p.want])){p.want=p.cust?-1:choose(p);if(p.want<0){blame('Sold out');say(`${who(p)}: “Sold out? It’s a burger place.”`);react(p,'bad');D.q.shift();p.st='out';return}}
+ /* out of the makings for the big one: they settle for something else */
+ if(p.cust&&p.cust.big&&!inStock(p.cust)){p.cust=null;p.want=choose(p)}
+ if(!p.cust&&p.want<0||!inStock(p.cust||S.menu[p.want])){p.want=p.cust?-1:choose(p);if(p.want<0){blame('Sold out');say(`${who(p)}: “Sold out? It’s a burger place.”`);react(p,'bad');D.q.shift();p.st='out';return}}
  const l=freeLane();if(l<0)return;if(D.plates){if(!D.plates.clean){if(!(D.np>D.t)){D.np=D.t+7;say(D.plates.wash?'No clean plates yet. The washer is on it.':D.plates.dirty?'No clean plates! Tap the washer.':'All plates are out with customers.',4)}return}D.plates.clean--}
  const b=p.cust||S.menu[p.want],ord=[...b.l];let mod='';const{fr=null,dr=null,pi=null,sh=null}=p.wish;
  if(S.day>1&&!p.reg&&!p.cust&&D.r()<.26&&ord.length>2){const i=Math.floor(D.r()*ord.length),x=ord[i];
   if(D.r()<.6){ord.splice(i,1);mod=`no ${ING[x].n.toLowerCase()}`;mod=ord.includes(x)?`less ${ING[x].n.toLowerCase()}`:mod}else if(S.stock[x]>2&&ord.length<6){ord.splice(i,0,x);mod=`double ${ING[x].n.toLowerCase()}`}}
- ord.push('top');S.stock.bun--;D.q.shift();p.st='wait';let s=0;while(D.ppl.some(o=>o.st==='wait'&&o!==p&&o.slot===s))s++;p.slot=s;
+ S.stock.bun-=1+ord.filter(i=>i==='mid').length;ord.push('top');D.q.shift();p.st='wait';let s=0;while(D.ppl.some(o=>o.st==='wait'&&o!==p&&o.slot===s))s++;p.slot=s;
  const dn=S.grill&&S.day>2?WHO[p.kind].dn:0;
- D.trays.push({t0:D.t,pc:S.pace,id:p.id,lane:l,u:0,c:p,ord,fr,dr,pi,sh,od:ord.map(i=>i==='patty'?dn:0),lay:[],dn:[],an:[],name:b.n,mod,b:p.want,cu:p.cust,fly:0,first:S.day===1&&!D.trays.length&&!D.sold});if(!p.cust)D.by[p.want]++;snd('bell');
+ D.trays.push({t0:D.t,pc:S.pace,id:p.id,lane:l,u:0,c:p,ord,fr,dr,pi,sh,od:ord.map(i=>i==='patty'?dn:0),lay:[],dn:[],an:[],name:b.n,mod,b:p.want,cu:p.cust,big:b.big,fly:0,first:S.day===1&&!D.trays.length&&!D.sold});if(!p.cust)D.by[p.want]++;if(b.big){D.big=(D.big||0)+1;say(`${who(p)}: “The Big Mess, please!”`,3)}snd('bell');
 }
 /* ---------- the belt ---------- */
 const wants=t=>t.lay.length<t.ord.length?t.ord[t.lay.length]:null;
@@ -297,7 +317,7 @@ const live1=()=>D.trays.filter(t=>!t.fly).sort((a,b)=>b.u-a.u);
 const REPT=4.5,REPN=4,REPX=()=>S.easy?1.5:2,QUIP=['Please stand clear of the onions.','It used to be the neighbour’s electricity.','Atoms supplied by you.','Side effects may include lunch.'];
 const making=i=>D.rep.find(j=>j.i===i),nameOf=i=>NAME(i).toLowerCase();
 function grab(i,at=0){
- if(i==='top'||S.stock[i]>0)return true;if(!EXTRA[i]&&!open4(S.day).includes(i))return false;
+ if(i==='top'||i==='mid'||S.stock[i]>0)return true;if(!EXTRA[i]&&!open4(S.day).includes(i))return false;
  if(making(i)){say('It’s on its way. Reality takes a moment.',2);return false}
  const c=price(i)*REPN*REPX();if(S.cash<c){say(`Out of ${nameOf(i)}, and the replicator wants ${c} cr. Awkward.`);snd('bad');return false}
  S.cash-=c;D.spent+=c;D.rep.push({i,at,t:0,s:0});say(D.rep.length>1?`${NAME(i)} is next in line, for ${c} cr.`:`Replicating ${REPN} × ${nameOf(i)} for ${c} cr. ${pick(D.r,QUIP)}`);return false}
@@ -306,10 +326,11 @@ function replicate(dt){const j=D.rep[0];if(D.pop){D.pop.t+=dt*2.2;if(D.pop.t>1)D
  if(j.t*22>j.s){j.s++;snd('spark',j.t)}
  if(j.t>=1){S.stock[j.i]+=REPN;D.rep.shift();D.pop={i:j.i,at:j.at,t:0};snd('done')}}
 function put1(t,i,c){
- if(!t||t.fly||t.lay.length>=9||t.lay[t.lay.length-1]==='top')return false;const hot=S.grill&&i==='patty';
+ if(autoDrum&&bigOn()&&isBun(i)&&t&&!t.fly&&isBun(wants(t)))i=wants(t);
+ if(!t||t.fly||t.lay.length>=Math.max(9,t.ord.length)||t.lay[t.lay.length-1]==='top')return false;const hot=S.grill&&i==='patty';
  if(hot&&!(c>0)){say('That’s still raw. Grill it first, both sides.',3);return false}if(hot&&c===4){say('Burnt. Even the robots say no.',3);return false}
- if(i!=='top'&&!hot){if(S.stock[i]<1)return false;S.stock[i]--}
- const ok=right(t)&&wants(t)===i,k=t.lay.length;t.lay.push(i);t.dn.push(hot?c:0);t.an.push(0);snd(ok?'plop':'bad');
+ if(i!=='top'&&i!=='mid'&&!hot){if(S.stock[i]<1)return false;S.stock[i]--}
+ const ok=right(t)&&wants(t)===i,k=t.lay.length;t.lay.push(i);t.dn.push(hot?c:0);t.an.push(0);snd(ok?'plop':'bad');if(i==='mid')roll(0);
  if(ok&&hot&&t.od[k]&&t.od[k]!==c)say(`${who(t.c)} asked for ${DN[t.od[k]].toLowerCase()}, this one is ${DN[c].toLowerCase()}. Close, but no tip.`,3);
  if(!ok&&S.day<=2)say('That isn’t the next one on the ticket. Tap the burger to peel it off.');
  if(i==='top'&&ready(t)){t.fly=.001;t.first=false}return true}
@@ -366,7 +387,7 @@ function serve(t){
  const acc=clamp(1-off/tot,0,1),harsh=Math.max(S.st===2?1.5:1,repHit(p.kind));D.trays.splice(D.trays.indexOf(t),1);if(D.plates)D.plates.back.push(5+r()*3);p.st='out';p.food=t.lay.length?1:0;let pay=0;
  const quick=acc===1&&(D.t-t.t0)/tot<=FAST,brisk=t.pc===2;
  if(acc===1){D.run1++;D.top1=Math.max(D.top1,D.run1);S.bestRun=Math.max(S.bestRun,D.run1);
-  const tip=Math.max(1,Math.round(per*(.09+.13*clamp(1.1-t.u,0,1))*PACE[S.pace].tip*mult()*(S.perk.morten?1.3:1)*(S.st===2?2:1)*(D.boost||1)))+(S.perk.shell?1:0)+(quick?FASTCR:0);if(quick)D.fast=(D.fast||0)+1;D.tips+=tip;S.cash+=tip;pay=per;S.rep+=.9;D.perfect++;react(p,'heart');
+  const tip=Math.max(1,Math.round(per*(.09+.13*clamp(1.1-t.u,0,1))*PACE[S.pace].tip*mult()*(S.perk.morten?1.3:1)*(S.st===2?2:1)*(D.boost||1)))+(S.perk.shell?1:0)+(quick?FASTCR:0)+(t.big?BIGCR:0);if(t.big)say(`A perfect Big Mess: ${BIGCR} cr on top.`,4);if(quick)D.fast=(D.fast||0)+1;D.tips+=tip;S.cash+=tip;pay=per;S.rep+=.9;D.perfect++;react(p,'heart');
   for(const c of combos(b.l))if(!S.found[c.id]){S.found[c.id]=1;D.news.push(`Discovered: ${c.n} (${c.t}). ${c.v>0?'People love it.':'People do not love it.'}`);say(`You discovered “${c.n}”: ${c.t}.`,6)}
   if(p.reg){const n=S.reg[p.reg.id]=(S.reg[p.reg.id]||0)+1;say(`${p.reg.n}: ${p.reg.s[Math.min(n,2)-1]}`,8);if(n>=2){S.perk[p.reg.id]=1;D.news.push(`${p.reg.n} did you a favour. ${p.reg.r}`)}else D.news.push(`${p.reg.n} left happy. One more perfect visit and you’ll have a friend.`)}
   else if(D.run1===3||D.run1===6||D.run1===10||D.run1===STREAK)say(`${D.run1} perfect in a row. Tips are now ×${mult()}.`,4);else if(r()<.35||S.day===1)say(`${p.kind}: ${pick(r,LOVE)}`)}
@@ -384,7 +405,7 @@ function step(dt){
   if(!D.lr&&D.t>DUR*.1&&S.day>1){D.lr=1;if(!(D.msgT>1.2))say('Lunch rush. Here they come.',2.5)}
   if(D.lr===1&&D.t>DUR*.68&&S.day>1){D.lr=2;if(!(D.msgT>1.2))say('Dinner crowd at six. Brace.',2.5)}
  if(D.later&&D.later.length&&D.t>=D.later[0].t&&D.t<DUR)spawn(null,D.later.shift());if(D.reg&&D.t>D.regT){const q=D.reg;D.reg=null;spawn(q);say(`${q.n} just walked in.`,3)}
- replicate(dt);dishes(dt);blend(dt);warm(dt);for(const o of D.oven)if(o&&!o.n){const a=o.t;o.t+=dt;if(a<BAKE&&o.t>=BAKE)snd('oven');if(a<CHAR-9&&o.t>=CHAR-9)snd('warn')}
+ autoRoll();replicate(dt);dishes(dt);blend(dt);warm(dt);for(const o of D.oven)if(o&&!o.n){const a=o.t;o.t+=dt;if(a<BAKE&&o.t>=BAKE)snd('oven');if(a<CHAR-9&&o.t>=CHAR-9)snd('warn')}
  for(let i=0;i<D.tap.length;i++)if(D.tap[i]&&D.tap[i]<1){D.tap[i]=Math.min(1,D.tap[i]+dt/FILL());if(D.tap[i]===1)snd('full')}
  for(const q of D.grill)if(q){const a=q.s[q.u];q.s[q.u]=Math.min(S.gear.burner?BURN-.1:99,a+dt*(S.st===1?.72:1));for(const x of[SIDE[1],BURN-4])if(a<x&&q.s[q.u]>=x&&!(x>9&&S.gear.burner))snd(x>9?'warn':'ding')}for(let i=0;i<D.fry.length;i++)if(D.fry[i]){const a=D.fry[i];D.fry[i]+=dt;if(a<GOLD&&D.fry[i]>=GOLD)snd('ding');if(a<DARK-4&&D.fry[i]>=DARK-4)snd('warn')}
  for(const p of[...D.ppl]){
@@ -403,7 +424,7 @@ function step(dt){
   for(let i=0;i<t.an.length;i++)t.an[i]=Math.min(1,t.an[i]+dt*5);if(t.fr)t.fr.an=Math.min(1,(t.fr.an??1)+dt*5);if(t.dr)t.dr.an=Math.min(1,(t.dr.an??1)+dt*5);if(t.pi)t.pi.an=Math.min(1,(t.pi.an??1)+dt*5);if(t.sh)t.sh.an=Math.min(1,(t.sh.an??1)+dt*5);if(t.off&&(t.off.t+=dt*2)>1)t.off=null;
   if(t.fly){t.fly+=dt/.95;if(t.fly>=1)serve(t);continue}
   if(t.first&&t.u>.42){t.held=1;continue}
-  if(S.pace<t.pc)t.pc=S.pace;t.u+=t.u<.2?dt*.22:v*dt;
+  if(S.pace<t.pc)t.pc=S.pace;t.u+=t.u<.2?dt*.22:v*dt/(t.big?BIGSLOW:1);
   if(t.u>=1){t.first=false;serve(t)}
  }
  S.rep=clamp(S.rep,S.endless?0:25,100);if(D.t>=DUR&&!D.ppl.length&&!D.trays.length)endDay();

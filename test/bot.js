@@ -1,7 +1,7 @@
 /* Simulated human players. A person sees a change late, reads the ticket, does one thing at a time, sometimes wrongly. */
 const fs=require('fs');const src=fs.readFileSync(__dirname+'/../2-sim.js','utf8');
 const mk=new Function('document','matchMedia','localStorage',src+`;function ui(){};
-return{get S(){return S},set S(v){S=v},get D(){return D},get phase(){return phase},fresh,fill,openDay,step,need,forecast,live1,wants,right,put1,peel,grab,setB(b){basket=b},price,GEAR,ING,IDS,travel,open4,lay1,flip,done,basket1,side,frOk,drOk,drink,tap1,DRINKS,wash1,GOLD,DARK,oven1,slice,BAKE,CHAR,regOf,combos,appeal,crowdOf,SIDE,BURN,REG,trend,askYes,scoop,mixTap,shake,pourOut,shOk,dumpCup,park,MIXED,SMOOTH,FLAVS}`);
+return{get S(){return S},set S(v){S=v},get D(){return D},get phase(){return phase},fresh,fill,openDay,step,need,forecast,live1,wants,right,put1,peel,grab,setB(b){basket=b},price,GEAR,ING,IDS,travel,open4,lay1,flip,done,basket1,side,frOk,drOk,drink,tap1,DRINKS,wash1,GOLD,DARK,oven1,slice,BAKE,CHAR,regOf,combos,appeal,crowdOf,SIDE,BURN,REG,trend,askYes,scoop,mixTap,shake,pourOut,shOk,dumpCup,park,MIXED,SMOOTH,FLAVS,roll}`);
 const P={fluster:{lag:8,d:4.6,s:1.3,read:4,err:.13,pace:1,smart:0},slow:{lag:3.5,d:2.5,s:.5,read:1.8,err:.05,pace:0,smart:0},average:{lag:2.4,d:1.7,s:.35,read:1.2,err:.03,pace:1,smart:0},averageSmart:{lag:2.4,d:1.7,s:.35,read:1.2,err:.03,pace:1,smart:1},quick:{lag:1.4,d:1.2,s:.25,read:.8,err:.015,pace:2,smart:1}};
 const order=['burner','dishes','soda','steam','fryer','neon','brake','lamps','fridge','belt'];
 function run(name,seed,grill,fries,drinks,plates,oven,shk=false,days=10,st=+(process.env.ST||0),scr=+(process.env.SCR||0)){
@@ -34,7 +34,7 @@ function run(name,seed,grill,fries,drinks,plates,oven,shk=false,days=10,st=+(pro
    let did=0;for(const tr of trs){
     if(!G.right(tr)){go(h.d*.6,()=>on(tr)&&G.peel(tr));did=1;break}
     let i=G.wants(tr);if(i==='patty'&&grill){const k=tr.lay.length,w=tr.od[k]||2;const j=D0.hold.findIndex(p=>p&&(tr.od[k]?G.done(p)===w:true));if(j>=0){go(h.d,()=>{const p=D().hold[j];if(p&&on(tr)&&G.put1(tr,'patty',G.done(p)))D().hold[j]=null});did=1;break}let g=D0.grill.findIndex(p=>p&&(tr.od[k]?G.done(p)===w:G.done(p)>0&&G.done(p)<4));/* running out of time: serve the one that overshot */if(g<0&&(tr.u>.6||!D0.grill.includes(null)))g=D0.grill.findIndex(p=>p&&G.done(p)>0&&G.done(p)<4);if(g>=0){go(h.d,()=>{const p=D().grill[g];if(p&&on(tr)){const c=G.done(p);if(G.put1(tr,'patty',c))D().grill[g]=null}});did=1;break}i=null}
-    else if(i){if(R()<h.err&&i!=='top'){const a=G.open4(d).filter(x=>x!=='patty');i=a[Math.floor(R()*a.length)]}go(h.d,()=>on(tr)&&G.grab(i)&&G.put1(tr,i));did=1;break}
+    else if(i){if(R()<h.err&&i!=='top'){const a=G.open4(d).filter(x=>x!=='patty');i=a[Math.floor(R()*a.length)]}if(i==='mid'&&!D0.drum){go(tap,()=>G.roll(1));did=1;break}go(h.d,()=>on(tr)&&G.grab(i)&&G.put1(tr,i));did=1;break}
     if(tr.fr&&!G.frOk(tr)){if(tr.fr.n<2){if(D0.tub>0){go(h.d*.9,()=>on(tr)&&G.side(tr,'fries'));did=1;break}}else{const q=tr.fr.s.find(x=>!tr.fr.got.includes(x));if(q){go(h.d*.9,()=>on(tr)&&G.side(tr,q));did=1;break}}}
     if(tr.dr&&!G.drOk(tr)){if(!tr.dr.cup){const q=G.DRINKS.indexOf(tr.dr.k);if(D0.tap[q]===1){go(h.d,()=>on(tr)&&G.drink(tr,tr.dr.k,q));did=1;break}}else if(tr.dr.ice&&!tr.dr.gi){go(h.d*.9,()=>on(tr)&&G.drink(tr,'ice'));did=1;break}}}
    if(did)continue;
