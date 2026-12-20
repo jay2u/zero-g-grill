@@ -2,6 +2,9 @@
 
 What changed for players. Versions before 1.11.0 were numbered afterwards, from the commit history, on 19 December 2026.
 
+## 1.15.1 (2026-12-20)
+- On iPhone, the installed app should no longer blur the top line with the title, day and credits.
+
 ## 1.15.0 (2026-12-19)
 - Customers vary what they order more, so two new games no longer open the same way.
 - Takeaway bags: every order is packed into a brown paper JW bag on the counter. You’re paid when the customer picks it up, and a botched order gets a crumpled one.
