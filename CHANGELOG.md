@@ -2,6 +2,11 @@
 
 What changed for players. Versions before 1.11.0 were numbered afterwards, from the commit history, on 19 December 2026.
 
+## 1.16.0 (2026-12-20)
+- Fries sauces can run out. Mayo, ketchup and pickle mayo come in see-through bottles of 12 squeezes, and you watch the level drop.
+- Sauces are on the stock screen: buy spare bottles, which keep overnight, or replicate one in a hurry. Auto stock-up takes them into account.
+- Ice for drinks feels better: the scoop tips, cubes tumble in with a clink, and the drink splashes.
+
 ## 1.15.1 (2026-12-20)
 - On iPhone, the installed app should no longer blur the top line with the title, day and credits.
 
