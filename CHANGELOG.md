@@ -2,6 +2,11 @@
 
 What changed for players. Versions before 1.11.0 were numbered afterwards, from the commit history, on 19 December 2026.
 
+## 1.17.0 (2026-12-20)
+- The Leather Babes of Hang-Ging have found the diner. They arrive with the first change of the line-up, pay nothing for a flawed order and tip double for a perfect one.
+- Their leader, Lady Mei Vex, docks in her own crimson ship. The shift holds still for her entrance.
+- Mei wants her rite made exactly. Each success adds to it and lifts you from Worm towards Friend of the Clan, with a reward at the top.
+
 ## 1.16.0 (2026-12-20)
 - Fries sauces can run out. Mayo, ketchup and pickle mayo come in see-through bottles of 12 squeezes, and you watch the level drop.
 - Sauces are on the stock screen: buy spare bottles, which keep overnight, or replicate one in a hurry. Auto stock-up takes them into account.
