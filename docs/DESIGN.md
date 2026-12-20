@@ -104,10 +104,15 @@ JW's idea, designed with JW on 20 December 2026. A clan of adult women in black 
 - **Lady Mei Vex** docks the day after the clan first turns up, then every third day, 45 seconds into the shift, whether or not the clan is still in port.
 - **The entrance** lasts 8.5 s and the shift stands still: her crimson junk docks, the lights drop to crimson, the queue steps aside, two of the clan bow and a close-up shows her. A tap, Space, Enter or Escape cuts it short. Reduced motion holds the lights and the ship still.
 - **The rite** is exact. From the bottom: patty, Red Shift, onion, cheese, lettuce. Each success adds a rule: the patty rare, then fries with pickle mayo, then Blue Nova with ice. She only asks for what is plugged in that day. She waits at the head of the queue, and her tray travels at half speed.
+- **The three sisters:** every clan member is Jade, Suki or Ren, told apart by hair and a name tag, and no two of the same sister at once while another is free. Jade (long hair and pins) inspects the order for 1.8 s before paying and tips 1.4×. Suki (ponytail) has 0.7× the patience and tips 1.6× when served quickly. Ren (bob) always wants one layer twice, and pays for it.
+- **Gossip:** each sister's meal since Mei's last visit counts +1 if perfect, -1 if not or if she walked out. Two or more up and Mei waits 25% longer and pays 30% more; below zero, 25% and 30% less. The Kitchen tab says what she is hearing, and she says it as she arrives.
+- **Her heel:** once she has arrived, her boot taps with a click and a spark, from every 1.4 s down to every 0.2 s as her time runs out. After she has ordered, her patience bar shows how far her tray has left before it runs off the belt.
+- **The sweet tooth:** after every other rite done well (the first, third and so on), she comes back 20 s later in a hooded cloak, once the clan has gone, for a Starberry and Vanilla shake and nothing else. It needs the shake mixer. Served well: her price plus 40 cr and “You saw nothing.” A miss costs nothing.
+- **The collar of honour** (JW's idea): the rite that makes you Friend of the Clan (or the next one done well, for a save already there) ends with a 10 s ceremony. She comes round the counter and locks a tall leather collar on the cook, and wears the key from then on. A tap skips it. The cook keeps the collar, long neck and all, in both looks.
 - **The ladder:** Worm, Tolerable, Acceptable, Worthy, Friend of the Clan. Success draws off one glove, pays a tribute (60 to 150 cr) and lifts you a rung. Failure is “Disappointing.”: no pay, a little reputation lost, and you keep your rung. The Kitchen tab shows where you stand and what she will ask.
 - **The top perk:** her crimson banner hangs in the diner, and the clan pays half for a flawed order.
 
-In the code: `S.mei` holds the next day, your rung and the count; see `vexCome`, `vexStep` and `vexJudge` in `2-sim.js`, `babeArt` and `vexArt` in `3-retro.js`, and `clan3` in `5-modern.js`.
+In the code: `S.mei` holds the next day, your rung, the counts and the gossip (`g`), and `S.perk.collar` the collar; see `vexCome`, `vexStep`, `vexJudge`, `heelStep`, `hoodCome` and `honorStep` in `2-sim.js`, `babeArt`, `vexArt` and `hoodArt` in `3-retro.js`, and `clan3` in `5-modern.js`.
 
 ## Customers
 

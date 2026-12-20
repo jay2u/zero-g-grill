@@ -106,7 +106,7 @@ for(const i in FOOD){const c=canvas(76,34),x=c.getContext('2d');x.drawImage(FOOD
 icon('price',()=>{disc(8,8,6,'#ffc531');disc(8,8,4,'#ffe07a');px(6,5,5,2,'#8a5200');px(5,6,2,5,'#8a5200');px(6,10,5,2,'#8a5200')});
 icon('heart',()=>{disc(5,6,3,'#f23d2c');disc(10,6,3,'#f23d2c');for(let i=0;i<6;i++)px(2+i,8+i,12-i*2,1,'#f23d2c');px(4,4,2,2,'#ffc4b8')});
 const mood=(n,c,m)=>icon(n,()=>{disc(8,8,6,c);px(5,6,2,2,INK);px(10,6,2,2,INK);m()});
-mood('good','#8fe04e',()=>{px(5,10,1,1,INK);px(6,11,5,1,INK);px(11,10,1,1,INK)});mood('meh','#ffc531',()=>px(6,11,5,1,INK));mood('bad','#ff7d66',()=>{px(6,10,5,1,INK);px(5,11,1,1,INK);px(11,11,1,1,INK)});
+mood('look','#bfe4fa',()=>{disc(7,7,4,INK);disc(7,7,2,'#fff6e4');line([10,10],[12,12],INK);line([10,9],[13,12],INK)});mood('good','#8fe04e',()=>{px(5,10,1,1,INK);px(6,11,5,1,INK);px(11,10,1,1,INK)});mood('meh','#ffc531',()=>px(6,11,5,1,INK));mood('bad','#ff7d66',()=>{px(6,10,5,1,INK);px(5,11,1,1,INK);px(11,11,1,1,INK)});
 
 /* ---------- five kinds of regulars: 34x56, feet at (17,51) ---------- */
 const PAL={Babe:['#e0183f','#c9143c','#d81850'],Hauler:['#ff8a2a','#4a86c9','#c9b53a'],Gloop:['#ff7fb6','#6fe07a','#5fd0e8'],Quill:['#1fa6a0','#8b63d6','#d8553a'],Zib:['#a877e8','#f2b632','#62c46a'],Unit:['#c9d2d8','#e0c48a','#8fb8a6'],Flurf:['#eef4fb','#c3dcf3','#ead9c0'],Drift:['#ff9ad5','#7fd4ff','#c39cff'],Vant:['#6b4fc9','#2f8f9d','#b2386b'],Morrow:['#b0703a','#8a7a3a','#c98a4a'],Skrit:['#3f9a52','#2f6fae','#b8562c'],Maw:['#c4457a','#d96a2b','#7a4fc0'],Lull:['#9fb4f0','#a9e0c8','#e3c2ee'],Echo:['#3aa6c4','#d9a13a','#8fbf4a'],Sniff:['#2f3a66','#5a2f55','#24524a']};
@@ -120,18 +120,19 @@ const babeBody=(x,y,back)=>{px(x-5,y+21,11,5,LK);px(x-3,y+22,1,4,LH);px(x-2,y+17
  babeFace=(x,y)=>{ell(x+.5,y+3,5,6,LS);px(x+3,y,2,6,LT2);for(const s of[-1,1]){const e=x+(s<0?-3:2);px(e,y+2,3,1,LHA);px(s<0?e-1:e+3,y+1,1,1,LHA);px(e,y+3,2,2,'#fff');px(e+(s<0?1:0),y+3,1,2,LHA)}px(x-1,y+7,3,1,LR)},
  babeHeel=(x,y,d)=>{const X=d<0?x+2:x;px(X-(d<0?5:0),y-2,3,2,LK);px(X-(d<0?3:-3),y-1,3,2,LK);px(d<0?X-5:X+3,y+1,3,1,LR);px(d<0?X:X+2,y-2,1,4,LK)},
  babeLeg=(x,y0,y1)=>{px(x,y0,3,y1-y0,LK);px(x+1,y0+1,1,y1-y0-3,LH)};
-/* a clan member, 34x58. pony: the ponytail and side fringe, else long straight hair and hairpins. f: the step */
-function babeArt(pony,back,f,food){
+/* a clan member, 34x58. n: which sister. Jade has long straight hair and hairpins, Suki a ponytail, Ren a sharp bob. f: the step */
+function babeArt(n,back,f,food){
+ const pony=n===1,bob=n===2;
  const s=[0,2,0,-2][f]/2,b=f===1||f===3?1:0,L=13+(s>0),R=19-(s<0);
- if(!back){if(pony){px(20,4-b,6,4,LHA);px(24,6-b,5,7,LHA);px(25,12-b,4,11,LHA);px(26,22-b,2,5,LHA);px(26,8-b,1,13,LHH)}else{px(11,9-b,13,23,LHA);px(12,12-b,1,18,LHH)}}
+ if(!back){if(bob){px(11,5-b,13,13,LHA);px(13,4-b,9,1,LHA);px(10,9-b,15,9,LHA);px(12,8-b,1,9,LHH)}else if(pony){px(20,4-b,6,4,LHA);px(24,6-b,5,7,LHA);px(25,12-b,4,11,LHA);px(26,22-b,2,5,LHA);px(26,8-b,1,13,LHH)}else{px(11,9-b,13,23,LHA);px(12,12-b,1,18,LHH)}}
  babeLeg(L,32,48-(s>0));babeLeg(R,32,48-(s<0));babeHeel(L,50-(s>0),-1);babeHeel(R,50-(s<0),1);px(L,33,3,2,LS);px(R,33,3,2,LT2);px(L,35,3,1,LR);px(R,35,3,1,LR);
  g.save();g.translate(0,-b);babeBody(17,11,back);px(12,31,11,2,LK);px(12,32,11,1,LR);
  babeArm(11,23,8,28,12,32);if(food)babeArm(22,23,25,28,27,27);else babeArm(22,23,24+s,29,24+s*2,36);
  /* the tall choker, buckled at the front */
  px(15,18,5,1,LT2);px(15,19,5,4,LK);px(14,19,7,1,LH);px(14,22,7,1,LH);if(!back){px(16,20,3,2,LB);px(17,20,1,1,LHA)}
- if(back){ell(17,12,6,7,LHA);if(pony){px(15,5,5,3,LHA);px(14,7,7,4,LHA);px(16,18,4,9,LHA);px(17,27,2,4,LHA);px(17,9,1,17,LHH)}else{px(11,10,13,22,LHA);px(14,9,1,19,LHH);line([13,8],[8,2],LR);line([11,10],[6,7],LR);px(7,1,2,2,LR);px(5,6,2,2,LR)}}
+ if(back){ell(17,12,6,7,LHA);if(bob){px(11,10,13,9,LHA);px(10,13,15,6,LHA);px(12,18,11,1,LHA);px(14,8,1,9,LHH);px(11,18,13,1,LR)}else if(pony){px(15,5,5,3,LHA);px(14,7,7,4,LHA);px(16,18,4,9,LHA);px(17,27,2,4,LHA);px(17,9,1,17,LHH)}else{px(11,10,13,22,LHA);px(14,9,1,19,LHH);line([13,8],[8,2],LR);line([11,10],[6,7],LR);px(7,1,2,2,LR);px(5,6,2,2,LR)}}
  else{babeFace(17,8);px(12,7,11,3,LHA);px(13,6,9,1,LHA);px(14,7,5,1,LHH);px(11,9,2,8,LHA);px(22,9,2,8,LHA);
-  if(pony){px(13,10,5,1,LHA);px(13,11,2,1,LHA);for(const x of[11,23])px(x,17,1,4,LR)}else{px(13,10,9,1,LHA);line([21,7],[27,2],LR);line([22,9],[29,6],LR);px(27,1,2,2,LR);px(29,5,2,2,LR)}}
+  if(bob){px(12,10,11,2,LHA);px(10,12,3,7,LHA);px(22,12,3,7,LHA);px(12,18,1,1,LHA);px(22,18,1,1,LHA);px(10,18,2,1,LR);px(23,18,2,1,LR)}else if(pony){px(13,10,5,1,LHA);px(13,11,2,1,LHA);for(const x of[11,23])px(x,17,1,4,LR)}else{px(13,10,9,1,LHA);line([21,7],[27,2],LR);line([22,9],[29,6],LR);px(27,1,2,2,LR);px(29,5,2,2,LR)}}
  g.restore()}
 /* her, 50x70. bare: one glove is off, which is as good as her smile gets */
 function vexArt(back,f,food,bare){
@@ -149,12 +150,28 @@ function vexArt(back,f,food,bare){
  px(23,24,5,3,LT2);px(23,25,5,1,LHA);
  if(back){ell(25,17,6,7,LHA);train();collar();tail()}
  else{babeFace(25,13);px(20,11,11,3,LHA);px(21,10,9,1,LHA);px(22,11,5,1,LHH);px(19,13,2,7,LHA);px(30,13,2,7,LHA)}
- px(22,7,6,4,LHA);px(23,8,3,1,LHH);px(22,10,6,1,LR);g.restore()}
-const vexS=(back,f,food,bare)=>{const key=['vex',back,f,!!food,!!bare].join();return pc[key]||(pc[key]=sprite(50,70,25,63,()=>vexArt(back,f,food,bare)))};
+ px(22,7,6,4,LHA);px(23,8,3,1,LHH);px(22,10,6,1,LR);
+ /* her key to the cook's collar, on a fine chain */
+ if(!back&&S&&S.perk.collar){const K='#ffd766';line([23,26],[25,29],K);line([28,26],[26,29],K);px(24,29,3,3,K);px(25,30,1,1,LHA);px(25,32,1,4,K);px(26,34,2,1,K);px(26,35,1,1,K)}
+ g.restore()}
+const vexS=(back,f,food,bare)=>{const key=['vex',back,f,!!food,!!bare,!!(S&&S.perk.collar)].join();return pc[key]||(pc[key]=sprite(50,70,25,63,()=>vexArt(back,f,food,bare)))};
+/* Mei out of hours: cloak and hood. food: the shake she never ordered is in her hands */
+function hoodArt(back,f,food){
+ const CL='#4a0a1e',CM='#6e0d28',CH='#96163a',b=f===1||f===3?1:0,s=[0,1,0,-1][f];
+ babeHeel(14+s,54,-1);babeHeel(19-s,54,1);g.save();g.translate(0,-b);
+ poly([[12,22],[22,22],[28,52],[6,52]],CM);poly([[12,22],[16,24],[12,52],[6,52]],CL);poly([[22,22],[18,24],[24,52],[28,52]],CL);line([16,24],[13,52],CH);line([18,24],[23,52],CH);
+ if(!back)poly([[16,27],[18,27],[21,52],[14,52]],LK);ell(17,12,9,11,CM);px(9,16,17,8,CM);
+ if(back){line([17,2],[17,24],CH);line([10,8],[17,1],CH);line([17,1],[24,8],CH)}
+ else{ell(17,13,6,8,'#25040f');babeFace(17,9);px(12,7,11,3,LHA);px(12,10,2,12,LHA);px(21,10,2,14,LHA);g.globalAlpha=.3;px(12,9,11,4,'#25040f');g.globalAlpha=1;line([10,8],[17,1],CH);line([17,1],[24,8],CH);px(14,23,7,2,LK);
+  line([11,27],[13,35],CL);line([12,27],[14,35],CM);line([23,27],[21,35],CL);line([22,27],[20,35],CM);
+  if(food){px(14,30,7,11,'#ff6f9f');px(14,30,7,4,'#fff0b8');px(13,29,9,1,'#e8fbff');px(15,27,5,2,'#fff6e4');px(19,23,1,7,LR);px(15,34,1,6,'#ffd0df')}
+  px(12,34,3,3,LK);px(20,34,3,3,LK)}
+ g.restore()}
+const hoodS=(back,f,food)=>{const key=['hood',back,f,!!food].join();return pc[key]||(pc[key]=sprite(34,58,17,55,()=>hoodArt(back,f,food)))};
 function person(kind,v,back,f,food){
  const c=PAL[kind][Math.floor(v*3)],key=[kind,c,back,f,food].join();if(pc[key])return pc[key];
  return pc[key]=sprite(34,58,17,52,()=>{
-  if(kind==='Babe'){babeArt(c===PAL.Babe[1],back,f,food);return}
+  if(kind==='Babe'){babeArt(Math.floor(v*3),back,f,food);return}
   const d=shade(c,.76),l=shade(c,1.22),b=f===1||f===3?1:0,s=[0,2,0,-2][f];
   if(kind==='Hauler'){const Y=51-b,sk=v<.5?'#d99a6c':'#8a5638';
    px(12+(s>0),Y-9,4,10-(s>0?2:0)+b,d);px(17-(s<0),Y-9,4,10-(s<0?2:0)+b,shade(c,.6));px(11+(s>0),50-(s>0?1:0),6,2,'#3a2a3f');px(17-(s<0),50-(s<0?1:0),6,2,'#3a2a3f');
@@ -245,9 +262,11 @@ function drawBag(b,X,Y,t,held){X=Math.round(X);Y=Math.round(Y);const u=held?1:Ma
   if(cup)dropItem(cup,b,X+(w>>1)+5,Y+1);if(b.pie){px(X-(w>>1)-5,Y-h-3,6,2,'#e8993c');px(X-(w>>1)-4,Y-h-1,4,2,'#f0a93a')}}}
 function counterBags(){if(!D)return;for(const p of D.ppl)if(p.st==='bag'){const[a,b]=P(PX(p.slot)[0]+7,-4,17);drawBag(p.bag,a,b,p.bag.t)}
  for(const q of D.bags){const[a,b]=P(q.x+7,-4,17);g.globalAlpha=clamp((LINGER-q.t)/.8,0,1);drawBag(q.b,a,b,PACK);g.globalAlpha=1}}
-const cook=f=>pc['cook'+f]||(pc['cook'+f]=sprite(34,62,17,56,()=>{const Y=55;px(11,Y-10,5,11,'#4a3f6b');px(18,Y-10,5,11,'#3a3054');px(8,Y-27,18,18,'#fff6e4');px(22,Y-27,4,18,'#d9cbbd');px(11,Y-24,11,15,'#f23d2c');px(13,Y-21,3,3,'#ffc531');
+const cook=(f,c=!!(S&&S.perk.collar))=>pc['cook'+f+c]||(pc['cook'+f+c]=sprite(34,69,17,63,()=>{const Y=62,L=c?7:0;px(11,Y-10,5,11,'#4a3f6b');px(18,Y-10,5,11,'#3a3054');px(8,Y-27,18,18,'#fff6e4');px(22,Y-27,4,18,'#d9cbbd');px(11,Y-24,11,15,'#f23d2c');px(13,Y-21,3,3,'#ffc531');
  px(5,Y-26+(f?-1:0),4,10,'#fff6e4');px(25,Y-26-(f?2:0),4,10,'#d9cbbd');px(5,Y-16+(f?-2:0),4,3,'#f0b98a');px(25,Y-16-(f?3:0),4,3,'#d99a6c');
- px(10,Y-39,14,12,'#f0b98a');px(21,Y-39,3,12,'#d99a6c');px(9,Y-41,16,4,'#a33a1e');px(10,Y-47,14,7,'#fff');px(12,Y-49,10,2,'#fff');px(10,Y-42,14,2,'#f23d2c');px(16,Y-35,2,2,INK);px(21,Y-35,2,2,INK);px(16,Y-30,6,1,'#8a3b2a')},1,PAD));
+ px(10,Y-L-39,14,12,'#f0b98a');px(21,Y-L-39,3,12,'#d99a6c');px(9,Y-L-41,16,4,'#a33a1e');px(10,Y-L-47,14,7,'#fff');px(12,Y-L-49,10,2,'#fff');px(10,Y-L-42,14,2,'#f23d2c');px(16,Y-L-35,2,2,INK);px(21,Y-L-35,2,2,INK);px(16,Y-L-30,6,1,'#8a3b2a');
+ if(c){px(12,Y-35,10,10,INK);px(13,Y-34,8,9,LK);px(14,Y-34,1,9,LH);px(13,Y-34,8,1,LR);px(13,Y-31,8,1,LH);px(13,Y-26,8,1,LR);
+  px(16,Y-33,3,2,'#c9ced6');px(16,Y-30,3,2,'#c9ced6');px(16,Y-26,1,2,'#c9ced6');px(18,Y-26,1,2,'#c9ced6');px(14,Y-24,6,4,'#c9ced6');px(16,Y-23,2,2,LK)}},1,PAD));
 
 /* ---------- the station: a cut-away module adrift in space ---------- */
 let VW=0,VH=0,KD=1,space,room,view=canvas(1,1),vg;
@@ -346,11 +365,13 @@ function bubble(x,y,w,h){px(x-1,y+1,w+2,h-2,INK);px(x+1,y-1,w-2,h+2,INK);px(x,y,
 const facing=p=>{const[a,b]=p.dir||[1,0];return{back:a-b<-.01?a<0:b<0,flip:Math.abs(b)>Math.abs(a)}};/* +x front, -x back, +-y mirrored */
 const HEAD={Babe:50,Vex:66,Maw:42,Lull:54,Echo:50,Sniff:56,Hauler:44,Gloop:34,Quill:54,Zib:46,Unit:54,Flurf:56,Drift:58,Vant:54,Morrow:40,Skrit:44};
 /* her entrance, for both looks: is it on, how far the lights are down, and where the ship is */
-const vexScene=()=>!!(D&&phase==='day'&&D.vex&&D.vex.scene),vexGlow=()=>calm?1:clamp(Math.min(D.vex.t/1.2,(SCENE-D.vex.t)/.8),0,1),
- moorShip=()=>{const v=D&&phase==='day'&&D.vex,here=v&&D.ppl.includes(v.p)&&v.p.st!=='out';FLEET.moor(here?v.scene&&!calm?clamp(v.t/DOCK,0,1):1:null)};
+const vexScene=()=>!!(D&&phase==='day'&&(D.vex&&D.vex.scene||D.honor)),vexGlow=()=>{const q=D.honor,t=q?q.t:D.vex.t,end=q?HONOR:SCENE;return calm?1:clamp(Math.min(t/1.2,(end-t)/.8),0,1)},
+ /* who has the floor, and whether the clan should be bowing yet */
+ vexStar=()=>(D.honor||D.vex).p,vexBow=()=>!!D.honor||D.vex.t>DOCK+1,
+ moorShip=()=>{const v=D&&phase==='day'&&D.vex,here=v&&D.ppl.includes(v.p)&&v.p.st!=='out';FLEET.moor(here?v.scene&&!D.honor&&!calm?clamp(v.t/DOCK,0,1):1:null)};
 const litN=t=>S.gear.neon||calm||!(Math.sin(t*23)>.2&&Math.sin(t*3.1)>.1)?1:0;
 let clock=0;
-const cookX=()=>D&&phase==='day'&&live1()[0]?clamp(-70+live1()[0].u*112,-34,46):clock%16<8?-10:30;
+const cookX=()=>D&&D.honor?0:D&&phase==='day'&&live1()[0]?clamp(-70+live1()[0].u*112,-34,46):clock%16<8?-10:30;
 let ckx=0,ckT=0;
 function miniTrays(f){if(D)for(const t of D.trays)if(!t.fly)f(-70+t.u*110,t)}
 function drawDiner(){
@@ -369,17 +390,20 @@ function drawDiner(){
  const it=[];ckx+=(cookX()-ckx)*.06;
  it.push([-30,()=>put(cook(D&&D.act>0?1:0),ckx,-15)],[20,()=>put(sp('counter'),0,0)],[20.5,counterBags],[-60,()=>put(sp('plant'),-82,-24)],[-55,()=>cabLive()],[96,()=>put(st===2?SPR.bucket2[calm?0:Math.floor(t*3)%3]:sp('bucket'),80,12)]);
  for(const[x,y]of[[22,35],[62,35]])it.push([x+y,()=>put(sp('table'),x,y)],[x+y-14,()=>put(sp('stool'),x-13,y-2)],[x+y+15,()=>put(sp('stool'),x+14,y+1)]);
- if(D)for(const p of D.ppl)it.push([p.x+p.y+(p.y>6?20:0),()=>{const{back,flip}=facing(p),o=partyPose(p),x=p.x+(o?o.sway:0),y=p.y-(o?o.sway:0),[a,b]=P(p.x,p.y);const fl=p.kind==='Drift';ell(Math.round(a),Math.round(b),8,3,th().shade);put(p.vex?vexS(back,Math.floor(p.f/1.2)%4,p.food,p.bare):person(p.kind,p.v,back,fl?Math.floor(t*3+p.id)%4:Math.floor(p.f)%4,p.food),x,y,(fl?3+Math.round(Math.sin(t*2+p.id)*1.5):0)+(o?Math.round(o.lift+o.sq*20):0),o&&o.flip?!flip:flip);if(p.food&&p.bag)drawBag(p.bag,a+((o&&o.flip?!flip:flip)?-11:11),b-(52-HELD[p.kind])+BAGH[p.bag.n]*.6-(o?Math.round(o.lift):0),PACK,1)}]);
+ if(D)for(const p of D.ppl)it.push([p.x+p.y+(p.y>6?20:0),()=>{const{back,flip}=facing(p),o=partyPose(p),x=p.x+(o?o.sway:0),y=p.y-(o?o.sway:0),[a,b]=P(p.x,p.y);const fl=p.kind==='Drift';ell(Math.round(a),Math.round(b),8,3,th().shade);put(p.vex?vexS(back,Math.floor(p.f/1.2)%4,p.food,p.bare):p.hood?hoodS(back,Math.floor(p.f/2)%4,p.food):person(p.kind,p.v,back,fl?Math.floor(t*3+p.id)%4:Math.floor(p.f)%4,p.food),x,y,(fl?3+Math.round(Math.sin(t*2+p.id)*1.5):0)+(o?Math.round(o.lift+o.sq*20):0),o&&o.flip?!flip:flip);if(p.food&&p.bag&&!p.hood)drawBag(p.bag,a+((o&&o.flip?!flip:flip)?-11:11),b-(52-HELD[p.kind])+BAGH[p.bag.n]*.6-(o?Math.round(o.lift):0),PACK,1)}]);
  /* her crimson banner, once you are a friend of the clan */
  if(S.perk.vex){faceL(63,77,Y0,13,46,'#8e1030');faceL(63,77,Y0,44,46,'#ffd766');faceL(65,75,Y0,16,42,'#c9143c');faceL(68,72,Y0,23,36,'#1d1730');faceL(66,74,Y0,28,31,'#1d1730')}
  it.sort((a,b)=>a[0]-b[0]);for(const q of it)q[1]();
  if(vexScene()){const k=vexGlow();g.globalAlpha=.8*k;g.globalCompositeOperation='multiply';px(0,0,VW,VH,'#8a2a52');g.globalCompositeOperation='source-over';g.globalAlpha=1;
-  /* the clan bows, and she stays in the light */
-  const bow=D.vex.t>DOCK+1?.86:1;for(const[i,x,y]of[[0,-32,13],[1,5,13]]){const c=person('Babe',i*.5,false,0,0),[a,b]=P(x,y);g.save();g.translate(Math.round(a),Math.round(b));g.scale(i?-1:1,bow);g.globalAlpha=k;g.drawImage(c,-c.ax,-c.ay);g.restore();g.globalAlpha=1}
-  const p=D.vex.p,{back,flip}=facing(p);if(p.x>DOOR[0]-2)put(vexS(back,Math.floor(p.f/1.2)%4),p.x,p.y,0,flip)}
+  /* the clan bows, and she stays in the light. At the collar the cook does too, with the counter in front of whoever is behind it */
+  const p=vexStar(),{back,flip}=facing(p),her=()=>{if(p.x>DOOR[0]-2)put(vexS(back,Math.floor(p.f/1.2)%4),p.x,p.y,0,flip)},behind=D.honor&&p.y<0;
+  if(D.honor){put(cook(0),ckx,-15);if(behind)her();put(sp('counter'),0,0)}
+  const bow=vexBow()?.86:1;for(const[i,x,y]of[[0,-32,13],[1,5,13]]){const c=person('Babe',[.5,.84][i],false,0,0),[a,b]=P(x,y);g.save();g.translate(Math.round(a),Math.round(b));g.scale(i?-1:1,bow);g.globalAlpha=k;g.drawImage(c,-c.ax,-c.ay);g.restore();g.globalAlpha=1}
+  if(!behind)her()}
  if(!calm&&!st){const q=(t*.8)%1,[a,b]=P(80,12,54*(1-q*q)+8);px(Math.round(a),Math.round(b),1,3,'#8ff0e4')}
  if(D)for(const p of D.ppl){const[a0,b0]=P(p.x,p.y),a=Math.round(a0),b=Math.round(b0)-HEAD[p.vex?'Vex':p.kind];
-  if(p.mt>0){bubble(a-9,b-20,20,18);g.drawImage(ico[p.mood],a-7,b-19)}else if(p.st==='in'&&p.here){px(a-8,b-4,16,4,INK);const f=clamp(p.pat/p.max,0,1);px(a-7,b-3,Math.ceil(14*f),2,f>.5?'#8fe04e':f>.25?'#ffc531':'#f23d2c')}}
+  if(heelLit(p)){const[x,y]=P(p.x,p.y),X=Math.round(x),Y=Math.round(y);for(const s of[-1,1])for(const[x1,y1,x2,y2]of[[9,-3,15,-7],[10,1,17,1],[8,4,13,9]]){const a=[X+s*x1,Y+y1],b=[X+s*x2,Y+y2];for(const d of[-1,1]){line([a[0],a[1]+d],[b[0],b[1]+d],INK)}line(a,b,'#ffd766')}}
+  const left=patOf(p);if(p.mt>0){bubble(a-9,b-20,20,18);g.drawImage(ico[p.mood],a-7,b-19)}else if(left!=null){px(a-8,b-4,16,4,INK);const f=clamp(left,0,1);px(a-7,b-3,Math.ceil(14*f),2,f>.5?'#8fe04e':f>.25?'#ffc531':'#f23d2c')}}
  if(phase==='night'){g.globalCompositeOperation='multiply';px(0,0,VW,VH,'#a58fc4');g.globalCompositeOperation='source-over'}
 }
 
@@ -435,7 +459,7 @@ function drawBelt(){
  for(const y of ys)for(let x=off-12;x<W;x+=12){poly([[x,y-10],[x+2,y-10],[x-2,y+6],[x-4,y+6]],'#544c74')}
  for(const tr of D.trays){const x=Math.round(trayX(tr)),y=ys[tr.lane];if(!tr.fly){ell(x,y+2,31,9,'#231c3a');ell(x,y,30,9,'#94a3b0');ell(x,y-2,30,9,'#f2f6f7');ell(x,y-2,26,7,'#c2ccd4');if(HOV.tray===tr){ell(x,y-2,30,9,'#8dffe0');ell(x,y-2,26,7,'#c2ccd4')}}}
  for(const tr of[...D.trays].sort((a,b)=>a.fly-b.fly)){let x=Math.round(trayX(tr)),y=ys[tr.lane]-3;const f=flyT(tr);x+=Math.round(f.dx);y-=Math.round(f.dy);
-  g.drawImage(FOOD.bun,x-37,y-34);if(tr.fr)g.drawImage(carton(tr.fr),x+46-19,y+3-44);if(tr.dr){const d=tr.dr,X=x+cupX(tr);if(d.cup){const top=Math.round(y+5-40-(1-(d.an??1))**2*14),ic=d.gi&&!calm&&d.ip<1;g.drawImage(cupS(d.cup,1,d.gi&&!ic,1),X-14,top);if(ic)iceFx(X,top+16,d)}else if(!tr.fly){ell(X,y+4,9,3,'#8dffe0');ell(X,y+4,7,2,'#3a3350')}}if(tr.sh){const m=tr.sh,X=x+cupX(tr);if(m.got)g.drawImage(cupS(P_(m.got.f[0]),1,0,1),X-14,Math.round(y+5-40-(1-(m.an??1))**2*14));else if(!tr.fly){ell(X,y+4,9,3,'#8dffe0');ell(X,y+4,7,2,'#3a3350')}}if(tr.pi){const X=x+pieX(tr);if(tr.pi.got)g.drawImage(FOOD[P_('slice')],X-Math.round(37*.72),Math.round(y+5-34*.72-(1-(tr.pi.an??1))**2*14),55,39);else if(!tr.fly){ell(X,y+4,12,4,'#8dffe0');ell(X,y+4,10,3,'#3a3350')}}tr.lay.forEach((i,k)=>g.drawImage(FOOD[lid(tr,k)],x-37+((tr.id*7+k*5)%3-1),Math.round(y-stackY(tr,k))-34));
+  if(!tr.hood)g.drawImage(FOOD.bun,x-37,y-34);if(tr.fr)g.drawImage(carton(tr.fr),x+46-19,y+3-44);if(tr.dr){const d=tr.dr,X=x+cupX(tr);if(d.cup){const top=Math.round(y+5-40-(1-(d.an??1))**2*14),ic=d.gi&&!calm&&d.ip<1;g.drawImage(cupS(d.cup,1,d.gi&&!ic,1),X-14,top);if(ic)iceFx(X,top+16,d)}else if(!tr.fly){ell(X,y+4,9,3,'#8dffe0');ell(X,y+4,7,2,'#3a3350')}}if(tr.sh){const m=tr.sh,X=x+cupX(tr);if(m.got)g.drawImage(cupS(P_(m.got.f[0]),1,0,1),X-14,Math.round(y+5-40-(1-(m.an??1))**2*14));else if(!tr.fly){ell(X,y+4,9,3,'#8dffe0');ell(X,y+4,7,2,'#3a3350')}}if(tr.pi){const X=x+pieX(tr);if(tr.pi.got)g.drawImage(FOOD[P_('slice')],X-Math.round(37*.72),Math.round(y+5-34*.72-(1-(tr.pi.an??1))**2*14),55,39);else if(!tr.fly){ell(X,y+4,12,4,'#8dffe0');ell(X,y+4,10,3,'#3a3350')}}tr.lay.forEach((i,k)=>g.drawImage(FOOD[lid(tr,k)],x-37+((tr.id*7+k*5)%3-1),Math.round(y-stackY(tr,k))-34));
   if(tr.off)g.drawImage(FOOD[tr.off.i],Math.round(x-37+tr.off.t*46),Math.round(y-34-30-Math.sin(tr.off.t*3)*16))}
  /* exit hatch */
  for(const y of ys){px(W-15,y-54,15,66,INK);px(W-13,y-52,13,62,'#ffc531');for(let k=-1;k<9;k++)poly([[W-13,y-52+k*9],[W,y-60+k*9],[W,y-56+k*9],[W-13,y-48+k*9]],INK);px(W-9,y-48,9,56,'#120d2b');px(W-7,y-46,7,52,'#2c2545')}
@@ -637,7 +661,7 @@ function show(q,c,u,cx,cy,dot){
  if(T0>1.2&&!q.skip){c.font=`700 ${11*DPR}px Rubik,sans-serif`;c.textAlign='right';c.fillStyle='rgba(255,246,228,.75)';c.fillText('tap to skip',RD.x+RD.w-8*DPR,RD.y+10*DPR)}
  c.globalAlpha=1}
 /* name tags for the regulars */
-function tags(hd,k){if(!D)return;const c=cg;for(const p of D.ppl)if(p.reg||p.vex){const f=13*DPR,x=RD.x+(p.x-p.y+RD.w/KD/2+2)*KD,y=RD.y+((p.x+p.y)/2+RD.h/KD/2+26+5)*KD;c.font=`700 ${f}px Rubik,sans-serif`;const w=c.measureText(who(p)).width+12*DPR,X=clamp(x,RD.x+w/2+2,RD.x+RD.w-w/2-2);c.fillStyle='#f23d2c';c.beginPath();c.roundRect(X-w/2,y,w,f*1.5,look==='modern'?f*.75:0);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(who(p),X,y+f*.8)}}
+function tags(hd,k){if(!D)return;const c=cg;for(const p of D.ppl)if(p.reg||p.vex||sisOf(p)>=0){const f=13*DPR,x=RD.x+(p.x-p.y+RD.w/KD/2+2)*KD,y=RD.y+((p.x+p.y)/2+RD.h/KD/2+26+5)*KD;c.font=`700 ${f}px Rubik,sans-serif`;const w=c.measureText(who(p)).width+12*DPR,X=clamp(x,RD.x+w/2+2,RD.x+RD.w-w/2-2);c.fillStyle='#f23d2c';c.beginPath();c.roundRect(X-w/2,y,w,f*1.5,look==='modern'?f*.75:0);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(who(p),X,y+f*.8)}}
 /* what to reach for next, shown during the first two days */
 function hint(){const pl=D.plates;if(pl&&!D.hand&&(pl.wash?pl.wash.t===1:pl.dirty>1||pl.dirty&&!pl.clean))return BG.kit.find(c=>c.k==='w');const t=live1()[0];if(!t||!right(t)||D.hand)return null;const w=wants(t),g=BG.kit;
  if(w==='patty'&&S.grill){const n=D.hold.findIndex(p=>p&&done(p)>=(t.od[t.lay.length]||1));if(n>=0)return g.find(c=>c.k==='h'&&c.q===n);const i=D.grill.findIndex(Boolean);if(i<0)return BG.bins.find(b=>b.i==='patty');const p=D.grill[i];return p.fl?done(p)>=(t.od[t.lay.length]||1)?g.find(c=>c.k==='g'&&c.q===i):null:p.s[p.u]>=SIDE[1]?g.find(c=>c.k==='g'&&c.q===i):null}
@@ -654,7 +678,7 @@ function labels(){
  if(BG.hero){if(look==='modern'&&three)return;heroTitle(c,RB.x+RB.w/2,RB.y);if(BG.lid)c.drawImage(FOOD.top,RB.x+BG.lid[0]*K,RB.y+BG.lid[1]*K,FOOD.top.width*K,FOOD.top.height*K);return}
  c.save();c.beginPath();c.rect(RB.x,RB.y,RB.w,RB.h);c.clip();
  const at=(x,y)=>[RB.x+x*K,RB.y+y*K],tw=BG.tw*K;
- const ticket=big=>{for(const t of D.trays){if(t.fly>.12||!!t.big!==big)continue;const L=t.ord,n=L.length,[x0,y0]=at(trayX(t)-31,BG.ys[t.lane]+4),up=BG.tall?(stackY({lay:t.lay,an:[]},t.lay.length)+11)*K:0,lo=n>9?clamp(t.lay.length-1,0,n-7):0,hi=n>9?lo+7:n,more=n-hi,rows=hi-lo+(more?1:0),rh=Math.min(BG.row*K,(y0-up-RB.y-4*DPR)/(rows+(t.mod?1.15:.25))),fs=Math.min(rh*.86,17*DPR),hh=rh*rows+rh*(t.mod?1.15:.25),x=BG.tall?clamp(x0+31*K-tw/2,3*DPR,RB.w-tw-16*K):x0-tw,y=y0-hh-up;
+ const ticket=big=>{for(const t of D.trays){if(t.fly>.12||!!t.big!==big||t.hood)continue;const L=t.ord,n=L.length,[x0,y0]=at(trayX(t)-31,BG.ys[t.lane]+4),up=BG.tall?(stackY({lay:t.lay,an:[]},t.lay.length)+11)*K:0,lo=n>9?clamp(t.lay.length-1,0,n-7):0,hi=n>9?lo+7:n,more=n-hi,rows=hi-lo+(more?1:0),rh=Math.min(BG.row*K,(y0-up-RB.y-4*DPR)/(rows+(t.mod?1.15:.25))),fs=Math.min(rh*.86,17*DPR),hh=rh*rows+rh*(t.mod?1.15:.25),x=BG.tall?clamp(x0+31*K-tw/2,3*DPR,RB.w-tw-16*K):x0-tw,y=y0-hh-up;
   if(m){c.save();c.shadowColor='rgba(20,10,40,.45)';c.shadowBlur=10*DPR;c.shadowOffsetY=3*DPR}c.fillStyle='#fffaf0';R0(x,y,tw,hh,6*DPR);c.fill();if(m)c.restore();else{c.strokeStyle=INK;c.lineWidth=2*DPR;c.strokeRect(x,y,tw,hh)}
   let yy=y;c.textAlign='left';if(t.mod){c.fillStyle='#f23d2c';R0(x,y,tw,rh*1.05,5*DPR);c.fill();c.fillStyle='#fff';c.font=F(fs*.95);c.textAlign='center';c.fillText(t.mod[0].toUpperCase()+t.mod.slice(1),x+tw/2,y+rh*.56,tw*.94);c.textAlign='left';yy+=rh*1.08}
   const ok=right(t),done=t.lay.length;if(more){c.fillStyle='#8a85a8';c.font=F(fs*.9);c.textAlign='center';c.fillText(`+ ${more} more`,x+tw/2,yy+rh*.54,tw*.94);c.textAlign='left';yy+=rh}

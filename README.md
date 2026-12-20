@@ -28,7 +28,7 @@ Rust Belt, the original diner, is where it all started. Each station has its own
 - **Design the menu** and drag the layers into an order that people like. Some combinations are loved, others are not. You find out by selling them.
 - **Run the kitchen**, as much of it as you like. The grill, fries, drinks, milkshakes, dish washing and dessert oven can each be switched off at the start of a game. The counter holds three of them a day, and the belt slows down for every station you run yourself.
 - **Keep the regulars happy**, follow the fashions, build a streak for bigger tips, and survive ten days, or keep going in endless mode.
-- **Mind the Leather Babes of Hang-Ging.** They pay nothing for a flaw and tip double. Their leader, Lady Mei Vex, arrives in her own ship with a rite to be made exactly, and you rise from Worm to friend of the clan one perfect order at a time.
+- **Mind the Leather Babes of Hang-Ging.** They pay nothing for a flaw and tip double. Their leader, Lady Mei Vex, arrives in her own ship with a rite to be made exactly, and you rise from Worm to friend of the clan one perfect order at a time. Treat her three sisters well, because they talk. At the top she has a gift for your cook.
 - **Send it to take out.** Every order leaves in a paper bag, and you’re paid when the customer picks it up.
 - **Run out of something?** Even the sauce bottles run dry. The food replicator makes more, at double the price, with a suitably dramatic shimmer.
 

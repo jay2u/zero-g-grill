@@ -4,21 +4,11 @@ Ideas for Zero-G Grill that are picked, liked or only suggested. Everything that
 
 ## The Leather Babes and Lady Mei Vex, more to them
 
-JW likes all of these (20 December 2026). Claude recommended gossip, the heel tap and the sweet tooth as a first round, and the Ember Glaze machine in a round of its own. The names are suggestions.
+The first round (the named sisters, gossip, the heel tap, the sweet tooth and the collar) is built; see DESIGN.md. JW likes the rest too. Claude recommended the Ember Glaze machine as a round of its own.
 
-### The clan
-
-- **Three named sisters:** Jade inspects every layer, Suki is impatient and taps her nails, Ren orders the hottest thing you have.
-- **Gossip:** what the sisters ate reaches Mei. Good service and she arrives a little warmer; botch it and her tribute goes up.
 - **Sisters in pairs:** two sit down together, and both must be served within a few seconds, or neither is pleased.
 - **The stare:** other diners next to them on the belt sit up straight and dare not complain.
-
-### Lady Mei Vex
-
-- **Heel tap:** her boot taps faster and faster instead of a patience bar, and when it stops you're in trouble.
-- **Secret sweet tooth:** once the clan has gone, she sometimes slips back alone in a hooded cloak for a strawberry shake with extra cream. Nobody mentions it.
-- **Gifts with rank:** a crimson apron for the cook, lanterns for the diner, and at the top her own riding crop on the wall.
-- **The collar of honour (JW's idea):** at the highest rank Mei gives the cook a leather collar with a lock that only she holds the key to. It makes the cook part of the clan, the biggest honour anyone could wish for.
+- **Gifts with rank:** a crimson apron for the cook, lanterns for the diner, and her own riding crop on the wall.
 - **Ember Glaze machine:** for Friends of the Clan. Roast chillies, press them, infuse the oil and brush it on the patty. It can be switched off like every other station, and needs a design of its own.
 
 ## Taiwan street food, as new stations
