@@ -513,7 +513,7 @@ function patch(g,y,pts,lift,m){const c=pts.reduce((a,q)=>[a[0]+q[0]/pts.length,a
 const stroke=(g,y,pts,radii,lift,m)=>limb(g,pts.map(([u,v])=>[u,y+v,surf(u,v)+lift]),radii,m);
 /* quadratic curve through a control point */
 const bez=(a,c,b,n=10)=>[...Array(n+1)].map((_,i)=>{const t=i/n;return[0,1].map(k=>(1-t)*(1-t)*a[k]+2*t*(1-t)*c[k]+t*t*b[k])});
-const iris=M('#2a140e',.12,{clearcoat:1}),lip=M('#c8163c',.22,{clearcoat:1}),lipUp=M('#a80f30',.3,{clearcoat:.8}),blush=new THREE.MeshBasicMaterial({color:'#ff6f7a',transparent:true,opacity:.16,depthWrite:false,side:2});
+const iris=M2('#2a140e',.12,{clearcoat:1}),lip=M2('#c8163c',.22,{clearcoat:1}),lipUp=M2('#a80f30',.3,{clearcoat:.8}),blush=new THREE.MeshBasicMaterial({color:'#ff6f7a',transparent:true,opacity:.16,depthWrite:false,side:2});
 function face(g,y,up){
  add(g,headGeo(),skin,[0,y,0]);
  for(const s of[-1,1]){const P=(u,v)=>[s*u,v],inner=P(.5,-.08),outer=P(2.3,.34);
@@ -569,7 +569,7 @@ function vex(g,A,hands){const head=36.4;
  limb(g,[[0,40.8,-1.6],[-1.8,43.4,-4.4],[-4.6,40.5,-7.4],[-5.8,33,-7.6],[-5,26,-6.2],[-7,19,-4.2],[-9,17,-3]],[1.1,1.9,2.1,1.9,1.5,.9,.15],hair);
  }
 /* the choker's leather is polished harder than the rest, so the light runs round it */
-const gloss=M('#100a18',.2,{clearcoat:1,clearcoatRoughness:.04,sheen:.35,sheenColor:'#7a62c0',sheenRoughness:.3,envMapIntensity:1.45});
+const gloss=M2('#100a18',.2,{clearcoat:1,clearcoatRoughness:.04,sheen:.35,sheenColor:'#7a62c0',sheenRoughness:.3,envMapIntensity:1.45});
 /* tight and tall, with a silver buckle at the front */
 function choker(g){const y=32.6;add(g,new THREE.CylinderGeometry(1.14,1.22,2.5,32,1,true),gloss,[0,y,0]);for(const d of[-1.25,1.25])add(g,new THREE.TorusGeometry(1.14-d*.03,.13,8,32),gloss,[0,y+d,0],[PI/2,0,0]);
  const bar=(w,h,x,dy)=>add(g,new THREE.BoxGeometry(w,h,.25),steel,[x,y+dy,1.34]);bar(1.9,.3,0,.75);bar(1.9,.3,0,-.75);bar(.3,1.8,-.8,0);bar(.3,1.8,.8,0);bar(1.3,.2,.2,0)}
