@@ -22,6 +22,10 @@ let otrK='';function partyUI(){
  $('otrt').innerHTML=`Ready.\nOn the house! ${n} guest${n===1?'':'s'}.<i></i>`;
  $('otrm').innerHTML=Object.entries(TREATS).map(([id,o],i)=>`<button data-t="${id}"${S.cash<o.c*n?' disabled':''}><span>${i+1} ${o.n}</span><span>${o.c*n} cr</span></button>`).join('')+'<button data-t=""><span>0 Not now</span></button>'}
 $('otr').onclick=e=>{const b=e.target.closest('[data-t]');if(b)treat(b.dataset.t||null);else if(phase==='day'&&D.party&&D.party.st==='boot')D.party.t=BOOT};
+/* her close-up, while she makes her entrance */
+let vexK='';function vexUI(){const e=$('vexcard'),v=vexScene()&&D.vex.t>DOCK+.6&&D.vex;if(e.hidden===!!v)e.hidden=!v;if(!v){vexK='';return}const r=S.mei.rank,k=look+r+(v.t>DOCK+2.2);if(k===vexK)return;vexK=k;
+ $('vexpic').src=look==='modern'&&three?three.portrait():vexS(false,0,0,0).toDataURL();$('vexline').textContent=v.t>DOCK+2.2?['“You may try.”','“Again. With care.”','“Show me.”','“Do not spoil it.”','“Clan friend. I am hungry.”'][r]:'…';$('vexrank').textContent=`You are: ${RANKS[r]}`}
+$('vexcard').onclick=()=>skipVex();
 let askK='';function asking(){const e=$('ask'),a=phase==='day'&&!D.party&&D.ask;if(e.hidden===!!a)e.hidden=!a;if(!a){askK='';return}const k=a.p.id+look;if(k!==askK){askK=k;$('askt').textContent=`${who(a.p)}: “Nothing here for me. Could you do ${a.b.l.map(i=>NAME(i).toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1')} for ${a.b.p} cr?”`;$('askl').innerHTML=a.b.l.map(i=>im(i,48)).join('')}$('askbar').style.transform=`scaleX(${Math.max(0,a.t/8)})`}
 function nextUp(){const e=$('upnext'),on=phase==='day'&&S.gear.screen;if(e.hidden===!!on)e.hidden=!on;if(!on)return;
  const l=D.q.slice(0,2).map(p=>[p.kind,...(p.wish.fr?['fries']:[]),...(p.wish.dr?[p.wish.dr.k]:[]),...(p.wish.pi?['slice']:[]),...(p.wish.sh?[p.wish.sh.f[0]]:[])]),k=look+S.st+JSON.stringify(l);if(k===nextK)return;nextK=k;
@@ -82,6 +86,7 @@ function plan(keep){
  }else h=`<div>${Object.keys(GEAR).filter(k=>(!GEAR[k].g||S.has.grill)&&(!GEAR[k].f||S.has.fries)&&(!GEAR[k].d||S.has.drinks)&&(!GEAR[k].p||S.has.plates)&&(!GEAR[k].s||S.has.fries||S.has.drinks||S.has.oven||S.has.shake)&&(!GEAR[k].warm||S.st!==1)).map(k=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${GEAR[k].n}</b><small>${GEAR[k].t}</small></div>${S.gear[k]?'<b>Installed</b>':`<button data-g="${k}" ${S.cash-cost()<GEAR[k].c?'disabled':''}>${GEAR[k].c} cr</button>`}</div>`).join('')}</div>
   <div><b>Belt speed</b><p style="margin:2px 0 8px">How long each tray gives you. You can switch during the day too.</p><div class="lay">${PACE.map((p,i)=>`<button style="grid-template-columns:1fr auto" data-s="${i}" aria-pressed="${S.pace===i}"><span>${p.n}</span><small>${Math.round(p.s*ease()*(i===2?1:1.35))} s per tray, ${['smaller tips','normal tips',`bigger tips, sales pay ${Math.round(BRISK*100-100)}% more`][i]}</small></button>`).join('')}</div></div>
   <div class="card"><p>Docking rent tonight: ${Math.round(rent(S.day))} cr.</p></div>${Object.keys(S.perk).length?`<div class="card"><b>Favours</b>${REG.filter(q=>S.perk[q.id]).map(q=>`<p>${q.n}: ${q.r}</p>`).join('')}</div>`:''}<button id="fresh">Start a new game</button>`;
+ if(tab==='gear'&&S.mei&&S.mei.n)h=`<div class="card"><b>Lady Mei Vex</b><p>You are: <b>${RANKS[S.mei.rank]}</b>. She may dock from day ${S.mei.day}.</p>${S.perk.vex?'<p>Her banner hangs in your diner. The clan pays half for a flawed order.</p>':`<small>Her rite, exactly, from the bottom: ${RITE.map(i=>NAME(i).toLowerCase()).join(', ')}${(q=>(q.rare?', patty rare':'')+(q.fries?', fries with pickle mayo':'')+(q.drink?', Blue Nova with ice':''))(riteOf(S.mei.rank))}.</small>`}</div>`+h;
  $('body').innerHTML=h;$('body').scrollTop=y;
  const can=have('bun')>0&&S.menu.some(b=>b.l.length&&b.l.every(i=>have(i)>=b.l.filter(x=>x===i).length));
  $('foot').innerHTML=`<button class="go" id="open" ${S.day===1&&!can?'data-k="1"':can?'':'disabled'}>${can?(cost()?`Pay ${cr(cost())} and open`:'Open the grill'):S.day===1?'Stock up first':'Buy ingredients first'}</button>`;head();
@@ -179,7 +184,7 @@ $('pause').onclick=()=>{paused=!paused;if(D){D.hand=null;D.braking=false}$('paus
 $('snd').onclick=()=>openSound($('smenu').hidden);
 $('pace').onclick=e=>{const b=e.target.closest('button');if(b){S.pace=+b.dataset.s;for(const q of $('pace').children)q.setAttribute('aria-pressed',q===b)}};
 {const b=$('brake'),on=v=>{if(D)D.braking=v&&D.brake>.04};b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}on(true)};b.onpointerup=b.onpointercancel=()=>on(false);b.oncontextmenu=e=>e.preventDefault();
-addEventListener('keydown',e=>{if(phase!=='day'||e.ctrlKey||e.metaKey||e.altKey)return;if(D.party){const k=e.key;if(D.party.st==='menu'){if(k==='Escape'||k==='0')treat(null);else if(Object.keys(TREATS)[k-1])treat(Object.keys(TREATS)[k-1])}else if(D.party.st==='show'&&(k==='Escape'||k===' '||k==='Enter')){e.preventDefault();skipShow()}return}const k=e.key.toLowerCase(),t=live1()[0],ft=live1().find(x=>x.fr&&!frOk(x)),dt=live1().find(x=>x.dr&&!drOk(x));
+addEventListener('keydown',e=>{if(phase!=='day'||e.ctrlKey||e.metaKey||e.altKey)return;if(D.party){const k=e.key;if(D.party.st==='menu'){if(k==='Escape'||k==='0')treat(null);else if(Object.keys(TREATS)[k-1])treat(Object.keys(TREATS)[k-1])}else if(D.party.st==='show'&&(k==='Escape'||k===' '||k==='Enter')){e.preventDefault();skipShow()}return}if(vexScene()){if(e.key==='Escape'||e.key===' '||e.key==='Enter'){e.preventDefault();skipVex()}return}const k=e.key.toLowerCase(),t=live1()[0],ft=live1().find(x=>x.fr&&!frOk(x)),dt=live1().find(x=>x.dr&&!drOk(x));
  if(k===' '&&!$('brake').hidden){e.preventDefault();if(!e.repeat)on(true);return}if(e.repeat||paused)return;
  if(D.ask&&(k==='y'||k==='n')){k==='y'?askYes():askNo();return}
  if(k==='g')setLook(look==='modern'?'retro':'modern');
@@ -207,7 +212,7 @@ const kitAt=(x,y,k)=>BG.kit.find(c=>(!k||c.k===k)&&x>=c.x&&x<c.x+c.w&&y>=c.y&&y<
 const onCarton=(t,x)=>{if(!t)return 0;const d=x-trayX(t);return(t.dr||t.sh)&&Math.abs(d-cupX(t))<(t.fr?11:15)?2:t.fr&&d>31?1:0};
 let press=null;
 cv.addEventListener('pointerdown',e=>{
- if(phase!=='day'||paused||e.button)return;const[x,y]=toBelt(e);if(D.party){if(D.party.st==='boot')D.party.t=BOOT;else skipShow();return}if(y<0){const r=cv.getBoundingClientRect();if(onCabinet((e.clientX-r.left)*DPR,(e.clientY-r.top)*DPR))knock();return}e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}press=null;
+ if(phase!=='day'||paused||e.button)return;const[x,y]=toBelt(e);if(D.party){if(D.party.st==='boot')D.party.t=BOOT;else skipShow();return}if(vexScene()){skipVex();return}if(y<0){const r=cv.getBoundingClientRect();if(onCabinet((e.clientX-r.left)*DPR,(e.clientY-r.top)*DPR))knock();return}e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}press=null;
  if(D.hand){const t=trayAt(x,y),h=D.hand;if(t){drop(t);return}D.hand=null;const b=binAt(x,y)||kitAt(x,y);if(h.i==='shake'&&b&&b.k==='m'){pourOut();return}if(b&&(b.i===h.i||b.i==='top'&&h.i==='mid')&&!(b.i==='top'&&bigOn()&&!autoDrum&&y>b.y+22))return}
  const b=binAt(x,y),c=kitAt(x,y);if(b&&b.i==='top'&&bigOn()&&!autoDrum&&y>b.y+22)roll();
  else if(b)take(b,x,y);

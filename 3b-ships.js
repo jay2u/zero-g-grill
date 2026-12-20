@@ -5,6 +5,11 @@ const jet=(x,y,f,c1='#ffc531',c2='#f23d2c',k=1)=>{const L=Math.round((6+[0,3,1,4
 const nozzle=(x,y,h=8)=>{px(x,y-h/2,5,h,'#5a4f70');px(x+3,y-h/2-1,2,h+2,'#94a3b0')};
 const port=(x,y,on=1)=>{disc(x,y,2,'#3a415a');disc(x,y,1,on?'#fff0a8':'#58b4ea')};
 const ART={
+/* Mei's own: black lacquer and crimson battens. It only comes when she does */
+vex:{n:'Crimson junk',w:112,h:60,d(f){nozzle(90,42,12);jet(95,42,f,'#ff9ab0','#e0183f',1.3);
+ poly([[2,34],[16,40],[90,36],[96,34],[92,48],[24,52],[12,46]],'#1d1730');line([3,34],[16,40],'#e0183f');line([16,40],[96,34],'#e0183f');px(26,49,62,2,'#8e1030');px(20,43,70,1,'#5a5278');
+ for(const[x,t,w]of[[30,8,20],[54,2,24],[78,12,16]]){line([x,t-2],[x,38],'#5a5278');poly([[x-w/2,t+3],[x+w/2,t],[x+w/2-2,34],[x-w/2+3,35]],'#c9143c');for(let y=t+7;y<34;y+=6)line([x-w/2+1,y+1],[x+w/2-1,y-1],'#1d1730');px(x-1,t-3,3,2,'#ffd766')}
+ for(let i=0;i<6;i++)px(30+i*9,44,3,3,(i+f)%4?'#ffd766':'#fff0a8');disc(8,30,3,f%2?'#ff9ab0':'#e0183f');px(8,26,1,2,'#c2ccd4')}},
 noodle:{n:'Noodle freighter',w:96,h:54,d(f){nozzle(78,38,10);jet(83,38,f);
  poly([[4,38],[12,30],[78,30],[78,46],[14,46]],'#2b8a80');px(12,31,66,3,'#3fb3a2');px(14,43,64,3,'#1f6f6a');
  poly([[6,37],[12,31],[22,31],[22,38]],'#bfffe0');px(16,32,1,6,'#2b8a80');
@@ -108,8 +113,11 @@ function traffic(t,st,W){const out=[],m=110,pool=[...COMMON,...COMMON,...COMMON,
  {const q=run(0,1,7,.75,400,31);if(q)out.push({...q,kind:'whale',lane:3,k:1,y:.2+Math.sin(t*.3)*.015,f:Math.floor(t*2)%4})}
  LANE.forEach((L,i)=>{const q=run(L,L.k,L.v,L.off,0,i*11+3);if(!q)return;const kind=pool[Math.floor(h(q.n,i*11+5)*pool.length)],w=!!HULL[kind];
   out.push({...q,kind,lane:i,k:L.k,dim:L.dim||0,y:L.y+(q.x/W-.5)*.07+Math.sin(t*1.3+i*2)*.004,f:w?Math.floor(t*4)%32:Math.floor(t*8)%4})});
+ /* her ship comes in from the right and holds station: dock runs from 0 to 1 */
+ if(dock!==null){const e=1-(1-dock)**3;out.push({n:0,x:W+m+(Math.max(60,W*.17)-W-m)*e,dir:-1,kind:'vex',lane:4,k:1,dim:0,y:W<260?.09:.3+Math.sin(t*1.1)*.004,f:Math.floor(t*8)%4})}
  return out}
 /* old skool sprites, made when first seen; half size keeps each 2x2 block's commonest colour, so edges stay hard */
+let dock=null;const moor=v=>{dock=v};
 const cache={},COL={boomslang:'#e8fbff',bushmaster:'#8dffe0',habu:'#ffd766'};
 function halve(c){const w=c.width>>1,H=c.height>>1,s=c.getContext('2d').getImageData(0,0,c.width,c.height).data,o=canvas(w,H),x=o.getContext('2d',{willReadFrequently:true}),im=x.createImageData(w,H);
  for(let y=0;y<H;y++)for(let X=0;X<w;X++){const l=[0,4,c.width*4,c.width*4+4].map(d=>(y*2*c.width+X*2)*4+d).filter(i=>s[i+3]>127);if(l.length<2)continue;const n=i=>l.filter(j=>s[j]===s[i]&&s[j+1]===s[i+1]).length,i=l.reduce((a,b)=>n(b)>n(a)?b:a);im.data.set([s[i],s[i+1],s[i+2],255],(y*w+X)*4)}
@@ -119,4 +127,4 @@ function image(kind,f,k,dim){const key=[kind,f,k,dim].join();if(cache[key])retur
  else{const a=ART[kind];c=sprite(a.w,a.h,0,0,()=>a.d(f),0,8);if(k<1)c=halve(c);outline(c,c.width,c.height,c.getContext('2d'))}
  if(dim){const x=c.getContext('2d');x.globalCompositeOperation='source-atop';x.fillStyle=`rgba(26,17,64,${dim})`;x.fillRect(0,0,c.width,c.height)}
  return cache[key]=c}
-return{ART,HULL,faces,traffic,image,COL}})();
+return{ART,HULL,faces,traffic,image,COL,moor}})();

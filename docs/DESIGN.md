@@ -88,12 +88,26 @@ Five species are in port at a time, out of a bigger pool, so the screens stay fi
 | Lull | 12 | tomato, lettuce | 3 layers, by far the most patient. Likes shakes. | Aunt Hush: three layers, no patty or bacon. Favour: drinks and shakes earn 1 cr more. |
 | Echo | 18 | House sauce, pickle, cheese | 4 layers. | The Twins: the same thing twice in a row. Favour: House sauce and Mustard are free. |
 | Sniff | 26 | truffle, lettuce, mustard | 4 layers, impatient and picky. | M. Verdigris: four different layers with mustard. Favour: reputation from perfect orders grows a quarter faster. |
+| Babe | 24 | Red Shift, patty, onion | Perfect or nothing: any flaw pays nothing. Tips double. | Lady Mei Vex, who is not a regular but a visit. |
 
 - Vant, Morrow and Sniff are wealthy: a wrong order or a walk-out from the queue costs double reputation.
 - Days 1 to 3 keep the station's own five. The line-up changes on days 4, 7 and 10, then every 3 days. Two leave and two arrive, newcomers not yet seen first. Flurf and Drift never leave their station.
 - The evening report says who arrives and who leaves. Only crowds of species in port can happen, and each newcomer has a crowd of its own.
 - **Easy going** is a switch under Advanced on the new-game screen: changes on days 4 and 8 (then every 4), no double reputation hit, a queue that waits 25% longer, rent 20% lower, the replicator at 1.5 times the price, and a best score of its own.
 - Games saved before this keep their five species.
+
+## The Leather Babes of Hang-Ging and Lady Mei Vex
+
+JW's idea, designed with JW on 20 December 2026. A clan of adult women in black leather, tight corsets, stiletto boots, opera gloves and buckled chokers: pulp-cover glamour, not explicit. They are our own characters; the nod is to Space Quest IV.
+
+- **The clan** is a species in the pool. It always arrives with the first change of the line-up (day 4), and brings its own crowd night. A flawed order pays nothing and costs a little reputation; a perfect one tips double.
+- **Lady Mei Vex** docks the day after the clan first turns up, then every third day, 45 seconds into the shift, whether or not the clan is still in port.
+- **The entrance** lasts 8.5 s and the shift stands still: her crimson junk docks, the lights drop to crimson, the queue steps aside, two of the clan bow and a close-up shows her. A tap, Space, Enter or Escape cuts it short. Reduced motion holds the lights and the ship still.
+- **The rite** is exact. From the bottom: patty, Red Shift, onion, cheese, lettuce. Each success adds a rule: the patty rare, then fries with pickle mayo, then Blue Nova with ice. She only asks for what is plugged in that day. She waits at the head of the queue, and her tray travels at half speed.
+- **The ladder:** Worm, Tolerable, Acceptable, Worthy, Friend of the Clan. Success draws off one glove, pays a tribute (60 to 150 cr) and lifts you a rung. Failure is “Disappointing.”: no pay, a little reputation lost, and you keep your rung. The Kitchen tab shows where you stand and what she will ask.
+- **The top perk:** her crimson banner hangs in the diner, and the clan pays half for a flawed order.
+
+In the code: `S.mei` holds the next day, your rung and the count; see `vexCome`, `vexStep` and `vexJudge` in `2-sim.js`, `babeArt` and `vexArt` in `3-retro.js`, and `clan3` in `5-modern.js`.
 
 ## Customers
 

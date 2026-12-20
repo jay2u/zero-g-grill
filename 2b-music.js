@@ -100,6 +100,8 @@ function dance(q){
 function music(){
  if(!ac)return;const on=sm===1&&!paused,file=!!TUNES[tune].file,q=on&&phase==='day'&&D.party;
  /* the party has its own tune: yours waits, and picks up where it was */
+ /* she brings her own silence, and the theme plays into it */
+ if(on&&vexScene()){record(false);if(mus)mus.g.gain.setTargetAtTime(0,ac.currentTime,.08);return}
  if(q&&q.st==='show'){record(false);if(mus)mus.g.gain.setTargetAtTime(0,ac.currentTime,.04);if(ac.state!=='suspended')dance(q);return}
  if(pg){pg.g.gain.setTargetAtTime(0,ac.currentTime,.05);pg=null}
  if(on&&file){record(true);if(mus)mus.g.gain.setTargetAtTime(0,ac.currentTime,.06);return}record(false);if(!on){if(mus)mus.g.gain.setTargetAtTime(0,ac.currentTime,.06);return}
