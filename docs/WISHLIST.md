@@ -18,6 +18,7 @@ JW likes all of these (20 December 2026). Claude recommended gossip, the heel ta
 - **Heel tap:** her boot taps faster and faster instead of a patience bar, and when it stops you're in trouble.
 - **Secret sweet tooth:** once the clan has gone, she sometimes slips back alone in a hooded cloak for a strawberry shake with extra cream. Nobody mentions it.
 - **Gifts with rank:** a crimson apron for the cook, lanterns for the diner, and at the top her own riding crop on the wall.
+- **The collar of honour (JW's idea):** at the highest rank Mei gives the cook a leather collar with a lock that only she holds the key to. It makes the cook part of the clan, the biggest honour anyone could wish for.
 - **Ember Glaze machine:** for Friends of the Clan. Roast chillies, press them, infuse the oil and brush it on the patty. It can be switched off like every other station, and needs a design of its own.
 
 ## Taiwan street food, as new stations
