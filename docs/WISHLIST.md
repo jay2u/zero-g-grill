@@ -13,6 +13,12 @@ JW asked for this on the list on 19 December 2026. Nothing is designed yet. The 
 
 Like every station it can be switched on or off at the start of a game, and competes for the counter's three places. If the counter gets tight, try the drum first (see DESIGN.md).
 
+## Make your own ice
+
+Picked by JW on 20 December 2026. Today ice is bought in and lives in a bin. Instead, fill a tray with water, slot it into a freezer, and crack out the cubes when they're ready. It's the multi-stage assembly JW likes, and running out means you forgot to plan rather than to buy.
+
+Still to decide: where the freezer goes, since the phone layout is full, and whether it replaces buying ice or tops it up. Claude also suggested chipping shards off a comet ice block, and ice that melts if added too early.
+
 ## Species arrive by ship
 
 Parked on 19 December 2026; JW loves the idea but it is a lot of work. Each customer species gets its own ship, which passes or docks when they turn up. It would tie the ships into the game rules and needs a design per species.

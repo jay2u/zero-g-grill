@@ -83,8 +83,10 @@ function makeModern(THREE,gl){
   ...Object.fromEntries(DRINKS.map(i=>['liq_'+i,()=>group(mesh(liqG,liqM[i]))])),
   ...Object.fromEntries(Object.keys(TUB).flatMap(i=>[['liq_'+i,()=>group(mesh(liqG,liqM[i]))],[i,()=>{const G=group(G0['liq_'+i](),G0.cup(),G0.straw());G.children[0].position.y=.6;return G}]])),
   icecream(){const G=new THREE.Group();for(const[x,z,y,k]of[[-10,2,8,'vanilla'],[10,2,8,'berry'],[0,-2,20,'choc']])G.add(at(mesh(sph(10.5,24),liqM[k]),x,y,z));return G},
-  ice(){const G=new THREE.Group(),r=rngOf(12);for(let i=0;i<11;i++){const a=i*2.4,q=Math.sqrt(i/11)*19;G.add(at(new THREE.Mesh(rb(8.5,8.5,8.5,1.4),iceM),Math.cos(a)*q,4+r()*5,Math.sin(a)*q*.75,r()*.7,r()*3,r()*.7))}return G},
-  cubes(){const G=new THREE.Group();for(const[x,y,z,a]of[[-3,0,1.5,.3],[3,.6,-1,1.1],[.5,1.8,3.2,2]])G.add(at(new THREE.Mesh(rb(5.4,5.4,5.4,.9),iceM),x,y,z,.3,a,.25));return G},
+  ice(){const G=new THREE.Group(),r=rngOf(12);for(let i=0;i<9;i++){const a=i*2.4,q=Math.sqrt(i/9)*17;G.add(at(new THREE.Mesh(rb(11,11,11,1.8),iceM),Math.cos(a)*q,5+r()*6,Math.sin(a)*q*.75,r()*.7,r()*3,r()*.7))}return G},
+  cube1(){const G=new THREE.Group();G.add(new THREE.Mesh(rb(7,7,7,1.2),iceM));return G},
+  ...Object.fromEntries(DRINKS.map(i=>['drop_'+i,()=>group(mesh(sph(1.5,10),liqM[i]))])),
+  icescoop(){const G=new THREE.Group(),h=mesh(cyl(2,2,22,14),dark);h.rotation.z=PI/2;h.position.set(24,4,0);G.add(at(mesh(rb(28,2,22,.8),steel),0,0,0),at(mesh(rb(28,8,2,.8),steel),0,4,11),at(mesh(rb(28,8,2,.8),steel),0,4,-11),at(mesh(rb(2,10,22,.8),steel),14,5,0),h);for(const[x,y,z,a]of[[-6,6,-4,.3],[5,5,4,1.1],[0,12,0,2],[9,5,-5,.7]])G.add(at(new THREE.Mesh(rb(9,9,9,1.5),iceM),x,y,z,.3,a,.25));return G},
   straw(){const G=new THREE.Group();G.add(at(mesh(cyl(.85,.85,25,14),strawM),2.6,17,-1.5,0,0,-.14),at(mesh(cyl(.85,.85,7,14),strawM),6.9,30.4,-1.5,0,0,-1.15));return G},
   ...Object.fromEntries(DRINKS.map(i=>[i,()=>{const G=group(G0['liq_'+i](),G0.cup(),G0.straw());G.children[0].position.y=.6;return G}])),
   plate(){return group(mesh(plateG,china))},dish(){const G=G0.plate();for(const[x,z,r,m]of[[-8,2,8,sauceM],[9,-3,6,cheeseM],[2,7,4.5,dipM.mayo],[-2,-8,4,leafyM]]){const b=at(mesh(sph(r,18),m),x,1.6,z);b.scale.set(1,.14,.75);G.add(b)}return G},
@@ -219,7 +221,9 @@ function makeModern(THREE,gl){
  const ovG=[0,1].map(()=>M({color:'#1a0c08',emissive:'#ff6a14',emissiveIntensity:.04,roughness:.7}));
  const glowG=M({color:'#111',emissive:'#6dff5a',emissiveIntensity:1.1}),drum=new THREE.Mesh(new THREE.CircleGeometry(1,40),M({roughness:.12,clearcoat:1,map:tex(256,256,x=>{const g=x.createRadialGradient(128,128,10,128,128,128);g.addColorStop(0,'#9be4ff');g.addColorStop(1,'#1c6f96');x.fillStyle=g;x.fillRect(0,0,256,256);const r=rngOf(8);x.strokeStyle='rgba(255,255,255,.75)';x.lineCap='round';for(let i=0;i<9;i++){x.lineWidth=5+r()*11;x.beginPath();x.arc(128,128,28+i*10,i*1.3,i*1.3+1.1+r());x.stroke()}for(let i=0;i<50;i++){x.fillStyle='rgba(255,255,255,.8)';x.beginPath();x.arc(r()*256,r()*256,2+r()*6,0,7);x.fill()}})})),drumD=M({color:'#141020',roughness:.15,clearcoat:1});const drumW=drum.material;drum.visible=false;belt.add(drum);
  /* a cup with some drink in it, at any fill level */
- const pour3=(i,lv,x,y,z,s,straw,ice)=>{const c=borrow('cup'),l=borrow('liq_'+i);c.position.set(x,y,z);c.scale.setScalar(s);l.position.set(x,y+.6*s,z);l.scale.set(s*(.9+.1*lv),s*Math.max(.03,lv),s*(.9+.1*lv));if(straw){const q=borrow('straw');q.position.set(x,y,z);q.scale.setScalar(s)}if(ice){const q=borrow('cubes');q.position.set(x,y+19.5*s,z);q.scale.setScalar(s)}};
+ const pour3=(i,lv,x,y,z,s,straw,ice)=>{const c=borrow('cup'),l=borrow('liq_'+i);c.position.set(x,y,z);c.scale.setScalar(s);l.position.set(x,y+.6*s,z);l.scale.set(s*(.9+.1*lv),s*Math.max(.03,lv),s*(.9+.1*lv));if(straw){const q=borrow('straw');q.position.set(x,y,z);q.scale.setScalar(s)}if(ice){const p=icePour(calm?1:ice);for(const e of p.cubes){const q=borrow('cube1');q.position.set(x+e.x*s,y+(23+e.y)*s,z+[1.6,-1,3,.4][e.k]*s);q.scale.setScalar(s);q.rotation.set(.3+e.r*.2,e.r,.25)}
+    for(const e of p.drops){const q=borrow('drop_'+i);q.position.set(x+e.x*s,y+(24+e.y)*s,z+(e.i%2?4:-2)*s);q.scale.setScalar(s*e.s)}
+    if(p.scoop){const q=borrow('icescoop');q.position.set(x+19*s,y+(46+p.scoop.lift)*s,z+2);q.scale.setScalar(s*.7);q.rotation.set(.25,0,p.scoop.tip*.85)}}};
  const rod=new THREE.Mesh(cyl(1.1,1.1,22,12),chromeM);rod.visible=false;belt.add(rod);
  const heat=new THREE.PointLight('#c070ff',0,60,1.5);belt.add(heat);
  const h3=i=>i==='bun'?7:i==='top'?16:i==='mid'?5.5:i.startsWith('patty')?6.8:({vanilla:24,choc:24,berry:24,local0:24,local1:24,local2:24,icecream:30,plate:4,dish:5,lemonade:24,cola:24,orange:24,nova:24,cup:24,ice:13,fries:9,potato:9,fries2:9,mayo:7,ketchup:7,pmayo:7,patty:6.8,cheese:1.9,lettuce:4,tomato:4,sauce:2,house:2,mustard:2,onion:3,pickle:3,bacon:3.6,jelly:6,frost:6.2,truffle:3,pie0:10,pie1:10,pie2:10,pied0:10,pied1:10,pied2:10,piex:10,slice0:17,slice1:17,slice2:17})[i];
@@ -230,7 +234,7 @@ function makeModern(THREE,gl){
   let glow=null;D.trays.forEach((tr,n)=>{const{Y,Z}=plates[tr.lane]||plates[0],x=Xof(trayX(tr)),p=plate[n%6];if(!tr.fly){p.visible=true;p.position.set(x,Y,Z);p.h.visible=HOV.tray===tr}
    const f=flyT(tr),X=x+f.dx;let y=Y+1.6+f.dy;const m=borrow('bun');m.position.set(X,y,Z);const tilt=tr.fly?Math.sin(tr.fly*7)*.1:0;m.rotation.set(0,tr.id,tilt);y+=7;tr.lay.forEach((i,k)=>{const a=tr.an[k]??1,m=borrow(lid(tr,k)),sq=1+Math.sin(Math.min(1,a)*PI)*.06;m.position.set(X+((tr.id*7+k*5)%3-1)-tilt*(y-Y),y+(1-a)*(1-a)*16,Z);m.rotation.set(0,tr.id*2+k*1.3,tilt);m.scale.set(sq,2-sq,sq);if(i==='jelly')glow=m.position;y+=h3(i)});
    if(tr.fr){const f3=tr.fr,m=borrow('box'+f3.n),cx=X+46,a=f3.an??1;m.position.set(cx,Y+.2+f.dy,Z+2);m.rotation.y=.2;f3.got.forEach((i,k)=>{const q=borrow(i);q.position.set(cx+(f3.got.length>1?(k?4.6:-4.6):0),Y+(f3.n>1?26:20)+k*1.4+f.dy+(k===f3.got.length-1?(1-a)*(1-a)*14:0),Z+4);q.scale.setScalar(f3.got.length>1?.72:.92)})}
-   if(tr.dr){const d=tr.dr,cx=X+cupX(tr),a=d.an??1;if(d.cup)pour3(d.cup,1,cx,Y+.3+f.dy+(1-a)*(1-a)*14,Z+4,1,1,d.gi);else if(!tr.fly){const m=coasters[n%5];m.visible=true;m.scale.setScalar(1);m.position.set(cx,Y+.8,Z+4)}}
+   if(tr.dr){const d=tr.dr,cx=X+cupX(tr),a=d.an??1;if(d.cup)pour3(d.cup,1,cx,Y+.3+f.dy+(1-a)*(1-a)*14,Z+4,1,1,d.gi?Math.max(.001,d.ip??1):0);else if(!tr.fly){const m=coasters[n%5];m.visible=true;m.scale.setScalar(1);m.position.set(cx,Y+.8,Z+4)}}
    if(tr.sh){const d=tr.sh,cx=X+cupX(tr),a=d.an??1;if(d.got)pour3(P_(d.got.f[0]),1,cx,Y+.3+f.dy+(1-a)*(1-a)*14,Z+4,1,1,0);else if(!tr.fly){const m=coasters[n%5];m.visible=true;m.scale.setScalar(1);m.position.set(cx,Y+.8,Z+4)}}
    if(tr.pi){const cx=X+pieX(tr),a=tr.pi.an??1;if(tr.pi.got){const m=borrow(P_('slice'));m.position.set(cx,Y+.3+f.dy+(1-a)*(1-a)*14,Z+5);m.scale.setScalar(.92);m.rotation.y=.15}else if(!tr.fly){const m=coasters[(n+3)%5];m.visible=true;m.position.set(cx,Y+.8,Z+5);m.scale.setScalar(1.35)}}
    if(tr.off){const m=borrow(tr.off.i);m.position.set(X+tr.off.t*46,Y+30+Math.sin(tr.off.t*3)*16,Z+20);m.rotation.z=-tr.off.t*2}});
@@ -260,13 +264,13 @@ function makeModern(THREE,gl){
    else if(q.k==='o'){const o=D.oven[q.q],on=o&&!o.n;ovG[q.q].emissiveIntensity=on?1.15+(calm?0:Math.sin(t*6+q.q*2)*.12):.03;if(on){const m=borrow(o.t<BAKE?P_('pie'):o.t>CHAR?'piex':P_('pied')),s=Math.min(.6,(q.w-9)/56);m.scale.setScalar(s);m.position.set(x,q.Y-3.2,q.z+3);m.rotation.y=.3;if(o.t>=BAKE)for(let e=0;e<2;e++){const c=sm[18+q.q*2+e],u=(t*.4+e/2+q.q*.3)%1;c.visible=!calm;c.material.color.set(o.t>CHAR-9?'#4a4048':'#ffffff');c.position.set(x+(e-.5)*8+Math.sin(u*5)*2,q.Y+10+u*24,q.z+17);c.scale.setScalar(13+u*18);c.material.opacity=(1-u)**1.2*Math.min(1,u*5)*(o.t>CHAR-9?.9:.5)}}
     else if(o)for(let k=0;k<o.n;k++){const m=borrow(P_('slice')),s=Math.min(.7,(q.w-2.5)/40);m.scale.setScalar(s);m.position.set(x+(k-(o.n-1)/2)*q.w*.2,q.Y-3+(o.n-1-k)*2.4,q.z-4+k*5);m.rotation.y=.2+k*.3}}
    else if(q.k==='p'){const s=Math.min(.62,(q.w-2)/58);for(let k=0;k<D.plates.clean;k++){const m=borrow('plate');m.scale.setScalar(s);m.position.set(x,q.Y-6.4+k*1.9,q.z);m.rotation.y=k}}
-   else if(q.k==='i'){const m=borrow('ice');m.scale.setScalar(Math.min(1.25,(q.w-1.5)/38));m.position.set(x,q.Y-6,q.z)}
+   else if(q.k==='i'){const m=borrow('ice');m.scale.setScalar(Math.min(1.25,(q.w-1.5)/38));m.position.set(x,q.Y-6,q.z);iceM.emissiveIntensity=calm?.18:.18+Math.max(0,Math.sin(t*2.6))**6*.4}
    else if(q.k==='t'){for(let k=0;k<Math.min(3,Math.ceil(D.tub/3));k++){const m=borrow('fries');m.scale.setScalar(Math.min(1.05,(q.w-4)/35));m.position.set(x+(k-1)*1.4,q.Y-7+k*4,q.z);m.rotation.y=k*1.9}}
    else{const m=borrow('b_'+q.i);m.scale.setScalar(Math.min(1.4,(q.w-1.5)/14.4));m.position.set(x,q.Y-6.5+(HOV.kit===q?1.5:0),q.z+2);m.rotation.y=.5;if(D.hand&&D.hand.i===q.i)m.visible=false}}
   replicator3(t);
   if(D.hand&&D.hand.i==='shake'){pour3(P_(D.mix.s[0]),1,Xof(D.hand.x),Yof(D.hand.y+12,330),330,1,1,0);return}
   if(D.hand&&DRINK[D.hand.i]){pour3(D.hand.i,1,Xof(D.hand.x),Yof(D.hand.y+12,330),330,1,1,0);return}
-  if(D.hand){const hi=D.hand.i,m=borrow(SAUCE[hi]?'b_'+hi:hi==='fries'?'scoop':handId()),z=330;if(SAUCE[hi]){m.position.set(Xof(D.hand.x),Yof(D.hand.y-14,z),z);m.rotation.set(0,.5,PI-.25);return}m.position.set(Xof(D.hand.x),Yof(D.hand.y,z),z);m.rotation.set(.12,.4,Math.sin(t*5)*.04)}
+  if(D.hand){const hi=D.hand.i,m=borrow(SAUCE[hi]?'b_'+hi:hi==='fries'?'scoop':hi==='ice'?'icescoop':handId()),z=330;if(SAUCE[hi]){m.position.set(Xof(D.hand.x),Yof(D.hand.y-14,z),z);m.rotation.set(0,.5,PI-.25);return}m.position.set(Xof(D.hand.x),Yof(D.hand.y,z),z);m.rotation.set(.12,hi==='ice'?-.4:.4,Math.sin(t*5)*.04)}
  }
 
  /* ---------- diner scene ---------- */
