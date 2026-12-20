@@ -62,7 +62,7 @@ const STN=[
 const port=()=>S.port||here().sp,own=()=>here().new?here().new[0]:null,poolOf=()=>[...here().sp,...NEWSP];
 const turnDay=d=>!!S.rot&&d>=4&&(d-4)%(S.easy?4:3)===0;
 /* two leave and two arrive. Arrivals favour faces not seen yet this season; the station's own species stays */
-function rotate(){const r=rngOf(S.seed*13+S.day*7),P=[...port()],seen=S.seen||(S.seen=[...P]),go=P.filter(k=>k!==own()),out=[],inn=[];
+function rotate(){const r=rngOf(S.seed*13+S.day*7),P=[...port()],seen=S.seen||(S.seen=[...P]),go=P.filter(k=>k!==own()&&k!=='Babe'),out=[],inn=[];
  for(let i=0;i<2;i++)out.push(go.splice(Math.floor(r()*go.length),1)[0]);
  const c=poolOf().filter(k=>!P.includes(k));for(let i=0;i<2&&c.length;i++){const f=c.filter(k=>!seen.includes(k)),q=f.length?f:c,k=!i&&f.includes('Babe')?'Babe':q[Math.floor(r()*q.length)];/* the clan comes with the first change of the line-up */inn.push(k);c.splice(c.indexOf(k),1)}
  out.length=inn.length;S.port=P.map(k=>out.includes(k)?inn[out.indexOf(k)]:k);for(const k of inn)if(!seen.includes(k))seen.push(k);return{out,inn}}
@@ -156,7 +156,7 @@ function pickStation(k,at){if(!S.has[k])return false;const s=sockets(),from=s.in
  if(at===undefined)at=from<0?s.indexOf(null):null;
  if(at===null){if(from<0)return false;s[from]=null;off(k)}else{const old=s[at];if(at<0||old===k)return false;if(from>=0)s[from]=old;else{if(old)off(old);S[k]=true}s[at]=k}
  S.sock=s;return true}
-const fresh=(grill=true,fries=true,drinks=true,plates=true,st=0,oven=true,shake=true)=>({v:1,begun:0,st,grill,fries,drinks,plates,oven,shake,has:{grill,fries,drinks,plates,oven,shake},fp:5,dp:4,pp:6,mp:8,seed:Math.floor(Math.random()*1e6),day:1,cash:120,rep:50,pace:1,gear:{},perk:{},reg:{},rot:1,easy:false,port:[...STN[st].sp],seen:[...STN[st].sp],big:{p:75,on:1,v:2},tired:{},found:{},bestRun:0,earned:0,endless:0,
+const fresh=(grill=true,fries=true,drinks=true,plates=true,st=0,oven=true,shake=true)=>({v:1,begun:0,st,grill,fries,drinks,plates,oven,shake,has:{grill,fries,drinks,plates,oven,shake},fp:5,dp:4,pp:6,mp:8,seed:Math.floor(Math.random()*1e6),day:1,cash:120,rep:50,pace:1,gear:{},perk:{},reg:{},rot:1,easy:false,port:[...STN[st].sp,'Babe'],seen:[...STN[st].sp,'Babe'],big:{p:75,on:1,v:2},tired:{},found:{},bestRun:0,earned:0,endless:0,
  stock:{bun:0,potato:0,cup:0,pie:0,icecream:0,mayo:SQ,ketchup:SQ,pmayo:SQ,...Object.fromEntries(IDS.map(i=>[i,0]))},hist:[],
  /* something for every species from the first day: three meat burgers, one of them cheap for Zibs, and one for the greens lovers */
  menu:[{n:'The Regular',l:['lettuce','patty','house','cheese','onion'],p:17},{n:'Garden Variety',l:['lettuce','tomato','cheese','sauce'],p:14},{n:'Cheese Rocket',l:['patty','cheese','sauce'],p:13},{n:'Red Giant',l:['patty','tomato','sauce'],p:14}]});
@@ -175,7 +175,7 @@ const cost=()=>Object.keys(basket).reduce((a,k)=>a+basket[k]*price(k),0),have=k=
 const made=b=>BUNC+b.l.reduce((a,i)=>a+price(i),0);
 const CROWD2=[{n:'Vant embassy reception',w:{Vant:6}},{n:'Morrow collectors’ convention',w:{Morrow:6}},{n:'Skrit miners off shift',w:{Skrit:6}},{n:'Maw eating contest',w:{Maw:6}},{n:'Lull sleep retreat',w:{Lull:6}},{n:'Echo choir rehearsal',w:{Echo:6}},{n:'Food guide inspection',w:{Sniff:6}},{n:'Leather Babes night out',w:{Babe:6}}];
 /* only crowds of a species in port can happen. A game without rotation gets exactly the old draw */
-const crowdOf=d=>{const a=here().cr,sp=here().sp,P=port(),as=c=>({n:c.n,w:Object.fromEntries(sp.map((k,i)=>[k,c.h[i]]))}),mix=as(a[5]),ok=[...a.slice(0,5).map(as),...CROWD2].filter(c=>P.includes(Object.keys(c.w).sort((x,y)=>c.w[y]-c.w[x])[0])),i=Math.floor(rngOf(S.seed+d*101)()*(ok.length+1)),c=d===1||i>=ok.length?mix:ok[i];
+const crowdOf=d=>{const a=here().cr,sp=here().sp,P=port(),as=c=>({n:c.n,w:Object.fromEntries(sp.map((k,i)=>[k,c.h[i]]))}),mix=as(a[5]),ok=[...a.slice(0,5).map(as),...CROWD2].filter(c=>{const k=Object.keys(c.w).sort((x,y)=>c.w[y]-c.w[x])[0];return P.includes(k)&&!(k==='Babe'&&d<4)}),i=Math.floor(rngOf(S.seed+d*101)()*(ok.length+1)),c=d===1||i>=ok.length?mix:ok[i];
  return{n:c.n,w:Object.fromEntries(P.map(k=>[k,c.w[k]||(c===mix?2:1)]))}};
 const rent=d=>(d<=DAYS?5+d*1.5:20+(d-DAYS)*11)*(S.perk.thrace?.7:1)*(S.st===2?1.5:1)*(S.easy?.8:1);
 /* fashion: every three days one ingredient is in and another is out */
@@ -247,6 +247,7 @@ function extras(p){const w={};if(S.day<2&&p.id<2)return w;
 function spawn(reg,ret){
  const r=D.r,w=D.w.w;let n=r()*Object.values(w).reduce((a,b)=>a+b),kind=port()[0];for(const k in w)if((n-=w[k])<0){kind=k;break}if(reg)kind=reg.k;if(ret)kind=ret.kind;
  const p={id:++D.id,kind,reg,v:reg?reg.v:r(),x:DOOR[0]-8,y:DOOR[1],f:r()*4,st:'in',k:ret?ret.k:.86+r()*.28,dir:[1,0],mt:0,back:ret?1:0};p.pat=p.max=WHO[kind].pat*(.9+r()*.25)*(S.gear.lamps?1.4:1)*(S.perk.blup?1.25:1)*(S.grill?1.15:1)*(S.fries?1.15:1)*(S.drinks?1.1:1)*(S.shake?1.08:1)*(S.oven?1.05:1)*(S.st===1?.85:1)*(reg?1.6:1)*(S.easy?1.25:1)*1.4;
+ if(kind==='Babe'&&S.day===1&&D.id===1)kind=port()[0];
  if(kind==='Babe'){const out=D.ppl.filter(o=>o.st!=='out').map(sisOf),free=[0,1,2].filter(i=>!out.includes(i)),n=free.length?pick(r,free):Math.floor(r()*3);p.v=(n+.5)/3;if(n===1)p.pat=p.max*=.7}
  p.want=choose(p);
  if(!reg&&!ret&&p.id>2&&bigOn()&&D.r()<bigOdds()&&inStock(bigB())){p.cust=bigB();p.want=-2;p.pat=p.max*=1.5}
@@ -261,10 +262,10 @@ const SIS=['Jade','Suki','Ren'],sisOf=p=>p.kind==='Babe'&&!p.vex&&!p.hood?Math.f
 const who=p=>p.vex?'Lady Mei Vex':p.hood?'The stranger':p.reg?p.reg.n:SIS[sisOf(p)]||p.kind;
 const UP=[0,-1],lanes=()=>S.gear.belt?2:1;
 function freeLane(){for(let l=0;l<lanes();l++){const a=D.trays.filter(t=>t.lane===l&&!t.fly);if(a.length<2&&a.every(t=>t.u>(t.big||t.vex?BIGGO:.72))&&!D.trays.some(t=>!t.fly&&t.u<.25))return l}return-1}
-/* Mei out of hours: a shake and nothing else, so the tray carries no burger */
+/* Mei out of hours: her treat and nothing else, so there is no burger and no plate */
 function orderHood(p){
- const l=freeLane();if(l<0)return;if(D.plates){if(!D.plates.clean)return;D.plates.clean--}
- D.q.shift();p.st='wait';p.slot=freeSlot(p);D.trays.push({t0:D.t,pc:S.pace,id:p.id,lane:l,u:0,c:p,ord:[],fr:null,dr:null,pi:null,sh:p.wish.sh,od:[],lay:[],dn:[],an:[],name:p.cust.n,mod:'',b:-2,cu:p.cust,hood:1,fly:0,first:false});snd('bell')}
+ const l=freeLane();if(l<0)return;
+ D.q.shift();p.st='wait';p.slot=freeSlot(p);D.trays.push({t0:D.t,pc:S.pace,id:p.id,lane:l,u:0,c:p,ord:[],fr:null,dr:null,pi:null,sh:null,...p.wish,od:[],lay:[],dn:[],an:[],name:p.cust.n,mod:'',b:-2,cu:p.cust,hood:1,fly:0,first:false});snd('bell')}
 const freeSlot=p=>{let s=0;while(D.ppl.some(o=>(o.st==='wait'||o.st==='bag')&&o!==p&&o.slot===s))s++;return s};
 function order(p){
  if(p.hood)return orderHood(p);
@@ -279,7 +280,7 @@ function order(p){
   if(D.r()<.6){ord.splice(i,1);mod=`no ${ING[x].n.toLowerCase()}`;mod=ord.includes(x)?`less ${ING[x].n.toLowerCase()}`:mod}else if(S.stock[x]>2&&ord.length<6){ord.splice(i,0,x);mod=`double ${ING[x].n.toLowerCase()}`}}
  S.stock.bun=Math.max(0,S.stock.bun-1-ord.filter(i=>i==='mid').length);/* Mei's rite is served whatever the bins say */ord.push('top');D.q.shift();p.st='wait';p.slot=freeSlot(p);
  const dn=p.vex?+(S.grill&&!!b.rare):S.grill&&S.day>2?WHO[p.kind].dn:0;
- D.trays.push({t0:D.t,pc:S.pace,id:p.id,lane:l,u:0,c:p,ord,fr,dr,pi,sh,od:ord.map(i=>i==='patty'?dn:0),lay:[],dn:[],an:[],name:b.n,mod,add,b:p.want,cu:p.cust,big:b.big,vex:p.vex,fly:0,first:S.day===1&&!D.trays.length&&!D.sold});if(!p.cust)D.by[p.want]++;if(b.big){D.big=(D.big||0)+1;say(`${who(p)}: “The Big Mess, please!”`,3)}if(p.vex)say('Lady Mei Vex: “The rite. Exactly.”',4);snd('bell');
+ D.trays.push({t0:D.t,pc:S.pace,id:p.id,lane:l,u:0,c:p,ord,fr,dr,pi,sh,od:ord.map(i=>i==='patty'?dn:0),lay:[],dn:[],an:[],name:b.n,mod:owes(p)?mod?`Clan first, ${mod}`:'Clan first':mod,add,b:p.want,cu:p.cust,big:b.big,vex:p.vex,fly:0,first:S.day===1&&!D.trays.length&&!D.sold});if(!p.cust)D.by[p.want]++;if(b.big){D.big=(D.big||0)+1;say(`${who(p)}: “The Big Mess, please!”`,3)}if(p.vex)say('Lady Mei Vex: “The rite. Exactly.”',4);snd('bell');
 }
 /* ---------- the belt ---------- */
 const wants=t=>t.lay.length<t.ord.length?t.ord[t.lay.length]:null;
@@ -290,10 +291,10 @@ const SIDE=[2,5,8],BURN=21,HEAT=20,done=q=>Math.max(q.s[0],q.s[1])>BURN?4:Math.m
 const WARM=.1;
 function park(g,q=D.hold.indexOf(null)){const p=D.grill[g];if(!p||q<0||D.hold[q]){if(p)say('The warming tray is full.',2);return false}const d=done(p);if(!d||d===4){say(d?'That one is past saving.':'Cook it first.',2);return false}D.hold[q]=p;D.grill[g]=null;snd('plop');if(S.day===1&&!D.tk){D.tk=1;say('It keeps warm there, and slowly cooks on.',4)}return true}
 function warm(dt){for(const p of D.hold)if(p&&done(p)<3)p.s[p.s[0]<p.s[1]?0:1]+=WARM*dt}
-const frOk=t=>!t.fr||t.fr.n>=2&&t.fr.got.length===t.fr.s.length&&t.fr.s.every(i=>t.fr.got.includes(i)),frBad=t=>t.fr&&t.fr.got.some((i,k)=>!t.fr.s.includes(i)||t.fr.got.indexOf(i)!==k);
-const drOk=t=>!t.dr||t.dr.cup===t.dr.k&&!!t.dr.gi===t.dr.ice,drBad=t=>t.dr&&(t.dr.cup&&t.dr.cup!==t.dr.k||t.dr.gi&&!t.dr.ice);
+const frOk=t=>!t.fr||t.fr.n>=2&&t.fr.got.length===(t.fr.x||t.fr.s.length)&&t.fr.s.every(i=>t.fr.got.includes(i)),frBad=t=>t.fr&&t.fr.got.some((i,k)=>!t.fr.s.includes(i)||!t.fr.x&&t.fr.got.indexOf(i)!==k);
+const drOk=t=>!t.dr||t.dr.cup===t.dr.k&&!!t.dr.gi===t.dr.ice&&(!t.dr.x||t.dr.done>=t.dr.x),drBad=t=>t.dr&&(t.dr.cup&&t.dr.cup!==t.dr.k||t.dr.gi&&!t.dr.ice);
 const sameShake=(a,b)=>[...a].sort().join()===[...b].sort().join(),shOk=t=>!t.sh||!!t.sh.got&&t.sh.got.th===t.sh.th&&sameShake(t.sh.got.f,t.sh.f),shBad=t=>t.sh&&t.sh.got&&!shOk(t);
-const piOk=t=>!t.pi||!!t.pi.got,ready=t=>t.hood?!!t.sh.got&&shOk(t):t.lay[t.lay.length-1]==='top'&&frOk(t)&&drOk(t)&&piOk(t)&&shOk(t);
+const piOk=t=>!t.pi||!!t.pi.got,ready=t=>t.hood?frOk(t)&&drOk(t)&&piOk(t)&&shOk(t):t.lay[t.lay.length-1]==='top'&&frOk(t)&&drOk(t)&&piOk(t)&&shOk(t);
 function lay1(q){if(S.stock.patty<1&&!grab('patty'))return false;if(q<0||D.grill[q]){say('The grill is full. Take one off first.');return false}S.stock.patty--;D.grill[q]={s:[0,0],u:0,fl:0};snd('sizzle');if(S.day===1&&!D.tg){D.tg=1;say('Wait for the bar, then tap the patty to flip it.')}return true}
 function flip(q){const p=D.grill[q];if(!p)return;if(done(p)===4){D.grill[q]=null;say('Scraped off the burnt one. It was brave.');snd('peel');return}if(p.s[p.u]<1)return;p.u^=1;p.fl=1;snd('sizzle');if(S.day===1&&!D.tf){D.tf=1;say('Now drag it onto the bun when it’s done.')}}
 const scoops=()=>S.gear.fryer?6:4,GOLD=5,DARK=17;
@@ -302,7 +303,7 @@ function basket1(q){const t=D.fry[q];if(!t){if(S.stock.potato<1&&!grab('potato',
 /* fries go in the carton by the scoop, then the sauce on top */
 function side(t,i){const f=t&&!t.fly&&t.fr;if(!f){if(t)say(i==='fries'?'They didn’t order fries.':'Sauces go on the fries.',2);return false}
  if(i==='fries'){if(D.tub<1){say('No fries in the container yet. Tap a basket.',2);return false}if(f.n>=2)return false;D.tub--;f.n++;snd('plop')}
- else{if(f.n<2){say('Fill the carton first: two scoops.',2);return false}if(f.got.length>2)return false;if(S.stock[i]<1){grab(i);return false}S.stock[i]--;f.got.push(i);const ok=!frBad(t);snd(ok?'plop':'bad');if(!ok)say('Wrong sauce. Tap the carton to start it again.',3)}
+ else{if(f.n<2){say('Fill the carton first: two scoops.',2);return false}if(f.got.length>=(f.x||3))return false;if(S.stock[i]<1){grab(i);return false}S.stock[i]--;f.got.push(i);const ok=!frBad(t);snd(ok?'plop':'bad');if(!ok)say('Wrong sauce. Tap the carton to start it again.',3)}
  f.an=0;if(ready(t)){t.fly=.001;t.first=false}return true}
 /* plates come back dirty. One tap loads and starts the washer, one tap unloads it */
 const WASH=()=>S.gear.steam?3:10;
@@ -317,10 +318,13 @@ function drink(t,i,q){const d=t&&!t.fly&&t.dr;if(!d){if(t)say(i==='ice'?'Ice goe
  if(i==='ice'){if(!d.cup){say('Drink first, then the ice.',2);return false}if(d.gi)return false;d.gi=1;d.ip=0;snd('ice')}
  else{if(d.cup)return false;d.cup=i;if(q!==undefined)D.tap[q]=0;snd('plop')}
  if(drBad(t)){snd('bad');say(d.cup!==d.k?`That’s ${NAME(d.cup).toLowerCase()}. Tap the cup to pour it away.`:'No ice, the ticket says. Tap the cup to start over.',3)}
- if(i!=='ice')d.an=0;if(ready(t)){t.fly=.001;t.first=false}return true}
+ if(i!=='ice')d.an=0;
+ /* a round of several: each full cup is set aside for the next */
+ if(d.x&&d.cup===d.k&&!!d.gi===d.ice&&++d.done<d.x){d.cup=null;d.gi=0;say(`${d.done} of ${d.x}.`,2)}
+ if(ready(t)){t.fly=.001;t.first=false}return true}
 /* milkshakes: two scoops, then the mixer. It starts thick, thins to smooth and ends as soup. One cup at a time, and you can
    mix ahead. on: 0 scooping, 1 running, 2 ready (k: 0 thick, 1 smooth), 3 soup */
-const MIXED=2,SMOOTH=11,SOUP=26,THICK=['Thick','Smooth'];
+const MIXED=2,SMOOTH=8.75,SOUP=26,THICK=['Thick','Smooth'];
 const idle=()=>Object.assign(D.mix,{s:[],t:0,on:0,k:0});
 function scoop(q){const m=D.mix;if(!m)return;if(m.on){say('The mixer is busy.',2);return}if(m.s.length>1){say('Two scoops is the limit. Tap the mixer.',2);return}if(S.stock.icecream<1&&!grab('icecream',q))return;S.stock.icecream--;m.s.push(FLAVS[q]);snd('plop')}
 function mixTap(){const m=D.mix;if(!m)return;
@@ -409,15 +413,15 @@ function endParty(){
  D.buzz=BUZZ;if(!q.dud)D.boost=BOOST;D.party=null;
  say(`The house is happy. Reputation +${Math.round(S.rep-was)}${q.dud?'':', and tips are up until closing'}.`,5)}
 /* what an order comes to, line by line, for the customer display */
-function bill(t){const b=t.cu||S.menu[t.b],cut=bare('grill')&&b.l.includes('patty')?Math.max(1,Math.round(b.p*READY)):0,l=t.hood?[]:[['burger',null,b.p-cut+(t.add||0)]];if(t.fr)l.push(['fries',null,S.fp]);if(t.dr)l.push(['drink',t.dr.k,S.dp]);if(t.sh)l.push(['shake',t.sh.f[0],S.mp]);if(t.pi)l.push(['pie',null,S.pp]);return l}
+function bill(t){const b=t.cu||S.menu[t.b],cut=bare('grill')&&b.l.includes('patty')?Math.max(1,Math.round(b.p*READY)):0,l=t.hood?[]:[['burger',null,b.p-cut+(t.add||0)]];if(t.fr)l.push(['fries',null,S.fp]);if(t.dr)l.push(['drink',t.dr.k,S.dp*(t.dr.x||1)]);if(t.sh)l.push(['shake',t.sh.f[0],S.mp]);if(t.pi)l.push(['pie',null,S.pp]);return t.c&&owes(t.c)?l.map(([k,x,c])=>[k,x,c*2]):l}
 function serve(t){
- const p=t.c,b=t.cu||S.menu[t.b],r=D.r,f=t.fr,dk=t.dr,pe=t.pi,sk=t.sh,tot=t.ord.length+(sk?2:0)+(f?1+f.s.length:0)+(dk?1+dk.ice:0)+(pe?1:0),cut=bare('grill')&&b.l.includes('patty')?Math.max(1,Math.round(b.p*READY)):0,per=b.p-cut+(t.add||0)+(f?S.fp:0)+(dk?S.dp:0)+(pe?S.pp:0)+(sk?S.mp:0);let off=dist(t.lay,t.ord);
+ const p=t.c,under=owes(p),b=t.cu||S.menu[t.b],r=D.r,f=t.fr,dk=t.dr,pe=t.pi,sk=t.sh,tot=t.ord.length+(sk?2:0)+(f?1+f.s.length:0)+(dk?1+dk.ice:0)+(pe?1:0),cut=bare('grill')&&b.l.includes('patty')?Math.max(1,Math.round(b.p*READY)):0,per=(b.p-cut+(t.add||0)+(f?S.fp:0)+(dk?S.dp*(dk.x||1):0)+(pe?S.pp:0)+(sk?S.mp:0))*(under?2:1);let off=dist(t.lay,t.ord);
  if(sk)off+=sk.got?!sameShake(sk.got.f,sk.f)+(sk.got.th!==sk.th):2;
  t.lay.forEach((i,k)=>{if(i==='patty'&&t.ord[k]==='patty'&&t.od[k]&&t.od[k]!==t.dn[k])off+=.5});
- if(f)off+=f.n<2?1+f.s.length:f.s.filter(i=>!f.got.includes(i)).length+f.got.filter(i=>!f.s.includes(i)).length;
+ if(f)off+=f.n<2?1+f.s.length:f.s.filter(i=>!f.got.includes(i)).length+f.got.filter(i=>!f.s.includes(i)).length+(f.x&&f.got.length<f.x?1:0);
  if(pe&&!pe.got)off++;
  if(dk)off+=dk.cup!==dk.k?1+dk.ice:+(!!dk.gi!==dk.ice);
- const acc=clamp(1-off/tot,0,1),harsh=Math.max(S.st===2?1.5:1,repHit(p.kind));D.trays.splice(D.trays.indexOf(t),1);if(D.plates)D.plates.back.push(5+r()*3);let pay=0,tip=0,mood;
+ /* kept waiting is as good as wrong */const acc=Math.min(t.snub?.99:1,clamp(1-off/tot,0,1)),harsh=Math.max(S.st===2?1.5:1,repHit(p.kind));D.trays.splice(D.trays.indexOf(t),1);if(D.plates&&!t.hood)D.plates.back.push(5+r()*3);let pay=0,tip=0,mood;
  const quick=acc===1&&(D.t-t.t0)/tot<=FAST,brisk=t.pc===2;
  if(S.mei&&p.kind==='Babe'&&!p.vex&&!p.hood)gossip(acc===1?1:-1);
  if(p.hood){[pay,tip,mood]=acc===1?[per,HOODTIP,'heart']:[0,0,'meh'];say(acc===1?'The stranger: “You saw nothing.”':'The stranger leaves without a word.',6)}
@@ -429,18 +433,22 @@ function serve(t){
   else if(D.run1===3||D.run1===6||D.run1===10||D.run1===STREAK)say(`${D.run1} perfect in a row. Tips are now ×${mult()}.`,4);else if(r()<.35||S.day===1)say(`${who(p)}: ${pick(r,p.kind==='Babe'?CLANLOVE:LOVE)}`)
   /* Jade pays for having looked, Suki for not being kept waiting */
   const n=sisOf(p);if(n===0)tip=Math.round(tip*1.4);if(n===1&&(D.t-t.t0)/tot<=FAST*1.3){tip=Math.round(tip*1.6);say('Suki: “Quick. Good.”',3)}}
+ /* for the first three days a sister lets a near miss go at half price */
+ else if(WHO[p.kind].strict&&S.day<4&&acc>=.7){pay=Math.round(per/2);mood='meh';say(`${who(p)}: “Close. Half, this once. From day 4, nothing.”`,5)}
  /* the clan: perfect or nothing, unless Mei calls you a friend */
- else if(WHO[p.kind].strict){pay=S.perk.vex?Math.round(per/2):0;mood='bad';const h=(acc<.7?1.5:.5)*(S.perk.ilsa?.5:1)*(S.st===2?1.5:1);S.rep-=h;p.lost=h;blame(t.u>=1?'Fell off the belt':'Wrong order');say(`${who(p)}: “Imperfect.” ${pay?'Pays half, for a friend of the clan.':'No payment.'}`)}
+ else if(WHO[p.kind].strict){pay=S.perk.vex&&!S.perk.collar?Math.round(per/2):0;mood='bad';const h=(acc<.7?1.5:.5)*(S.perk.ilsa?.5:1)*(S.st===2?1.5:1);S.rep-=h;p.lost=h;blame(t.u>=1?'Fell off the belt':'Wrong order');say(`${who(p)}: “Imperfect.” ${pay?'Pays half, for a friend of the clan.':'No payment.'}`);if(under&&!t.snub)punish(`${who(p)}: “Imperfect. Bow.” No payment.`)}
  else if(acc>=.7&&WHO[p.kind].full){pay=Math.round(per/2);mood='meh';say(`${who(p)}: “Close is not perfect.” Pays half.`)}
  else if(acc>=.7){pay=per;mood='good';say(`${who(p)}: “Close enough.”`)}
  else if(acc>=.4){pay=Math.round(per/2);S.rep-=harsh;p.lost=harsh;blame('Wrong order');mood='meh';say(t.lay.includes('top')?`${who(p)}: “This isn’t what I ordered.” Pays half.`:`${who(p)}: “An open sandwich. How modern.” Pays half.`)}
  else{S.rep-=2*harsh;p.lost=2*harsh;blame(t.u>=1?'Fell off the belt':'Wrong order');mood='bad';say(`${who(p)}: ${pick(r,BAD)} No payment.`)}
  if(!p.hood){if(WHO[p.kind].strict&&acc<1)D.run1=0;if(acc<1&&D.run1>2&&acc<.7)say(`There goes a streak of ${D.run1}.`,3);if(acc<.7)D.run1=0}
- if(!p.hood){const k=sig(p.kind,b.l);D.sp[k]=(D.sp[k]||0)+1;D.sold++}if(f)D.fsold=(D.fsold||0)+1;if(dk)D.dsold=(D.dsold||0)+1;if(pe)D.psold=(D.psold||0)+1;if(sk)D.shsold=(D.shsold||0)+1;if(pay&&S.perk.hush&&(dk||sk))pay++;if(pay&&t.big&&S.perk.gorbo)pay+=10;if(brisk)pay=Math.round(pay*BRISK);if(bare('plates')){S.cash--;D.spent++;D.disp=(D.disp||0)+1}
+ if(under){if(acc===1)redeem(p);else if(p.vex&&!t.snub)punish('Lady Mei Vex: “Disappointing. Bow.”')}
+ /* after the customer's own words, so that hers are what you read */obey(t);
+ if(!p.hood){const k=sig(p.kind,b.l);D.sp[k]=(D.sp[k]||0)+1;D.sold++}if(f)D.fsold=(D.fsold||0)+1;if(dk)D.dsold=(D.dsold||0)+1;if(pe)D.psold=(D.psold||0)+1;if(sk)D.shsold=(D.shsold||0)+1;if(pay&&S.perk.hush&&(dk||sk))pay++;if(pay&&t.big&&S.perk.gorbo)pay+=10;if(brisk)pay=Math.round(pay*BRISK);if(bare('plates')&&!t.hood){S.cash--;D.spent++;D.disp=(D.disp||0)+1}
  /* the money changes hands when the bag does */
  const settle=()=>{react(p,mood);S.cash+=tip+pay;D.tips+=tip;D.rev+=pay;snd(acc===1?'coin':acc<.7?'bad':'ok')},fries=!!f&&f.n>0,drink=dk&&dk.cup||null,shake=sk&&sk.got&&sk.got.f[0]||null,pie=!!pe&&!!pe.got;
  if(!t.lay.length&&!fries&&!drink&&!shake&&!pie){p.st='out';p.food=0;settle();return}
- p.st='bag';p.food=0;p.bag={t:0,n:t.big?3:Math.min(2,fries+!!(drink||shake)+pie),burger:t.lay.length>0,fries,drink,shake,pie,bad:acc<.7||acc<1&&!!(WHO[p.kind].full||WHO[p.kind].strict),left:!pay&&!tip,bill:bill(t),paid:pay+tip,settle};
+ p.st='bag';p.food=0;p.bag={t:0,clan:p.kind==='Babe'&&!p.hood,n:t.big?3:Math.min(2,fries+!!(drink||shake)+pie),burger:t.lay.length>0,fries,drink,shake,pie,bad:acc<.7||acc<1&&!!(WHO[p.kind].full||WHO[p.kind].strict),left:!pay&&!tip,bill:bill(t),paid:pay+tip,settle};
 }
 /* packed at the counter: dropped in, rolled shut and stamped, then picked up. A bag nobody pays for stays behind */
 const PACK=1,LINGER=2.4;
@@ -449,7 +457,7 @@ function step(dt){
  if(D.party)return partyStep(dt);
  if(D.vex&&D.vex.scene)return vexStep(dt);
  if(D.honor)return honorStep(dt);
- D.t+=dt;if(D.msgT>0)D.msgT-=dt;else D.msg='';
+ D.t+=dt;if(D.msgT>0)D.msgT-=dt;else D.msg='';if(D.bow>0)D.bow-=dt;
  D.next-=dt;if(D.buzz>0){D.buzz-=dt;D.next-=dt*.7}if(D.next<=0&&D.t<DUR){spawn();D.next=gap()/(S.day===1?.8:rush(D.t/DUR))*(.7+D.r()*.6)}
   if(!D.lr&&D.t>DUR*.1&&S.day>1){D.lr=1;if(!(D.msgT>1.2))say('Lunch rush. Here they come.',2.5)}
   if(D.lr===1&&D.t>DUR*.68&&S.day>1){D.lr=2;if(!(D.msgT>1.2))say('Dinner crowd at six. Brace.',2.5)}
@@ -465,7 +473,7 @@ function step(dt){
   if(p.st==='look'){if(walk(p,-58,24,dt)){p.st='out';if(p.reg){react(p,'meh');say(`${p.reg.n}: “Nothing for me?” (${p.reg.w})`,7);D.news.push(`${p.reg.n} found nothing suitable. The wish: ${p.reg.w}`)}else if(p.full&&!p.back&&D.t<DUR-30&&D.r()<.5){(D.later=D.later||[]).push({t:D.t+22+D.r()*14,kind:p.kind,k:p.k});react(p,'meh');if(!(D.msgT>1.2))say(`${who(p)}: “Busy. I’ll come back in a bit.”`,2.4)}else if(p.full){blame('Queue too long');react(p,'meh');if(!(D.msgT>1.2))say(`${who(p)}: “${pick(D.r,['Four in the queue? I’ll eat at home.','I’m not queueing behind a Gloop.','Busy place. Next time, maybe.'])}”`,2.6)}else{const[k,t]=whyNot(p),b=k==='Nothing they like'&&!D.ask&&S.day>1&&D.t<DUR&&D.q.length<4&&D.r()<.6?wishOf(p):null;if(b){p.st='ask';D.ask={p,b,t:8};snd('bell');continue}blame(k);if(k==='Nothing they like'){D.nk=D.nk||{};D.nk[p.kind]=(D.nk[p.kind]||0)+1}react(p,k==='Too expensive'?'price':k==='Bored of the menu'?'meh':'bad');if(!(D.msgT>1.2))say(t,2.6)}}}
   else if(p.st==='ask'){if((D.ask.t-=dt)<=0)askNo()}
   else if(p.st==='in'){const i=D.q.indexOf(p),[x,y]=QX(i);p.here=walk(p,x,y,dt);if(p.here){p.dir=i?[1,0]:UP;if(!i)order(p)}
-   if(p.st==='in'){p.pat-=dt*(p.here&&!i?.5:1);if(p.pat<=0){D.q.splice(i,1);p.st='out';if(p.vex){vexLeft(p);continue}if(p.hood)continue;if(S.mei&&p.kind==='Babe')gossip(-1);p.lost=.7*repHit(p.kind);S.rep-=p.lost;blame('Waited too long');react(p,'bad');say(`${who(p)} gave up and will eat a vending machine instead.`);snd('bad')}}}
+   if(p.st==='in'){p.pat-=dt*(p.here&&!i?.5:1);if(p.pat<=0){D.q.splice(i,1);p.st='out';if(p.vex){vexLeft(p);if(owes(p))punish('Lady Mei Vex: “You kept me waiting. Bow.”');continue}if(p.hood)continue;if(S.mei&&p.kind==='Babe')gossip(-1);if(owes(p))punish(`${who(p)}: “You kept us waiting. Bow.”`);p.lost=.7*repHit(p.kind);S.rep-=p.lost;blame('Waited too long');react(p,'bad');say(`${who(p)} gave up and will eat a vending machine instead.`);snd('bad')}}}
   else if(p.st==='wait'||p.st==='bag'){const[x,y]=PX(p.slot),here=walk(p,x,y,dt);if(here)p.dir=UP;if(p.st==='bag'){p.bag.t+=dt;/* Jade lifts the bun and has a look first */const look=sisOf(p)===0?INSPECT:0;if(look&&p.bag.t>=PACK&&!p.looked){p.looked=1;react(p,'look');p.mt=look;say('Jade lifts the bun and inspects every layer.',2)}if(p.bag.t>=PACK+look&&here)pickup(p)}}
   else{if(p.y<21&&p.x>-60)walk(p,p.x-5,23,dt);else if(walk(p,DOOR[0]-9,DOOR[1]+2,dt))D.ppl.splice(D.ppl.indexOf(p),1)}
  }
@@ -492,11 +500,11 @@ function endDay(){
  save();ui();
 }
 /* ---------- Lady Mei Vex, who leads the clan ----------
-   She docks the day after her clan first turns up, then every few days. The shift stands still while she makes her entrance.
+   She docks the day after her clan first turns up (day 3 at the earliest), then every other day. The shift stands still while she makes her entrance.
    Her rite is exact, and each success adds a rule to it and lifts your standing */
-const RANKS=['Worm','Tolerable','Acceptable','Worthy','Friend of the Clan'],RITE=['patty','sauce','onion','cheese','lettuce'],TRIBUTE=[60,80,110,150,150],VEXAT=45,VEXGAP=3,DOCK=2.4,SCENE=8.5,VEXHIT=3,
+const RANKS=['Worm','Tolerable','Acceptable','Worthy','Friend of the Clan'],RITE=['patty','sauce','onion','cheese','lettuce'],TRIBUTE=[60,80,110,150,150],VEXAT=45,VEXGAP=2,DOCK=2.4,LAND=DOCK+.3,SCENE=8.5,VEXHIT=3,
  CLANLOVE=['“Acceptable.”','“You may continue.”','“Hm. Good.”','“The clan will hear of this.”'];
-function vexDue(){if(!S.mei&&port().includes('Babe'))S.mei={day:S.day+1,rank:0,n:0};return!!S.mei&&S.day>=S.mei.day}
+function vexDue(){if(!S.mei&&port().includes('Babe'))S.mei={day:Math.max(3,S.day+1),rank:0,n:0};return!!S.mei&&S.day>=S.mei.day}
 /* what her rite asks for at this standing, from the stations on the counter */
 const riteOf=r=>({rare:r>0&&S.grill,fries:r>1&&S.fries,drink:r>2&&S.drinks});
 function vexCome(){
@@ -507,7 +515,7 @@ function vexStep(dt){
  const v=D.vex,p=v.p,[x,y]=QX(0);v.t+=dt;if(D.msgT>0)D.msgT-=dt;
  /* the queue steps aside, and she walks up slowly, heels first */
  D.q.forEach((o,i)=>{if(o!==p){const[a,b]=QX(i);walk(o,a,b+15,dt)}});
- if(v.t>DOCK){const was=Math.floor(p.f/2.4);if(walk(p,x,y,dt*.6))p.dir=UP;else if(Math.floor(p.f/2.4)!==was)snd('heel')}
+ if(v.t>LAND){const was=Math.floor(p.f/2.4);if(walk(p,x,y,dt*.6))p.dir=UP;else if(Math.floor(p.f/2.4)!==was)snd('heel')}
  if(v.t>=SCENE){v.scene=0;p.x=x;p.y=y;p.f=0;p.here=true;p.dir=UP;say(`Lady Mei Vex: ${p.gos?GOSSIP[p.gos+1]:'“You may try.”'}`,5)}}
 /* a tap cuts the entrance short */
 function skipVex(){const v=D&&D.vex;if(v&&v.scene&&v.t>1)v.t=SCENE;const q=D&&D.honor;if(q&&q.t>1)q.t=HONOR}
@@ -516,11 +524,11 @@ function vexJudge(p,acc,per){
  if(acc<1){S.rep-=VEXHIT;p.lost=VEXHIT;D.run1=0;blame('Wrong order');D.news.push(`Lady Mei Vex was not pleased. You remain: ${RANKS[r]}.`);say('Lady Mei Vex: “Disappointing.”',6);return[0,0,'bad']}
  D.run1++;D.perfect++;D.top1=Math.max(D.top1,D.run1);S.bestRun=Math.max(S.bestRun,D.run1);S.rep+=4;p.bare=1;m.rank=Math.min(RANKS.length-1,r+1);
  say(`Lady Mei Vex draws off one glove. “${['Tolerable.','Acceptable.','Worthy.','You are clan now.','As expected.'][r]}”`,7);
- if(m.rank>r){D.news.push(`Lady Mei Vex now calls you: ${RANKS[m.rank]}.`);if(m.rank===RANKS.length-1){S.perk.vex=1;D.news.push('Her crimson banner is yours. The clan now pays half for a flawed order.')}}
+ if(m.rank>r){D.news.push(`Lady Mei Vex now calls you: ${RANKS[m.rank]}.`);if(m.rank===RANKS.length-1){S.perk.vex=1;D.news.push('Her crimson banner is yours.')}}
   /* every other time, she is back later without the crown, so to speak */
- m.won=(m.won||0)+1;if(S.shake&&m.won%2)D.hoodAt=D.t+20;
+ m.won=(m.won||0)+1;if(m.won%2)D.hoodAt=D.t+20;
  if(m.rank===RANKS.length-1&&!S.perk.collar)p.honor=1;
- return[per,Math.round(TRIBUTE[r]*(1+.3*p.gos)),'heart']}
+ return[per,Math.round(TRIBUTE[r]*(1+.3*p.gos))*(S.perk.collar?2:1),'heart']}
 function vexLeft(p){S.rep-=VEXHIT;p.lost=VEXHIT;blame('Waited too long');react(p,'bad');D.news.push('Lady Mei Vex does not wait.');say('Lady Mei Vex: “I do not wait.”',6);snd('bad')}
 
 /* ---------- what the sisters tell her, and her heel ---------- */
@@ -534,15 +542,17 @@ function heelStep(dt){
 const patOf=p=>p.st==='in'&&p.here?p.pat/p.max:p.vex&&p.st==='wait'&&D.vex&&D.vex.p===p?D.vex.f:null,heelLit=p=>!!(p.vex&&!D.honor&&(p.st==='in'||p.st==='wait')&&D.vex&&D.vex.p===p&&D.vex.f!=null&&D.t-D.vex.at<.16);
 /* ---------- the secret sweet tooth ---------- */
 const HOODTIP=40;
+/* her shake, or the nearest thing to a treat that is on the counter today */
+const treatOf=()=>S.shake?['Starberry & Vanilla',{sh:{f:['berry','vanilla'],th:+(D.r()<.5),got:null}}]:S.oven?['A slice of pie',{pi:{got:0}}]:S.drinks?['Three Blue Novas, with ice',{dr:{k:'nova',ice:true,cup:null,gi:0,x:3,done:0}}]:['Fries, eight pickle mayo',{fr:{s:['pmayo'],n:0,got:[],x:8}}];/* eight, for luck */
 function hoodCome(){
- D.hoodAt=0;const p={id:++D.id,kind:'Babe',hood:1,v:.5,x:DOOR[0]-8,y:DOOR[1],f:0,st:'in',k:1,dir:[1,0],mt:0,back:0,want:-2,cust:{n:'Starberry & Vanilla',l:[],p:0},wish:{sh:{f:['berry','vanilla'],th:+(D.r()<.5),got:null}}};
+ D.hoodAt=0;const[n,wish]=treatOf(),p={id:++D.id,kind:'Babe',hood:1,v:.5,x:DOOR[0]-8,y:DOOR[1],f:0,st:'in',k:1,dir:[1,0],mt:0,back:0,want:-2,cust:{n,l:[],p:0},wish};
  p.pat=p.max=90;D.q.push(p);D.ppl.push(p);say('Someone in a hooded cloak slips in, alone.',4)}
 /* ---------- the collar of honour. The shift stands still while she comes round the counter ---------- */
 const HONOR=10,LOCK=4.8,WAY=[[58,9],[58,-15],[13,-15]];
 function honour(p){p.st='honor';p.food=0;D.honor={p,t:0,from:[p.x,p.y]};D.hand=null;D.braking=false;D.run=false;/* the card does the talking, and the room stays in sight */D.msg='';D.msgT=0;snd('theme')}
 /* a point along the way there, u from 0 to 1 */
 const along=(pts,u)=>{const d=pts.slice(1).map((q,i)=>Math.hypot(q[0]-pts[i][0],q[1]-pts[i][1]));let n=clamp(u,0,1)*d.reduce((a,v)=>a+v,0),i=0;while(i<d.length-1&&n>d[i])n-=d[i++];const k=d[i]?n/d[i]:1;return[pts[i][0]+(pts[i+1][0]-pts[i][0])*k,pts[i][1]+(pts[i+1][1]-pts[i][1])*k]};
-function crown(){if(S.perk.collar)return;S.perk.collar=1;D.news.push('Lady Mei Vex locked her collar round your neck. Only she holds the key. You are of the clan.')}
+function crown(){if(S.perk.collar)return;S.perk.collar=1;D.news.push('Lady Mei Vex locked her collar round your neck. Only she holds the key. The clan now pays double, comes first, and expects perfection.')}
 function honorStep(dt){
  const q=D.honor,p=q.p,was=q.t;q.t+=dt;if(D.msgT>0)D.msgT-=dt;
  if(q.t>=LOCK&&!S.perk.collar){crown();snd('lock')}
@@ -550,6 +560,14 @@ function honorStep(dt){
  if(m>.05){const s=Math.floor(p.f/2.4);p.f+=m/6;p.dir=[dx/m,dy/m];if(Math.floor(p.f/2.4)!==s)snd('heel')}else{p.f=0;if(!back&&u>=1)p.dir=[0,1]}
  p.x=x;p.y=y;
  if(q.t>=HONOR){crown();D.honor=null;p.honor=0;p.st='out';p.food=1;[p.x,p.y]=q.from}}
+
+/* ---------- under the collar: the clan pays double, comes first, and nothing less than perfect will do ----------
+   S.shame counts the perfect clan orders still owed before the sign comes off */
+const SHAME=3,BOW=4,clanP=p=>p.kind==='Babe'&&!p.hood,owes=p=>!!S.perk.collar&&clanP(p);
+function punish(why){S.shame=SHAME;D.bow=BOW;D.hand=null;D.braking=false;say(why,5);snd('lock')}
+function redeem(p){if(!S.shame)return;S.shame=p.vex?0:S.shame-1;if(!S.shame){D.news.push('The clan is satisfied. The sign comes off.');say('The clan is satisfied. The sign comes off.',5)}}
+/* finishing somebody else's order while a sister who ordered first is still waiting */
+function obey(t){if(!S.perk.collar||clanP(t.c)||!ready(t))return;for(const o of D.trays)if(o!==t&&!o.fly&&!o.snub&&o.t0<t.t0&&clanP(o.c)){o.snub=1;punish(`${who(o.c)}: “Others before us? Bow.”`)}}
 
 /* ---------- sound ---------- */
 let ac,mute=true;
