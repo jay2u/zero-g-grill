@@ -49,7 +49,7 @@ const WHO={
  Echo:{w:{house:.35,mustard:.1,pickle:.3,cheese:.25,patty:.2,sauce:-.1,lettuce:.05,onion:-.1,tomato:-.15,jelly:-.1,bacon:.05,truffle:.05},b:18,i:4,pat:65,sp:32,dn:2,fr:.6,tag:'Two heads, one stomach. They agree on everything.'},
  Sniff:{w:{house:-.1,mustard:.25,lettuce:.25,tomato:.2,pickle:.05,sauce:-.3,patty:-.05,cheese:-.05,onion:-.1,jelly:-.2,bacon:-.2,frost:.05,truffle:.35},b:26,i:4,pat:45,sp:30,dn:2,fr:.3,rich:1,tag:'Writes for a food guide. Has no time for you.'},
  /* the Leather Babes of Hang-Ging. strict: a flaw pays nothing. tips: what a perfect order tips, times */
- Babe:{w:{house:.1,mustard:.1,patty:.3,bacon:.15,cheese:.1,sauce:.35,onion:.25,lettuce:.2,pickle:.1,tomato:.05,jelly:-.2,frost:.05,truffle:.2},b:24,i:5,pat:55,sp:30,dn:1,fr:.5,strict:1,tips:2,tag:'Black leather, no second chances. Perfect or nothing, and they tip like royalty.'}
+ Babe:{w:{house:.1,mustard:.1,patty:.3,bacon:.15,cheese:.1,sauce:.35,onion:.25,lettuce:.2,pickle:.1,tomato:.05,jelly:-.2,frost:.05,truffle:.2},b:24,i:5,pat:65,sp:30,dn:1,fr:.5,strict:1,tips:2,tag:'Black leather, no second chances. Perfect or nothing, and they tip like royalty.'}
 },SP=Object.keys(WHO),NEWSP=['Vant','Morrow','Skrit','Maw','Lull','Echo','Sniff','Babe'];
 const CR=(n,h,g,q,z,u)=>({n,h:[h,g,q,z,u]});
 /* the stations: five species each, their crowds, and a quirk */
@@ -248,7 +248,7 @@ function spawn(reg,ret){
  const r=D.r,w=D.w.w;let n=r()*Object.values(w).reduce((a,b)=>a+b),kind=port()[0];for(const k in w)if((n-=w[k])<0){kind=k;break}if(reg)kind=reg.k;if(ret)kind=ret.kind;
  const p={id:++D.id,kind,reg,v:reg?reg.v:r(),x:DOOR[0]-8,y:DOOR[1],f:r()*4,st:'in',k:ret?ret.k:.86+r()*.28,dir:[1,0],mt:0,back:ret?1:0};p.pat=p.max=WHO[kind].pat*(.9+r()*.25)*(S.gear.lamps?1.4:1)*(S.perk.blup?1.25:1)*(S.grill?1.15:1)*(S.fries?1.15:1)*(S.drinks?1.1:1)*(S.shake?1.08:1)*(S.oven?1.05:1)*(S.st===1?.85:1)*(reg?1.6:1)*(S.easy?1.25:1)*1.4;
  if(kind==='Babe'&&S.day===1&&D.id===1)kind=port()[0];
- if(kind==='Babe'){const out=D.ppl.filter(o=>o.st!=='out').map(sisOf),free=[0,1,2].filter(i=>!out.includes(i)),n=free.length?pick(r,free):Math.floor(r()*3);p.v=(n+.5)/3;if(n===1)p.pat=p.max*=.7}
+ if(kind==='Babe'){const out=D.ppl.filter(o=>o.st!=='out').map(sisOf),free=[0,1,2].filter(i=>!out.includes(i)),n=free.length?pick(r,free):Math.floor(r()*3);p.v=(n+.5)/3;if(n===1&&S.day>=4)p.pat=p.max*=.7}/* her hurry waits out the gentle start */
  p.want=choose(p);
  if(!reg&&!ret&&p.id>2&&bigOn()&&D.r()<bigOdds()&&inStock(bigB())){p.cust=bigB();p.want=-2;p.pat=p.max*=1.5}
  /* nobody should start their first day looking at an empty belt */
@@ -473,7 +473,7 @@ function step(dt){
   if(p.st==='look'){if(walk(p,-58,24,dt)){p.st='out';if(p.reg){react(p,'meh');say(`${p.reg.n}: “Nothing for me?” (${p.reg.w})`,7);D.news.push(`${p.reg.n} found nothing suitable. The wish: ${p.reg.w}`)}else if(p.full&&!p.back&&D.t<DUR-30&&D.r()<.5){(D.later=D.later||[]).push({t:D.t+22+D.r()*14,kind:p.kind,k:p.k});react(p,'meh');if(!(D.msgT>1.2))say(`${who(p)}: “Busy. I’ll come back in a bit.”`,2.4)}else if(p.full){blame('Queue too long');react(p,'meh');if(!(D.msgT>1.2))say(`${who(p)}: “${pick(D.r,['Four in the queue? I’ll eat at home.','I’m not queueing behind a Gloop.','Busy place. Next time, maybe.'])}”`,2.6)}else{const[k,t]=whyNot(p),b=k==='Nothing they like'&&!D.ask&&S.day>1&&D.t<DUR&&D.q.length<4&&D.r()<.6?wishOf(p):null;if(b){p.st='ask';D.ask={p,b,t:8};snd('bell');continue}blame(k);if(k==='Nothing they like'){D.nk=D.nk||{};D.nk[p.kind]=(D.nk[p.kind]||0)+1}react(p,k==='Too expensive'?'price':k==='Bored of the menu'?'meh':'bad');if(!(D.msgT>1.2))say(t,2.6)}}}
   else if(p.st==='ask'){if((D.ask.t-=dt)<=0)askNo()}
   else if(p.st==='in'){const i=D.q.indexOf(p),[x,y]=QX(i);p.here=walk(p,x,y,dt);if(p.here){p.dir=i?[1,0]:UP;if(!i)order(p)}
-   if(p.st==='in'){p.pat-=dt*(p.here&&!i?.5:1);if(p.pat<=0){D.q.splice(i,1);p.st='out';if(p.vex){vexLeft(p);if(owes(p))punish('Lady Mei Vex: “You kept me waiting. Bow.”');continue}if(p.hood)continue;if(S.mei&&p.kind==='Babe')gossip(-1);if(owes(p))punish(`${who(p)}: “You kept us waiting. Bow.”`);p.lost=.7*repHit(p.kind);S.rep-=p.lost;blame('Waited too long');react(p,'bad');say(`${who(p)} gave up and will eat a vending machine instead.`);snd('bad')}}}
+   if(p.st==='in'){p.pat-=dt*(i||p.here?.5:1);if(p.pat<=0){D.q.splice(i,1);p.st='out';if(p.vex){vexLeft(p);if(owes(p))punish('Lady Mei Vex: “You kept me waiting. Bow.”');continue}if(p.hood)continue;if(S.mei&&p.kind==='Babe')gossip(-1);if(owes(p))punish(`${who(p)}: “You kept us waiting. Bow.”`);p.lost=.7*repHit(p.kind);S.rep-=p.lost;blame('Waited too long');react(p,'bad');say(`${who(p)} gave up and will eat a vending machine instead.`);snd('bad')}}}
   else if(p.st==='wait'||p.st==='bag'){const[x,y]=PX(p.slot),here=walk(p,x,y,dt);if(here)p.dir=UP;if(p.st==='bag'){p.bag.t+=dt;/* Jade lifts the bun and has a look first */const look=sisOf(p)===0?INSPECT:0;if(look&&p.bag.t>=PACK&&!p.looked){p.looked=1;react(p,'look');p.mt=look;say('Jade lifts the bun and inspects every layer.',2)}if(p.bag.t>=PACK+look&&here)pickup(p)}}
   else{if(p.y<21&&p.x>-60)walk(p,p.x-5,23,dt);else if(walk(p,DOOR[0]-9,DOOR[1]+2,dt))D.ppl.splice(D.ppl.indexOf(p),1)}
  }

@@ -2,6 +2,16 @@
 
 What changed for players. Versions before 1.11.0 were numbered afterwards, from the commit history, on 19 December 2026.
 
+## 1.18.0 (2026-12-20)
+- The clan's three sisters, Jade, Suki and Ren, are in port from day one, each with her own hair, habits and crimson takeaway bag. A near miss still pays half for the first three days.
+- They talk: how you serve them changes Lady Mei Vex's patience and tribute.
+- Mei now comes every other day from day 3, and her heel taps as your time runs out.
+- After a perfect rite, a hooded stranger may drop by with a sweet tooth.
+- At the top rank there is a collar. The clan then pays double, comes first and forgives nothing.
+- Waiting in line wears patience down half as fast, for everybody.
+- Shakes turn smooth sooner.
+- Fixed: the clan's eyes, lips and chokers in the modern look, and customers vanishing behind the counter in old skool.
+
 ## 1.17.0 (2026-12-20)
 - The Leather Babes of Hang-Ging have found the diner. They arrive with the first change of the line-up, pay nothing for a flawed order and tip double for a perfect one.
 - Their leader, Lady Mei Vex, docks in her own crimson ship. The shift holds still for her entrance.
