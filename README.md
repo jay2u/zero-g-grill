@@ -2,11 +2,11 @@
 
 **Burgers for people who are a long way from home.**
 
-A burger conveyor-belt management game for the browser, in the spirit of the burger job in Space Quest IV. You run a small diner on a run-down space station: design the menu, buy the stock, then build every order on a moving belt before it disappears through the hatch. Grill the patties, fry, pour, wash up and bake pies, for customers who are rarely human.
+A burger conveyor-belt management game for the browser, in the spirit of the burger job in Space Quest IV. You run a small diner on a run-down space station: design the menu, buy the stock, then build every order on a moving belt before it disappears through the hatch. Grill the patties, fry, pour, shake, wash up and bake pies, for customers who are rarely human.
 
 **Play it at https://zero-g-grill.pages.dev.** It works on a phone and can be installed as an app that plays offline.
 
-![The Rust Belt diner in the modern look, with a burger, drink and slice of pie on the belt](docs/modern-rust-belt.jpg)
+![The Rust Belt diner in the modern look, with two burgers, fries and a drink on the belt](docs/modern-rust-belt.jpg)
 
 ## Two looks, one game
 
@@ -26,9 +26,10 @@ Rust Belt, the original diner, is where it all started. Each station has its own
 ## What you do
 
 - **Design the menu** and drag the layers into an order that people like. Some combinations are loved, others are not. You find out by selling them.
-- **Run the kitchen**, as much of it as you like. The grill, fries, drinks, dish washing and dessert oven can each be switched off at the start of a game, and the belt slows down for every station you run yourself.
+- **Run the kitchen**, as much of it as you like. The grill, fries, drinks, milkshakes, dish washing and dessert oven can each be switched off at the start of a game. The counter holds three of them a day, and the belt slows down for every station you run yourself.
 - **Keep the regulars happy**, follow the fashions, build a streak for bigger tips, and survive ten days, or keep going in endless mode.
-- **Run out of something?** The food replicator makes more, at double the price, with a suitably dramatic shimmer.
+- **Send it to take out.** Every order leaves in a paper bag, and you’re paid when the customer picks it up.
+- **Run out of something?** Even the sauce bottles run dry. The food replicator makes more, at double the price, with a suitably dramatic shimmer.
 
 | On a phone | Choosing where to work |
 |---|---|
@@ -75,6 +76,7 @@ Parts are joined by `build.sh` into one `index.html`:
 - `1.html` markup and styles
 - `2-sim.js` the rules, `2b-music.js` the tunes, `tunes/` the recorded one
 - `3-retro.js` old skool drawing (Canvas 2D), `5-modern.js` modern drawing (Three.js r159)
+- `3b-ships.js` the passing spaceships, shared by both looks
 - `4-ui.js` the interface, `6-loop.js` the main loop and look switch
 
 `npm install` gets the fonts, Three.js and Playwright. `sh build.sh` builds `index.html`.
