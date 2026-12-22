@@ -2,6 +2,11 @@
 
 What changed for players. Versions before 1.11.0 were numbered afterwards, from the commit history, on 19 December 2026.
 
+## 1.19.0 (2026-12-22)
+- The clan is strict from day one: a flawed order, a walk-out, or serving somebody else first now means no pay and the bow, in every game, collar or not.
+- The wronged sister or Lady Mei steps up to the counter, says her piece and hangs the "I failed the clan" sign on you. Tap or press Space to skip to the bow.
+- Fixed: a crash on the title screen when a saved game still had the sign on.
+
 ## 1.18.0 (2026-12-20)
 - The clan's three sisters, Jade, Suki and Ren, are in port from day one, each with her own hair, habits and crimson takeaway bag. A near miss still pays half for the first three days.
 - They talk: how you serve them changes Lady Mei Vex's patience and tribute.

@@ -280,7 +280,7 @@ function order(p){
   if(D.r()<.6){ord.splice(i,1);mod=`no ${ING[x].n.toLowerCase()}`;mod=ord.includes(x)?`less ${ING[x].n.toLowerCase()}`:mod}else if(S.stock[x]>2&&ord.length<6){ord.splice(i,0,x);mod=`double ${ING[x].n.toLowerCase()}`}}
  S.stock.bun=Math.max(0,S.stock.bun-1-ord.filter(i=>i==='mid').length);/* Mei's rite is served whatever the bins say */ord.push('top');D.q.shift();p.st='wait';p.slot=freeSlot(p);
  const dn=p.vex?+(S.grill&&!!b.rare):S.grill&&S.day>2?WHO[p.kind].dn:0;
- D.trays.push({t0:D.t,pc:S.pace,id:p.id,lane:l,u:0,c:p,ord,fr,dr,pi,sh,od:ord.map(i=>i==='patty'?dn:0),lay:[],dn:[],an:[],name:b.n,mod:owes(p)?mod?`Clan first, ${mod}`:'Clan first':mod,add,b:p.want,cu:p.cust,big:b.big,vex:p.vex,fly:0,first:S.day===1&&!D.trays.length&&!D.sold});if(!p.cust)D.by[p.want]++;if(b.big){D.big=(D.big||0)+1;say(`${who(p)}: “The Big Mess, please!”`,3)}if(p.vex)say('Lady Mei Vex: “The rite. Exactly.”',4);snd('bell');
+ D.trays.push({t0:D.t,pc:S.pace,id:p.id,lane:l,u:0,c:p,ord,fr,dr,pi,sh,od:ord.map(i=>i==='patty'?dn:0),lay:[],dn:[],an:[],name:b.n,mod:clanP(p)?mod?`Clan first, ${mod}`:'Clan first':mod,add,b:p.want,cu:p.cust,big:b.big,vex:p.vex,fly:0,first:S.day===1&&!D.trays.length&&!D.sold});if(!p.cust)D.by[p.want]++;if(b.big){D.big=(D.big||0)+1;say(`${who(p)}: “The Big Mess, please!”`,3)}if(p.vex)say('Lady Mei Vex: “The rite. Exactly.”',4);snd('bell');
 }
 /* ---------- the belt ---------- */
 const wants=t=>t.lay.length<t.ord.length?t.ord[t.lay.length]:null;
@@ -433,16 +433,14 @@ function serve(t){
   else if(D.run1===3||D.run1===6||D.run1===10||D.run1===STREAK)say(`${D.run1} perfect in a row. Tips are now ×${mult()}.`,4);else if(r()<.35||S.day===1)say(`${who(p)}: ${pick(r,p.kind==='Babe'?CLANLOVE:LOVE)}`)
   /* Jade pays for having looked, Suki for not being kept waiting */
   const n=sisOf(p);if(n===0)tip=Math.round(tip*1.4);if(n===1&&(D.t-t.t0)/tot<=FAST*1.3){tip=Math.round(tip*1.6);say('Suki: “Quick. Good.”',3)}}
- /* for the first three days a sister lets a near miss go at half price */
- else if(WHO[p.kind].strict&&S.day<4&&acc>=.7){pay=Math.round(per/2);mood='meh';say(`${who(p)}: “Close. Half, this once. From day 4, nothing.”`,5)}
- /* the clan: perfect or nothing, unless Mei calls you a friend */
- else if(WHO[p.kind].strict){pay=S.perk.vex&&!S.perk.collar?Math.round(per/2):0;mood='bad';const h=(acc<.7?1.5:.5)*(S.perk.ilsa?.5:1)*(S.st===2?1.5:1);S.rep-=h;p.lost=h;blame(t.u>=1?'Fell off the belt':'Wrong order');say(`${who(p)}: “Imperfect.” ${pay?'Pays half, for a friend of the clan.':'No payment.'}`);if(under&&!t.snub)punish(`${who(p)}: “Imperfect. Bow.” No payment.`)}
+ /* the clan: perfect or nothing from day one, unless Mei calls you a friend */
+ else if(WHO[p.kind].strict){pay=S.perk.vex&&!S.perk.collar?Math.round(per/2):0;mood='bad';const h=(acc<.7?1.5:.5)*(S.perk.ilsa?.5:1)*(S.st===2?1.5:1);S.rep-=h;p.lost=h;blame(t.u>=1?'Fell off the belt':'Wrong order');if(!t.snub)punish(`${who(p)}: “Imperfect.” ${pay?'Pays half, for a friend of the clan.':'No payment.'}`,`${who(p)}: “You failed the clan. Bow.”`,p);else say(`${who(p)}: “Imperfect.” ${pay?'Pays half, for a friend of the clan.':'No payment.'}`)}
  else if(acc>=.7&&WHO[p.kind].full){pay=Math.round(per/2);mood='meh';say(`${who(p)}: “Close is not perfect.” Pays half.`)}
  else if(acc>=.7){pay=per;mood='good';say(`${who(p)}: “Close enough.”`)}
  else if(acc>=.4){pay=Math.round(per/2);S.rep-=harsh;p.lost=harsh;blame('Wrong order');mood='meh';say(t.lay.includes('top')?`${who(p)}: “This isn’t what I ordered.” Pays half.`:`${who(p)}: “An open sandwich. How modern.” Pays half.`)}
  else{S.rep-=2*harsh;p.lost=2*harsh;blame(t.u>=1?'Fell off the belt':'Wrong order');mood='bad';say(`${who(p)}: ${pick(r,BAD)} No payment.`)}
  if(!p.hood){if(WHO[p.kind].strict&&acc<1)D.run1=0;if(acc<1&&D.run1>2&&acc<.7)say(`There goes a streak of ${D.run1}.`,3);if(acc<.7)D.run1=0}
- if(under){if(acc===1)redeem(p);else if(p.vex&&!t.snub)punish('Lady Mei Vex: “Disappointing. Bow.”')}
+ if(clanP(p)){if(acc===1)redeem(p);else if(p.vex&&!t.snub)punish('Lady Mei Vex: “Disappointing. No payment.”','Lady Mei Vex: “You failed the clan. Bow.”',p)}
  /* after the customer's own words, so that hers are what you read */obey(t);
  if(!p.hood){const k=sig(p.kind,b.l);D.sp[k]=(D.sp[k]||0)+1;D.sold++}if(f)D.fsold=(D.fsold||0)+1;if(dk)D.dsold=(D.dsold||0)+1;if(pe)D.psold=(D.psold||0)+1;if(sk)D.shsold=(D.shsold||0)+1;if(pay&&S.perk.hush&&(dk||sk))pay++;if(pay&&t.big&&S.perk.gorbo)pay+=10;if(brisk)pay=Math.round(pay*BRISK);if(bare('plates')&&!t.hood){S.cash--;D.spent++;D.disp=(D.disp||0)+1}
  /* the money changes hands when the bag does */
@@ -457,7 +455,8 @@ function step(dt){
  if(D.party)return partyStep(dt);
  if(D.vex&&D.vex.scene)return vexStep(dt);
  if(D.honor)return honorStep(dt);
- D.t+=dt;if(D.msgT>0)D.msgT-=dt;else D.msg='';if(D.bow>0)D.bow-=dt;
+ if(D.pun&&D.pun.ph==='intro')return punStep(dt);
+ D.t+=dt;if(D.msgT>0)D.msgT-=dt;else D.msg='';if(D.bow>0)D.bow-=dt;if(D.bow<=0)D.pun=null;
  D.next-=dt;if(D.buzz>0){D.buzz-=dt;D.next-=dt*.7}if(D.next<=0&&D.t<DUR){spawn();D.next=gap()/(S.day===1?.8:rush(D.t/DUR))*(.7+D.r()*.6)}
   if(!D.lr&&D.t>DUR*.1&&S.day>1){D.lr=1;if(!(D.msgT>1.2))say('Lunch rush. Here they come.',2.5)}
   if(D.lr===1&&D.t>DUR*.68&&S.day>1){D.lr=2;if(!(D.msgT>1.2))say('Dinner crowd at six. Brace.',2.5)}
@@ -473,7 +472,7 @@ function step(dt){
   if(p.st==='look'){if(walk(p,-58,24,dt)){p.st='out';if(p.reg){react(p,'meh');say(`${p.reg.n}: “Nothing for me?” (${p.reg.w})`,7);D.news.push(`${p.reg.n} found nothing suitable. The wish: ${p.reg.w}`)}else if(p.full&&!p.back&&D.t<DUR-30&&D.r()<.5){(D.later=D.later||[]).push({t:D.t+22+D.r()*14,kind:p.kind,k:p.k});react(p,'meh');if(!(D.msgT>1.2))say(`${who(p)}: “Busy. I’ll come back in a bit.”`,2.4)}else if(p.full){blame('Queue too long');react(p,'meh');if(!(D.msgT>1.2))say(`${who(p)}: “${pick(D.r,['Four in the queue? I’ll eat at home.','I’m not queueing behind a Gloop.','Busy place. Next time, maybe.'])}”`,2.6)}else{const[k,t]=whyNot(p),b=k==='Nothing they like'&&!D.ask&&S.day>1&&D.t<DUR&&D.q.length<4&&D.r()<.6?wishOf(p):null;if(b){p.st='ask';D.ask={p,b,t:8};snd('bell');continue}blame(k);if(k==='Nothing they like'){D.nk=D.nk||{};D.nk[p.kind]=(D.nk[p.kind]||0)+1}react(p,k==='Too expensive'?'price':k==='Bored of the menu'?'meh':'bad');if(!(D.msgT>1.2))say(t,2.6)}}}
   else if(p.st==='ask'){if((D.ask.t-=dt)<=0)askNo()}
   else if(p.st==='in'){const i=D.q.indexOf(p),[x,y]=QX(i);p.here=walk(p,x,y,dt);if(p.here){p.dir=i?[1,0]:UP;if(!i)order(p)}
-   if(p.st==='in'){p.pat-=dt*(i||p.here?.5:1);if(p.pat<=0){D.q.splice(i,1);p.st='out';if(p.vex){vexLeft(p);if(owes(p))punish('Lady Mei Vex: “You kept me waiting. Bow.”');continue}if(p.hood)continue;if(S.mei&&p.kind==='Babe')gossip(-1);if(owes(p))punish(`${who(p)}: “You kept us waiting. Bow.”`);p.lost=.7*repHit(p.kind);S.rep-=p.lost;blame('Waited too long');react(p,'bad');say(`${who(p)} gave up and will eat a vending machine instead.`);snd('bad')}}}
+   if(p.st==='in'){p.pat-=dt*(i||p.here?.5:1);if(p.pat<=0){D.q.splice(i,1);p.st='out';if(p.vex){vexLeft(p);if(clanP(p))punish('Lady Mei Vex: “I do not wait. No payment.”','Lady Mei Vex: “You failed the clan. Bow.”',p);continue}if(p.hood)continue;if(S.mei&&p.kind==='Babe')gossip(-1);const cl=clanP(p);if(cl)punish(`${who(p)}: “You kept us waiting. No payment.”`,`${who(p)}: “You failed the clan. Bow.”`,p);p.lost=.7*repHit(p.kind);S.rep-=p.lost;blame('Waited too long');react(p,'bad');if(!cl){say(`${who(p)} gave up and will eat a vending machine instead.`);snd('bad')}}}}
   else if(p.st==='wait'||p.st==='bag'){const[x,y]=PX(p.slot),here=walk(p,x,y,dt);if(here)p.dir=UP;if(p.st==='bag'){p.bag.t+=dt;/* Jade lifts the bun and has a look first */const look=sisOf(p)===0?INSPECT:0;if(look&&p.bag.t>=PACK&&!p.looked){p.looked=1;react(p,'look');p.mt=look;say('Jade lifts the bun and inspects every layer.',2)}if(p.bag.t>=PACK+look&&here)pickup(p)}}
   else{if(p.y<21&&p.x>-60)walk(p,p.x-5,23,dt);else if(walk(p,DOOR[0]-9,DOOR[1]+2,dt))D.ppl.splice(D.ppl.indexOf(p),1)}
  }
@@ -561,13 +560,18 @@ function honorStep(dt){
  p.x=x;p.y=y;
  if(q.t>=HONOR){crown();D.honor=null;p.honor=0;p.st='out';p.food=1;[p.x,p.y]=q.from}}
 
-/* ---------- under the collar: the clan pays double, comes first, and nothing less than perfect will do ----------
-   S.shame counts the perfect clan orders still owed before the sign comes off */
-const SHAME=3,BOW=4,clanP=p=>p.kind==='Babe'&&!p.hood,owes=p=>!!S.perk.collar&&clanP(p);
-function punish(why){S.shame=SHAME;D.bow=BOW;D.hand=null;D.braking=false;say(why,5);snd('lock')}
+/* ---------- strict from day one: a failed or walked-out clan order means the bow and the sign ----------
+   S.shame counts the perfect clan orders still owed before the sign comes off. Under the collar they also pay double */
+const SHAME=3,BOW=4,PUN=2.4,PUNLINE=1.15,PUNPLACE=.65,clanP=p=>p.kind==='Babe'&&!p.hood,owes=p=>!!S.perk.collar&&clanP(p);
+/* the wronged sister or Mei steps up, says her piece, hangs the plaque, and only then does the bow start */
+function punish(l1,l2,p){S.shame=SHAME;D.bow=0;D.pun={p,t:0,l1,l2,ph:'intro'};D.hand=null;D.braking=false;D.run=false;say(l1,6);snd('heel')}
+function punBow(){const q=D&&D.pun;if(!q||q.ph!=='intro')return;q.ph='bow';q.t=0;D.bow=BOW;say(`${who(q.p)} hangs the sign round your neck: “I failed the clan.”`,6);snd('lock')}
+function punStep(dt){const q=D.pun;q.t+=dt;if(D.msgT>0)D.msgT-=dt;else D.msg='';if(q.t>=PUNLINE&&!q.spoke){q.spoke=1;say(q.l2,5);snd('heel')}if(q.t>=PUN)punBow()}
+function skipPun(){const q=D&&D.pun;if(q&&q.ph==='intro'&&q.t>.45)punBow()}
+const plaqueK=()=>D&&D.pun&&D.pun.ph==='intro'?clamp((D.pun.t-(PUN-PUNPLACE))/PUNPLACE,0,1):1;
 function redeem(p){if(!S.shame)return;S.shame=p.vex?0:S.shame-1;if(!S.shame){D.news.push('The clan is satisfied. The sign comes off.');say('The clan is satisfied. The sign comes off.',5)}}
 /* finishing somebody else's order while a sister who ordered first is still waiting */
-function obey(t){if(!S.perk.collar||clanP(t.c)||!ready(t))return;for(const o of D.trays)if(o!==t&&!o.fly&&!o.snub&&o.t0<t.t0&&clanP(o.c)){o.snub=1;punish(`${who(o.c)}: “Others before us? Bow.”`)}}
+function obey(t){if(clanP(t.c)||!ready(t))return;for(const o of D.trays)if(o!==t&&!o.fly&&!o.snub&&o.t0<t.t0&&clanP(o.c)){o.snub=1;punish(`${who(o.c)}: “Others before us? No payment.”`,`${who(o.c)}: “You failed the clan. Bow.”`,o.c)}}
 
 /* ---------- sound ---------- */
 let ac,mute=true;
