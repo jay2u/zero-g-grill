@@ -212,7 +212,7 @@ function forecast(){
 /* what to stock for: today's demand, held down to what the kitchen managed yesterday. Stocking for everyone who'd like to eat
    filled the bins with food that spoiled, and lost slow players their money */
 const toStock=buy=>Math.min(buy,S.last===undefined?S.day>1?buy:8:S.last+2);
-function need(){const q={bun:0};if(S.fries)q.potato=0;if(S.drinks||S.shake)q.cup=0;if(S.shake)q.icecream=0;if(S.oven)q.pie=0;for(const i of IDS)q[i]=0;const F=forecast(),h=F.buy?toStock(F.buy)/F.buy:0;S.menu.forEach((b,k)=>{const n=F.f[k]*h*1.1;q.bun+=n;for(const i of b.l)q[i]+=n});if(F.big){const n=F.big*h*1.1+1;/* one spare set: it's three patties at a time */q.bun+=n;for(const i of BIGL)q[i==='mid'?'bun':i]+=n}if(S.fries){q.potato=Math.ceil(F.fr*h*1.2)*2+2;for(const i of SAUCES)q[i]=(Math.ceil(F.fr*h*1.2/3)+2)/SQ}if(S.drinks||S.shake)q.cup=Math.ceil((F.dr+F.sh)*h*1.2)+2;if(S.shake)q.icecream=Math.ceil(F.sh*h*1.2)*2+2;if(S.oven)q.pie=Math.ceil(F.pi*h*1.2/SLICES)+1;for(const k in q)if(!SAUCE[k])q[k]=Math.ceil(q[k]);return q}
+function need(){const q={bun:0};if(S.fries)q.potato=0;if(S.drinks||S.shake)q.cup=0;if(S.shake)q.icecream=0;if(S.oven)q.pie=0;for(const i of IDS)q[i]=0;const F=forecast(),h=F.buy?toStock(F.buy)/F.buy:0;S.menu.forEach((b,k)=>{const n=F.f[k]*h*1.1;q.bun+=n;for(const i of b.l)q[i]+=n});if(F.big){const n=F.big*h*1.1+1;/* one spare set: it's three patties at a time */q.bun+=n;for(const i of BIGL)q[i==='mid'?'bun':i]+=n}/* buns are the one thing the replicator won’t make, so the first day gets spares */if(S.day===1)q.bun+=6;if(S.fries){q.potato=Math.ceil(F.fr*h*1.2)*2+2;for(const i of SAUCES)q[i]=(Math.ceil(F.fr*h*1.2/3)+2)/SQ}if(S.drinks||S.shake)q.cup=Math.ceil((F.dr+F.sh)*h*1.2)+2;if(S.shake)q.icecream=Math.ceil(F.sh*h*1.2)*2+2;if(S.oven)q.pie=Math.ceil(F.pi*h*1.2/SLICES)+1;for(const k in q)if(!SAUCE[k])q[k]=Math.ceil(q[k]);return q}
 
 function openDay(){
  const spent=cost();S.cash-=spent;for(const k in basket)S.stock[k]+=basket[k]*pack(k);basket={};
@@ -451,6 +451,7 @@ function serve(t){
 /* packed at the counter: dropped in, rolled shut and stamped, then picked up. A bag nobody pays for stays behind */
 const PACK=1,LINGER=2.4;
 function pickup(p){const b=p.bag;p.st='out';b.settle();if(p.honor){honour(p);return}if(b.left){D.bags.push({x:p.x,b,t:0});p.bag=null}else p.food=1}
+const SOON=1,NEARLY=2,todo=t=>t.fly?0:right(t)?t.ord.length-t.lay.length+!frOk(t)+!drOk(t)+!piOk(t)+!shOk(t):9,idleHall=()=>D.trays.every(t=>todo(t)<=NEARLY)&&!D.ppl.some(p=>p.st==='in'||p.st==='ask');
 function step(dt){
  if(D.party)return partyStep(dt);
  if(D.vex&&D.vex.scene)return vexStep(dt);
@@ -460,6 +461,10 @@ function step(dt){
  if(S.easy&&D.bow>0){D.run=false;if(D.msgT>0)D.msgT-=dt;else D.msg='';D.bow-=dt;if(D.bow<=0)D.pun=null;return}
  D.t+=dt;if(D.msgT>0)D.msgT-=dt;else D.msg='';if(D.bow>0)D.bow-=dt;if(D.bow<=0)D.pun=null;
  D.next-=dt;if(D.buzz>0){D.buzz-=dt;D.next-=dt*.7}if(D.next<=0&&D.t<DUR){spawn();D.next=gap()/(S.day===1?.8:rush(D.t/DUR))*(.7+D.r()*.6)}
+ /* the first day keeps pace with the cook: nobody queueing and the last burger all but made brings the next guest in, so the walk to the counter costs no time. Whoever is behind never notices */
+ if(S.day===1&&D.t<DUR&&D.next>SOON&&idleHall()&&S.menu.some(b=>b.l.length&&inStock(b)))D.next=SOON;
+ /* and says once what to do about an empty bin, before it costs a guest */
+ if(S.day===1&&!D.tipped&&D.t<DUR&&!(D.msgT>1.2)){const i=S.menu.flatMap(b=>b.l).find(i=>!S.stock[i]&&!making(i)&&!(i==='patty'&&pattiesOut())&&S.cash>=price(i)*REPN*REPX());if(i){D.tipped=1;say(`Out of ${nameOf(i)}. Tap the empty bin and the replicator makes ${REPN} more.`,6)}}
   if(!D.lr&&D.t>DUR*.1&&S.day>1){D.lr=1;if(!(D.msgT>1.2))say('Lunch rush. Here they come.',2.5)}
   if(D.lr===1&&D.t>DUR*.68&&S.day>1){D.lr=2;if(!(D.msgT>1.2))say('Dinner crowd at six. Brace.',2.5)}
  if(D.later&&D.later.length&&D.t>=D.later[0].t&&D.t<DUR)spawn(null,D.later.shift());if(D.reg&&D.t>D.regT){const q=D.reg;D.reg=null;spawn(q);say(`${q.n} just walked in.`,3)}
