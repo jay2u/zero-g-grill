@@ -5,10 +5,11 @@ return{get S(){return S},set S(v){S=v},get D(){return D},get phase(){return phas
 const P={fluster:{lag:8,d:4.6,s:1.3,read:4,err:.13,pace:1,smart:0},slow:{lag:3.5,d:2.5,s:.5,read:1.8,err:.05,pace:0,smart:0},average:{lag:2.4,d:1.7,s:.35,read:1.2,err:.03,pace:1,smart:0},averageSmart:{lag:2.4,d:1.7,s:.35,read:1.2,err:.03,pace:1,smart:1},quick:{lag:1.4,d:1.2,s:.25,read:.8,err:.015,pace:2,smart:1}};
 const order=['burner','dishes','soda','steam','fryer','neon','brake','lamps','fridge','belt'];
 /* PROF=quick,slow runs only those players, so several can run side by side. PREP=1 gives them the prep board and the order screen */
+/* CAL=sear or CAL=slow fits those grill plates */
 /* HOME1=1 sends the queue home at eight */
 function run(name,seed,grill,fries,drinks,plates,oven,shk=false,days=10,st=+(process.env.ST||0),scr=+(process.env.SCR||0)){
  const h=P[name],G=mk({},()=>({matches:true}),{getItem(){return null},setItem(){}}),R=(()=>{let s=seed*9301+7;return()=>(s=(s*16807)%2147483647)/2147483647})(),n=()=>{let a=0;for(let i=0;i<6;i++)a+=R();return(a-3)/.707};
- G.S=G.fresh(grill,fries,drinks,plates,st,oven,shk);G.S.begun=1;if(process.env.LOAD)G.S.has={grill:true,fries:true,drinks:true,plates:true,oven:true,shake:true};if(scr)G.S.gear.screen=1;if(process.env.PREP)G.S.gear.prep=G.S.gear.screen=1;G.S.seed=seed*977;G.S.pace=h.pace;const log=[],tap=h.d*.45;
+ G.S=G.fresh(grill,fries,drinks,plates,st,oven,shk);G.S.begun=1;if(process.env.LOAD)G.S.has={grill:true,fries:true,drinks:true,plates:true,oven:true,shake:true};if(scr)G.S.gear.screen=1;if(process.env.PREP)G.S.gear.prep=G.S.gear.screen=1;G.S.seed=seed*977;if(process.env.CAL)G.S.cal=process.env.CAL;G.S.pace=h.pace;const log=[],tap=h.d*.45;
  for(let d=1;d<=days;d++){const S=G.S;
   if(h.smart){for(const g of order)if(!S.gear[g]&&!(G.GEAR[g].warm&&st===1)&&(!G.GEAR[g].g||grill)&&(!G.GEAR[g].f||fries)&&(!G.GEAR[g].d||drinks)&&(!G.GEAR[g].p||plates)&&S.cash>G.GEAR[g].c+100){S.gear[g]=1;S.cash-=G.GEAR[g].c;break}
    /* every day try a few recipe changes and keep what the forecast likes; also please today's regular */

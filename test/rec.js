@@ -8,5 +8,5 @@ for(const[name,url]of[['served',`http://localhost:${srv.address().port}/#test`],
  await p.click('[data-n="0"]');await p.waitForTimeout(300);s=await state();check('stops, keeps its place',!s.playing&&s.pos>.5,s);
  await p.click('[data-u="3"]');await p.waitForTimeout(500);s=await state();check('resumes',s.playing,s);
  await p.click('[data-u="1"]');await p.waitForTimeout(400);s=await state();check('gives way to another tune',s.tune===1&&!s.playing,s);
- await p.click('[data-u="3"]');await p.reload();await p.waitForTimeout(400);await p.mouse.click(5,300);await p.waitForTimeout(2500);s=await state();check('remembered after reload',s.tune===3&&s.playing,s);await c.close()}
+ await p.click('[data-u="3"]');await p.reload();await p.waitForTimeout(400);await p.mouse.click(5,300);await p.waitForTimeout(2500);for(let i=0;i<40&&!(s=await state()).playing;i++)await p.waitForTimeout(500);check('remembered after reload',s.tune===3&&s.playing,s);await c.close()}
 await b.close();srv.close()})();

@@ -141,6 +141,30 @@ Built on 25 December 2026 (4D in `IMPROVEMENT_PLAN.md`).
 - An unfinished try from yesterday can be finished; after that comes today's.
 - **Measured:** flustered ends around 290 cr, average 1,080, quick 2,540. `test/daily.js` checks it.
 
+## The career
+
+Built on 25 December 2026 (4C in `IMPROVEMENT_PLAN.md`), beside the free game, which is unchanged: every venue and station is still open from the start.
+
+- Rust Belt, Frostbite Dock, Casino Nova, in that order. Each has a goal for its ten days: 1000, 1500 and 2000 cr, counting cash and whatever was put into the place. Easy going has a quarter of that; a career started from an easy-going game is easy going.
+- Reach the goal and **one** thing comes along to the next venue: a regular's favour, the notebook of layer combinations you discovered, the grill plates, or 100 cr of savings. Nothing of Mei's travels. Miss it and you play that season again with all you had brought.
+- **Measured:** after ten days the average simulated player has about 3,100, 3,290 and 4,090 cr at the three venues, a slow one 1,630, 2,060 and 1,930. So average passes with room to spare, slow gets stuck at the third stop now and then, and flustered (310 to 570) needs easy going (330 to 700).
+
+## Grill plates
+
+The first appliance with two ways to go (4A in `IMPROVEMENT_PLAN.md`), in the Kitchen tab for 45 cr. One kind at a time, and switching costs the full price again. Smart burners and the plain plates stay as they were.
+
+- **Searing plates** cook 40% faster and burn 40% faster, and smart burners can't keep up. **Stone plates** cook 15% slower, take about twice as long to burn, and the warming tray stops cooking.
+- **Measured** (ten seasons a player): neither suits everybody. Searing earns the quick player about 11% more, and costs the average ones 2 to 13%. Stone cuts the flustered player's burnt patties from 1.6 to 0.6 a day and changes nobody's income for the better. `CAL=sear node test/bot.js` repeats it.
+
+## Doing the place up
+
+Built on 25 December 2026 (4B in `IMPROVEMENT_PLAN.md`). For looks only, in both looks.
+
+- Lanterns over the windows (40 cr), a jukebox (90) and a golden counter (180), in that order. What you spend counts in full towards the season's result, and what you did stays when you start again.
+- Every finished season hangs a pennant over the neon sign, the last nine of them: grey, bronze, silver, gold or turquoise for its title, with a red mark for a career goal. The Kitchen tab lists the last five. Challenges don't count.
+
+`test/career.js` checks these three.
+
 ## Closing time
 
 Built on 25 December 2026, round one of `IMPROVEMENT_PLAN.md`.

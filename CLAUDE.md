@@ -23,7 +23,7 @@ The game is one HTML file, built by joining these parts in order (`sh build.sh` 
 
 The code is written compactly on purpose, with short names and long lines. Keep that style.
 
-Saves are kept in localStorage under `zero-g-grill-1`, along with `-look`, `-sound`, `-tune` and `-best<station>`. The challenge of the day and the career have their own saves (`-daily`, `-career`; `-slot` says which is open, `-dailybest` holds the scores). Old saves must keep loading, so check with `test/mig.js`.
+Saves are kept in localStorage under `zero-g-grill-1`, along with `-look`, `-sound`, `-tune` and `-best<station>`. The challenge of the day and the career have their own saves (`-daily`, `-career`; `-slot` says which is open, `-dailybest` holds the scores, `-wall` the finished seasons). Old saves must keep loading, so check with `test/mig.js`.
 
 Open `index.html#test` to get the test hook `T` in the page.
 
@@ -31,10 +31,10 @@ Open `index.html#test` to get the test hook `T` in the page.
 
 Run `npm install` once, then `npx playwright install --with-deps chromium`. `npm test` builds the site and runs the main tests side by side; open its logs to check the results. `test/patient.js` stretches the browser timeouts so a busy machine doesn't fail them. To run one by hand, build first, then start it from the top folder:
 
-- `node test/bot.js` runs the simulated players without a browser. `ST=1` or `ST=2` picks a station, `SCR=1` adds the order screen, `HOME1=1` sends the queue home at eight, `PREP=1` adds the prep board, `PROF=quick` runs one kind of player (run several side by side), and `KIT='[[1,1,1,1,1]]'` gives a list of kitchens to try, each switching the grill, fries, drinks, plate washer and oven.
+- `node test/bot.js` runs the simulated players without a browser. `ST=1` or `ST=2` picks a station, `SCR=1` adds the order screen, `HOME1=1` sends the queue home at eight, `PREP=1` adds the prep board, `CAL=sear` or `CAL=slow` fits grill plates, `PROF=quick` runs one kind of player (run several side by side), and `KIT='[[1,1,1,1,1]]'` gives a list of kitchens to try, each switching the grill, fries, drinks, plate washer and oven.
 - `node test/play2.js` plays a day with the mouse, and `node test/touch.js` with touch.
-- `node test/season.js 0 5 touch retro 0 1` plays whole days in simulated time (station, days, mouse or touch, look, easy going, send the queue home). It reports what covers what on screen and why the belt was empty; `W=360 H=640` sets the phone.
-- `node test/shut.js` checks closing time, `node test/clan.js` the clan’s warning and the bow, `node test/first.js` the pace of day one, `node test/result.js` the result card and the burgers in the night report, `node test/next.js` that the order screen shows what really comes, `node test/freight.js` the ore freighter, `node test/prep.js` the prep board, `node test/daily.js` the challenge of the day and the separate saves.
+- `node test/season.js 0 5 touch retro 0 1` plays whole days in simulated time (station, days, mouse or touch, look, easy going, send the queue home). It reports what covers what on screen and why the belt was empty; `W=360 H=640` sets the phone, `MODE=daily` or `MODE=career` plays those, and `PREP=1` uses the prep board.
+- `node test/shut.js` checks closing time, `node test/clan.js` the clan’s warning and the bow, `node test/first.js` the pace of day one, `node test/result.js` the result card and the burgers in the night report, `node test/next.js` that the order screen shows what really comes, `node test/freight.js` the ore freighter, `node test/prep.js` the prep board, `node test/daily.js` the challenge of the day and the separate saves, `node test/career.js` the career, the grill plates and doing the place up.
 - `node test/mig.js` checks that old saves still load. `node test/why.js` checks the walk-out reasons, `node test/ask.js` the off-menu requests. `node test/pwa.js` checks installing and offline play.
 
 ## Versions

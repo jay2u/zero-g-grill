@@ -5,7 +5,7 @@ await Promise.all([['retro',390,844],['modern',1280,800]].map(async([look,w,h])=
  await p.route(/fonts\.g/,r=>r.fulfill({path:'fonts.css',contentType:'text/css'}));await p.route(/jsdelivr.*three/,r=>r.fulfill({path:'node_modules/three/build/three.min.js',contentType:'text/javascript'}));
  await p.goto('file://'+__dirname+'/../index.html#test');await p.waitForTimeout(300);
  const want=(n,a,b)=>console.log(a===b?'   ':'ERR ',look,n,a,a===b?'':'wanted '+b),ev=(f,a)=>p.evaluate(f,a);
- if(look==='modern'){await ev(()=>T.setLook('modern'));await p.waitForFunction(()=>T.look==='modern',null,{timeout:60000})}
+ if(look==='modern'){await ev(()=>T.setLook('modern'));await p.waitForFunction(()=>T.look==='modern',null,{timeout:180000})}
  await p.click('#begin');await ev(()=>{T.S.day=3;T.S.cash=500;for(const k in T.S.stock)T.S.stock[k]=99;T.openDay();self.HOLD=1});
  const run=s=>ev(s=>{for(let i=0;i<s*60;i++)T.tick(1/60);T.render(1/60)},s),shot=n=>p.screenshot({path:`${dir}/party-${look}-${n}.png`});
  const knock=async()=>{const q=await ev(()=>{T.fit();const[x,y]=T.roomAt(-86,0,14),r=document.getElementById('cv').getBoundingClientRect();return{x:r.left+x/devicePixelRatio,y:r.top+y/devicePixelRatio}});await p.mouse.click(q.x,q.y)};

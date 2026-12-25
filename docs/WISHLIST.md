@@ -53,9 +53,6 @@ JW likes all of these. Claude recommended the loadout first, then the daily fore
 - **Group orders:** a table of four orders together and only pays when all four are served.
 - **Reviews and rivals:** a competing diner opens on the station and steals customers, unless your reputation or prices win.
 
-### Bigger moves
-
-- **Campaign:** start at Rust Belt, win a season to unlock the next station, and carry some upgrades over.
 
 ## Parked: cleaning up the code, with Vite
 
@@ -89,7 +86,7 @@ Both are counter stations. The loadout is in, so they can join the daily choice 
 - **Breaker box:** every machine draws power, and too many at once trip the fuse.
 - **Food replicator upgrades:** cheaper, faster, or able to copy a whole burger.
 - **Replicated food slightly off:** for dry humour, and a small taste penalty with picky species.
-- **Stations that unlock after a good season:** this was in the first draft. All three stations are open from the start for now. See also the campaign idea above.
+- **Stations that unlock after a good season:** this was in the first draft. In the free game everything is open from the start; the career (see DESIGN.md) goes venue by venue.
 
 ## Things to keep in mind
 

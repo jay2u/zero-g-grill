@@ -175,6 +175,30 @@ const save=()=>{try{localStorage.setItem(KEY+SLOTK[slot],JSON.stringify(S));loca
  kept=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(KEY+k));localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}return null};
 /* a season runs from S.from to S.end, day 1 to 10 unless the game says otherwise. dayNo is the day as the player counts it */
 const lastDay=()=>S.end||DAYS,dayNo=d=>d-(S.from||1)+1,seasonOver=()=>S.day>lastDay()&&!S.endless;
+/* ---------- grill plates ----------
+   Two ways to set up the grill, one at a time: fast and unforgiving, or slow and patient. Switching costs the full price again */
+const CALC=45,CALS={sear:{n:'Searing plates',t:'Patties cook 40% faster, and burn 40% faster too. Smart burners can’t keep up with them.'},slow:{n:'Stone plates',t:'Patties cook 15% slower, but take about twice as long to burn. The warming tray keeps them exactly as they are.'}},
+ safe=()=>!!S.gear.burner&&S.cal!=='sear',heatOf=v=>(S.cal==='sear'?1.4:S.cal==='slow'?v>=SIDE[2]?.42:.85:1)*(S.st===1?.72:1);
+function calibrate(k){if(!CALS[k]||S.cal===k||S.cash-cost()<CALC)return false;S.cash-=CALC;S.cal=k;S.calc=(S.calc||0)+CALC;return true}
+/* ---------- doing the place up ----------
+   Three steps, in order, for looks only. They count in full towards the season and stay when you start again */
+const RENO=[{n:'Lanterns over the windows',c:40,t:'Warmer than the void. Slightly.'},{n:'A jukebox',c:90,t:'Plays one song. Nobody knows how to stop it.'},{n:'A golden counter',c:180,t:'Solid gold paint.'}];
+function renovate(){const q=RENO[S.reno||0];if(!q||S.daily||S.cash-cost()<q.c)return false;S.cash-=q.c;S.reno=(S.reno||0)+1;S.renoc=(S.renoc||0)+q.c;return true}
+/* what a season comes to: the till, plus everything bought for the place this season */
+const gearWorth=()=>Object.keys(S.gear).reduce((a,k)=>a+GEAR[k].c,0)+(S.calc||0)+(S.renoc||0),seasonValue=()=>S.cash+gearWorth(),TIERS=[400,850,1500,2500],tierOf=v=>TIERS.filter(t=>v/(S.st===2?2:1)/1.85>=t).length;
+/* finished seasons, for the pennants on the wall: venue, value, title, easy going, career stop won */
+let wallL=null;const wall=()=>wallL||(wallL=kept('-wall')||[]);
+function hangUp(){const v=Math.round(seasonValue());wallL=[...wall(),{st:S.st,v,r:tierOf(v),d:today(),...(S.easy?{e:1}:{}),...(S.car&&v>=goalOf()?{c:1}:{})}].slice(-30);kept('-wall',wallL)}
+/* ---------- the career ----------
+   Three venues in a row, each with a goal for its ten days. Reach it and one thing you earned there comes along to the next. Fail and you try that season again, with everything you had */
+const GOALS=[1000,1500,2000],EASYGOAL=.25,goalOf=()=>Math.round(GOALS[S.car.stop]*(S.easy?EASYGOAL:1)),SAVED=100;
+function careerGame(stop=0,keep=[],easy=false,reno=0){const s=trim({...fresh(true,true,true,true,stop),begun:1,easy:!!easy,car:{stop,keep},reno});
+ for(const q of keep){if(q.k==='perk'){s.perk[q.id]=1;s.reg[q.id]=2}if(q.k==='notes')s.found={...s.found,...q.found};if(q.k==='cal')s.cal=q.id;if(q.k==='cash')s.cash+=SAVED}return s}
+const careerWon=()=>!!S.car&&S.day>DAYS&&seasonValue()>=goalOf();
+/* what could come along: a friend's favour, the notebook of discoveries, the grill plates, or simply some savings */
+function offers(){const K=S.car.keep,has=(k,id)=>K.some(q=>q.k===k&&(!id||q.id===id)),n=Object.keys(S.found).length;
+ return[...REG.filter(q=>S.perk[q.id]&&!has('perk',q.id)).map(q=>({k:'perk',id:q.id,n:`${q.n}’s favour`,t:q.r})),...(n&&!K.some(q=>q.k==='notes'&&Object.keys(q.found).length>=n)?[{k:'notes',found:{...S.found},n:'Your notebook',t:`All ${n} layer combination${n>1?'s':''} you discovered, known from the first day.`}]:[]),...(S.cal&&!has('cal',S.cal)?[{k:'cal',id:S.cal,n:CALS[S.cal].n,t:'Already on the grill when you arrive.'}]:[]),{k:'cash',n:'Savings',t:`${SAVED} cr more to start with.`}]}
+function careerOn(i){const q=offers()[i];if(!careerWon()||!q||S.car.stop>=GOALS.length-1)return null;const{n,t,...r}=q;/* one set of plates at a time */return careerGame(S.car.stop+1,[...S.car.keep.filter(x=>!(q.k==='cal'&&x.k==='cal')&&!(q.k==='notes'&&x.k==='notes')),r],S.easy,S.reno)}
 /* ---------- the challenge of the day ----------
    One date, one seed: the same venue, guests, menu, gear and money for everyone. Three days, starting where a normal game gets busy, as often as you like */
 const D3=[4,6],DCASH=250,DGEAR=['lamps','brake','screen','neon','fryer','soda','burner'],
@@ -323,7 +347,7 @@ const SIDE=[2,5,8],BURN=21,HEAT=20,done=q=>Math.max(q.s[0],q.s[1])>BURN?4:Math.m
 /* the warming tray takes two cooked patties off the grill. They creep on, rare to medium to well done, and never burn */
 const WARM=.1;
 function park(g,q=D.hold.indexOf(null)){const p=D.grill[g];if(!p||q<0||D.hold[q]){if(p)say('The warming tray is full.',2);return false}const d=done(p);if(!d||d===4){say(d?'That one is past saving.':'Cook it first.',2);return false}D.hold[q]=p;D.grill[g]=null;snd('plop');if(S.day===1&&!D.tk){D.tk=1;say('It keeps warm there, and slowly cooks on.',4)}return true}
-function warm(dt){for(const p of D.hold)if(p&&done(p)<3)p.s[p.s[0]<p.s[1]?0:1]+=WARM*dt}
+function warm(dt){if(S.cal!=='slow')for(const p of D.hold)if(p&&done(p)<3)p.s[p.s[0]<p.s[1]?0:1]+=WARM*dt}
 const frOk=t=>!t.fr||t.fr.n>=2&&t.fr.got.length===(t.fr.x||t.fr.s.length)&&t.fr.s.every(i=>t.fr.got.includes(i)),frBad=t=>t.fr&&t.fr.got.some((i,k)=>!t.fr.s.includes(i)||!t.fr.x&&t.fr.got.indexOf(i)!==k);
 const drOk=t=>!t.dr||t.dr.cup===t.dr.k&&!!t.dr.gi===t.dr.ice&&(!t.dr.x||t.dr.done>=t.dr.x),drBad=t=>t.dr&&(t.dr.cup&&t.dr.cup!==t.dr.k||t.dr.gi&&!t.dr.ice);
 const sameShake=(a,b)=>[...a].sort().join()===[...b].sort().join(),shOk=t=>!t.sh||!!t.sh.got&&t.sh.got.th===t.sh.th&&sameShake(t.sh.got.f,t.sh.f),shBad=t=>t.sh&&t.sh.got&&!shOk(t);
@@ -559,7 +583,7 @@ function step(dt){
  heelStep(dt);
  autoRoll();replicate(dt);dishes(dt);blend(dt);warm(dt);for(const o of D.oven)if(o&&!o.n){const a=o.t;o.t+=dt;if(a<BAKE&&o.t>=BAKE)snd('oven');if(a<CHAR-9&&o.t>=CHAR-9)snd('warn')}
  for(let i=0;i<D.tap.length;i++)if(D.tap[i]&&D.tap[i]<1){D.tap[i]=Math.min(1,D.tap[i]+dt/FILL());if(D.tap[i]===1)snd('full')}
- for(const q of D.grill)if(q){const a=q.s[q.u];q.s[q.u]=Math.min(S.gear.burner?BURN-.1:99,a+dt*(S.st===1?.72:1));for(const x of[SIDE[1],BURN-4])if(a<x&&q.s[q.u]>=x&&!(x>9&&S.gear.burner))snd(x>9?'warn':'ding')}for(let i=0;i<D.fry.length;i++)if(D.fry[i]){const a=D.fry[i];D.fry[i]+=dt;if(a<GOLD&&D.fry[i]>=GOLD)snd('ding');if(a<DARK-4&&D.fry[i]>=DARK-4)snd('warn')}
+ for(const q of D.grill)if(q){const a=q.s[q.u];q.s[q.u]=Math.min(safe()?BURN-.1:99,a+dt*heatOf(a));for(const x of[SIDE[1],BURN-4])if(a<x&&q.s[q.u]>=x&&!(x>9&&safe()))snd(x>9?'warn':'ding')}for(let i=0;i<D.fry.length;i++)if(D.fry[i]){const a=D.fry[i];D.fry[i]+=dt;if(a<GOLD&&D.fry[i]>=GOLD)snd('ding');if(a<DARK-4&&D.fry[i]>=DARK-4)snd('warn')}
  for(const p of D.q)if(!p.hood&&(p.cust||p.want>=0))ticketOf(p);
  for(const p of[...D.ppl]){
   if(p.mt>0)p.mt-=dt;
@@ -606,7 +630,7 @@ function endDay(){
  const net=D.rev+D.tips-D.spent-D.rent;S.hist.push(net);S.earned+=D.rev+D.tips;S.tot={o:(S.tot?S.tot.o:0)+D.sold,k:(S.tot?S.tot.k:0)+D.perfect};S.day++;if(turnDay(S.day)){D.turn=rotate();S.turn={d:S.day,...D.turn}}
  if(S.endless&&(S.cash<0||S.rep<10))D.over=1;
  else if(!S.endless&&S.cash<90||S.cash<25){D.gift=(S.endless?25:90)-Math.floor(S.cash);S.cash+=D.gift}
- if(S.daily&&S.day===S.end+1)dailyDone();
+ if(S.day===lastDay()+1&&!S.endless)S.daily?dailyDone():hangUp();
  save();ui();
 }
 /* ---------- Lady Mei Vex, who leads the clan ----------

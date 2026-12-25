@@ -25,7 +25,7 @@ r('content="width=device-width,initial-scale=1"','content="width=device-width,in
 r('https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js','three-0.159.0.min.js')
 # the install card, on the new game screen and in the Kitchen tab
 r("'All on: each morning you pick three of the six for the counter.'][S.grill+S.fries+S.drinks+S.plates+S.oven+S.shake]}</p></div></div>`;","'All on: each morning you pick three of the six for the counter.'][S.grill+S.fries+S.drinks+S.plates+S.oven+S.shake]}</p></div></div>${appCard()}`;")
-r('<button id="fresh">Start a new game</button>`;','${appCard()}<button id="fresh">Start a new game</button>`;')
+r('<button id="fresh">${S.daily?','${appCard()}<button id="fresh">${S.daily?')
 r("\nconst faceOf=","""
 /* ---------- installable app (only on the website) ---------- */
 let askInstall=null;const asApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
