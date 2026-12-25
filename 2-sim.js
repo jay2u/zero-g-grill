@@ -113,7 +113,7 @@ const GEAR={
  lamps:{n:'Heat lamps',c:40,t:'People in the queue stay patient 40% longer.'},
  brake:{n:'Belt brake',c:45,t:'Hold it to stop the belt for up to 6 seconds. It recharges.'},
  fridge:{n:'Working fridge',c:50,warm:1,t:'Leftover stock survives the night. Now 40% doesn’t.'},
- screen:{n:'Order screen',c:35,s:1,t:'Shows which extras the next two customers want, while they’re still queueing.'},
+ screen:{n:'Order screen',c:35,s:1,t:'Shows the next burger, layer by layer, and the extras of the next two, while they’re still queueing.'},
  neon:{n:'Fix the last neon letter',c:65,t:'A quarter more customers find you.'},
  belt:{n:'Second belt',c:110,t:'Two more trays at once. More money, more sweat.'}
 };
@@ -267,19 +267,27 @@ function orderHood(p){
  const l=freeLane();if(l<0)return;
  D.q.shift();p.st='wait';p.slot=freeSlot(p);D.trays.push({t0:D.t,pc:S.pace,id:p.id,lane:l,u:0,c:p,ord:[],fr:null,dr:null,pi:null,sh:null,...p.wish,od:[],lay:[],dn:[],an:[],name:p.cust.n,mod:'',b:-2,cu:p.cust,hood:1,fly:0,first:false});snd('bell')}
 const freeSlot=p=>{let s=0;while(D.ppl.some(o=>(o.st==='wait'||o.st==='bag')&&o!==p&&o.slot===s))s++;return s};
+/* what exactly they will order, made up once and out of their own dice, so the order screen and the ticket always agree.
+   A second helping the bins can't spare any more is dropped; nothing else changes on the way to the belt */
+const spare=i=>i==='mid'?S.stock.bun:S.stock[i]+(i==='patty'?pattiesOut():0);
+function compose(p){
+ const b=p.cust||S.menu[p.want],ord=[...b.l],r=rngOf(S.seed*13+S.day*997+p.id*7919);let mod='',add=0,x=null;const dn=p.vex?+(S.grill&&!!b.rare):S.grill&&S.day>2?WHO[p.kind].dn:0;
+ /* Ren always wants one layer twice, and pays for it */
+ if(sisOf(p)===2&&!b.big&&ord.length<7){const a=ord.filter(i=>i!=='mid'&&S.stock[i]>1);if(a.length){x=pick(r,a);ord.splice(ord.indexOf(x),0,x);mod=`double ${nameOf(x)}`;add=price(x)}}
+ if(S.day>1&&!p.reg&&!p.cust&&sisOf(p)!==2&&r()<.26&&ord.length>2){const i=Math.floor(r()*ord.length),y=ord[i];
+  if(r()<.6){ord.splice(i,1);mod=`${ord.includes(y)?'less':'no'} ${nameOf(y)}`}else if(S.stock[y]>2&&ord.length<6){x=y;ord.splice(i,0,x);mod=`double ${nameOf(x)}`}}
+ return{of:b,ord,mod,add,dn,x}}
+function ticketOf(p){const t=p.tk&&p.tk.of===(p.cust||S.menu[p.want])?p.tk:p.tk=compose(p);if(t.x&&spare(t.x)<t.ord.filter(i=>i===t.x).length){t.ord.splice(t.ord.indexOf(t.x),1);t.mod='';t.add=0;t.x=null}return t}
+/* for the order screen: the first thing they want that has run out, or null */
+const lacks=p=>{const b=p.cust||S.menu[p.want];return!b||p.vex||inStock(b)?null:[...b.l,'bun'].find(i=>!inStock({l:i==='bun'?[]:b.l.filter(j=>j===i)}))||'bun'};
 function order(p){
  if(p.hood)return orderHood(p);
  /* out of the makings for the big one: they settle for something else */
  if(p.cust&&p.cust.big&&!inStock(p.cust)){p.cust=null;p.want=choose(p)}
  if(!p.vex&&(!p.cust&&p.want<0||!inStock(p.cust||S.menu[p.want]))){p.want=p.cust?-1:choose(p);if(p.want<0){blame('Sold out');say(`${who(p)}: “Sold out? It’s a burger place.”`);react(p,'bad');D.q.shift();p.st='out';return}}
  const l=freeLane();if(l<0)return;if(D.plates){if(!D.plates.clean){if(!(D.np>D.t)){D.np=D.t+7;say(D.plates.wash?'No clean plates yet. The washer is on it.':D.plates.dirty?'No clean plates! Tap the washer.':'All plates are out with customers.',4)}return}D.plates.clean--}
- const b=p.cust||S.menu[p.want],ord=[...b.l];let mod='';const{fr=null,dr=null,pi=null,sh=null}=p.wish;
- let add=0;/* Ren always wants one layer twice, and pays for it */
- if(sisOf(p)===2&&!b.big&&ord.length<7){const a=ord.filter(i=>i!=='mid'&&S.stock[i]>1);if(a.length){const x=pick(D.r,a);ord.splice(ord.indexOf(x),0,x);mod=`double ${ING[x].n.toLowerCase()}`;add=price(x)}}
- if(S.day>1&&!p.reg&&!p.cust&&sisOf(p)!==2&&D.r()<.26&&ord.length>2){const i=Math.floor(D.r()*ord.length),x=ord[i];
-  if(D.r()<.6){ord.splice(i,1);mod=`no ${ING[x].n.toLowerCase()}`;mod=ord.includes(x)?`less ${ING[x].n.toLowerCase()}`:mod}else if(S.stock[x]>2&&ord.length<6){ord.splice(i,0,x);mod=`double ${ING[x].n.toLowerCase()}`}}
+ const b=p.cust||S.menu[p.want],{ord,mod,add,dn}=ticketOf(p),{fr=null,dr=null,pi=null,sh=null}=p.wish;p.tk=null;
  S.stock.bun=Math.max(0,S.stock.bun-1-ord.filter(i=>i==='mid').length);/* Mei's rite is served whatever the bins say */ord.push('top');D.q.shift();p.st='wait';p.slot=freeSlot(p);
- const dn=p.vex?+(S.grill&&!!b.rare):S.grill&&S.day>2?WHO[p.kind].dn:0;
  D.trays.push({t0:D.t,pc:S.pace,id:p.id,lane:l,u:0,c:p,ord,fr,dr,pi,sh,od:ord.map(i=>i==='patty'?dn:0),lay:[],dn:[],an:[],name:b.n,mod:clanP(p)?mod?`Clan first, ${mod}`:'Clan first':mod,add,b:p.want,cu:p.cust,big:b.big,vex:p.vex,fly:0,first:S.day===1&&!D.trays.length&&!D.sold});if(!p.cust)D.items[p.want].o++;if(b.big){D.big=(D.big||0)+1;(D.bigI=D.bigI||{n:b.n,l:b.l,m:worthOf(b),o:0,k:0}).o++;say(`${who(p)}: “The Big Mess, please!”`,3)}if(p.vex)say('Lady Mei Vex: “The rite. Exactly.”',4);snd('bell');
 }
 /* ---------- the belt ---------- */
@@ -506,6 +514,7 @@ function step(dt){
  autoRoll();replicate(dt);dishes(dt);blend(dt);warm(dt);for(const o of D.oven)if(o&&!o.n){const a=o.t;o.t+=dt;if(a<BAKE&&o.t>=BAKE)snd('oven');if(a<CHAR-9&&o.t>=CHAR-9)snd('warn')}
  for(let i=0;i<D.tap.length;i++)if(D.tap[i]&&D.tap[i]<1){D.tap[i]=Math.min(1,D.tap[i]+dt/FILL());if(D.tap[i]===1)snd('full')}
  for(const q of D.grill)if(q){const a=q.s[q.u];q.s[q.u]=Math.min(S.gear.burner?BURN-.1:99,a+dt*(S.st===1?.72:1));for(const x of[SIDE[1],BURN-4])if(a<x&&q.s[q.u]>=x&&!(x>9&&S.gear.burner))snd(x>9?'warn':'ding')}for(let i=0;i<D.fry.length;i++)if(D.fry[i]){const a=D.fry[i];D.fry[i]+=dt;if(a<GOLD&&D.fry[i]>=GOLD)snd('ding');if(a<DARK-4&&D.fry[i]>=DARK-4)snd('warn')}
+ for(const p of D.q)if(!p.hood&&(p.cust||p.want>=0))ticketOf(p);
  for(const p of[...D.ppl]){
   if(p.mt>0)p.mt-=dt;
   if(p.st==='look'){if(walk(p,-58,24,dt)){p.st='out';if(p.reg){react(p,'meh');say(`${p.reg.n}: “Nothing for me?” (${p.reg.w})`,7);D.news.push(`${p.reg.n} found nothing suitable. The wish: ${p.reg.w}`)}else if(p.full&&!p.back&&D.t<DUR-30&&D.r()<.5){(D.later=D.later||[]).push({t:D.t+22+D.r()*14,kind:p.kind,k:p.k});react(p,'meh');if(!(D.msgT>1.2))say(`${who(p)}: “Busy. I’ll come back in a bit.”`,2.4)}else if(p.full){blame('Queue too long');react(p,'meh');if(!(D.msgT>1.2))say(`${who(p)}: “${pick(D.r,['Four in the queue? I’ll eat at home.','I’m not queueing behind a Gloop.','Busy place. Next time, maybe.'])}”`,2.6)}else{const[k,t]=whyNot(p),b=k==='Nothing they like'&&!D.ask&&S.day>1&&D.t<DUR&&D.q.length<4&&D.r()<.6?wishOf(p):null;if(b){p.st='ask';D.ask={p,b,t:8};snd('bell');continue}blame(k);if(k==='Nothing they like'){D.nk=D.nk||{};D.nk[p.kind]=(D.nk[p.kind]||0)+1}react(p,k==='Too expensive'?'price':k==='Bored of the menu'?'meh':'bad');if(!(D.msgT>1.2))say(t,2.6)}}}

@@ -37,12 +37,15 @@ let resK=null;function resUI(){const e=$('res'),c=phase==='day'&&!D.party&&!vexS
   e.innerHTML=`${pic?im(c.kind,44):''}<div><b>${ok?`Perfect: ${c.pay} cr${c.tip?` + ${c.tip} tip`:''}`:no?'No payment':c.mood==='good'?`Paid ${c.pay} cr, no tip`:`Half pay: ${c.pay} cr`}</b>${l.map((x,i)=>`<p>${esc(x)}${i===l.length-1&&more>0?` <i>+${more} more</i>`:''}</p>`).join('')}</div>`};
  const R=q=>$(q).getBoundingClientRect(),o=R('stage').top,say=$('say').textContent?R('say').bottom-o:0,end=Math.min(R('bar').top,$('shut').hidden?1e9:R('shut').top,$('ask').hidden?1e9:R('ask').top)-o-4,u=$('upnext');
  /* the order screen keeps its corner */e.style.maxWidth=innerWidth<=860&&!u.hidden?`calc(100% - ${u.offsetWidth+22}px)`:'';
- /* short of room: one fault instead of two, then without the face */let h;for(const[n,pic]of[[2,1],[1,1],[1,0]]){draw(n,pic);h=e.offsetHeight;if(h+4<=end)break}
+ /* short of room: one fault instead of two, then without the face, then in smaller type */let h;for(const[n,pic,small]of[[2,1],[1,1],[1,0],[1,0,1]]){draw(n,pic);e.classList.toggle('small',!!small);h=e.offsetHeight;if(h+4<=end)break}
  const top=say?say+5:8,fits=top+h<=end;sg.classList.toggle('quiet',!fits);e.style.top=Math.max(4,fits?top:end-h)+'px'}
 let cardN=0;
 function nextUp(){const e=$('upnext'),on=phase==='day'&&S.gear.screen;if(e.hidden===!!on)e.hidden=!on;if(!on)return;
- const l=D.q.slice(0,2).map(p=>[p.kind,...(p.wish.fr?['fries']:[]),...(p.wish.dr?[p.wish.dr.k]:[]),...(p.wish.pi?['slice']:[]),...(p.wish.sh?[p.wish.sh.f[0]]:[])]),k=look+S.st+JSON.stringify(l);if(k===nextK)return;nextK=k;
- e.innerHTML='<b>Next</b>'+[0,1].map(i=>`<p>${l[i]?im(l[i][0],22)+(l[i].length>1?l[i].slice(1).map(x=>`<span class="${DRINK[x]?'dk':''}">${im(x,DRINK[x]?60:44)}</span>`).join(''):'<i>no extras</i>'):'<i>nobody yet</i>'}</p>`).join('')}
+ const l=D.q.slice(0,2).map(p=>[p.kind,...(p.wish.fr?['fries']:[]),...(p.wish.dr?[p.wish.dr.k]:[]),...(p.wish.pi?['slice']:[]),...(p.wish.sh?[p.wish.sh.f[0]]:[])]),p=D.q[0],t=p&&!p.hood&&(p.cust||p.want>=0)?ticketOf(p):null,big=t&&t.of.big,out=t&&lacks(p),k=look+S.st+JSON.stringify([l,t&&t.ord,t&&t.dn,out]);if(k===nextK)return;nextK=k;
+ /* no plate, no buns and a frame of its own: it must never look like a burger you can build on */
+ const pat=t&&t.dn?'patty'+t.dn:'patty',lay=!t?'':big?`<div class="nl"><p>${im('patty',44)}<span>The Big Mess</span></p></div>`:`<div class="nl">${[...t.ord].reverse().map(i=>`<p${i===out?' class="out"':''}>${im(i==='patty'?pat:i,44)}<span>${i==='patty'&&t.dn?['','Rare patty','Medium patty','Well done'][t.dn]:NAME(i)}</span></p>`).join('')}</div>`;
+ /* on a phone the pictures have no names, so the heading says what matters most */const tip=out?`<em>Out of ${nameOf(out)}</em>`:t&&t.dn&&t.ord.includes('patty')?`<em class="dn">${DN[t.dn]} patty</em>`:'';
+ e.innerHTML=`<b>Next<u>, not on belt</u>${tip}</b><div>${lay}<div class="nq">${[0,1].map(i=>`<p>${l[i]?im(l[i][0],22)+(l[i].length>1?l[i].slice(1).map(x=>`<span class="${DRINK[x]?'dk':''}">${im(x,DRINK[x]?60:44)}</span>`).join(''):'<i>no extras</i>'):'<i>nobody yet</i>'}</p>`).join('')}</div></div>`;e.classList.toggle('tip',!!tip)}
 /* new game: pick a venue and start. How much of the kitchen you run, and easy going, wait under Advanced */
 let adv=false;
 function setup(){
