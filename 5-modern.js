@@ -470,7 +470,7 @@ function makeModern(THREE,gl){
  /* one model per lane and kind; far ones are dimmed to sit back in the sky */
  const shipC={},shipG=new THREE.Group();sc.add(shipG);
  function fly(t,st){shipG.children.forEach(q=>q.visible=false);moorShip();const W=(cam.right-cam.left)/Q;
-  for(const q of FLEET.traffic(t,st,W)){if(calm&&q.kind!=='vex')continue;const key=q.lane+q.kind;let m=shipC[key];
+  for(const q of FLEET.traffic(t,st,W)){if(calm&&!q.still)continue;const key=q.lane+q.kind;let m=shipC[key];
    if(!m){const model=shipModel(q.kind);if(q.dim)model.traverse(o=>{if(!o.material)return;const c=o.material=o.material.clone();c.color.multiplyScalar(1-q.dim*.7);if(c.emissiveIntensity)c.emissiveIntensity*=1-q.dim*.6});
     m=shipC[key]=new THREE.Group();m.add(model);m.userData.model=model;shipG.add(m)}
    const u=q.x/W,sx=cam.left+u*(cam.right-cam.left),sy=cam.top-q.y*(cam.top-cam.bottom),s=q.k*Q;

@@ -109,6 +109,18 @@ Built on 25 December 2026, round two of `IMPROVEMENT_PLAN.md`.
 - **The night report** has a row for each burger: how many ordered it, how many were perfect, and its price minus its ingredients. That is not profit: tips, extras and rent are left out. Requests, Mei's rite and her treat don't count; the Big Mess gets a row of its own on days it was ordered.
 - Under it comes one line of advice at most, and none below four orders: a burger that goes wrong more often than not, then one that leaves 2 cr or less, then one nobody ordered, then praise for the one that earns best.
 
+## The ore freighter
+
+The first docking event, built on 25 December 2026 (3A in `IMPROVEMENT_PLAN.md`).
+
+- From day 3, on days Mei isn't due, there is a 60% chance that a freighter docks over lunch with four Haulers. The ship brings its own crew, so it can happen at every venue and whoever is in port. The simulated players saw 2.5 of them a season, and 22 of 24 seasons had at least one.
+- The Menu tab says so in the morning: about what time, what they like and which of your burgers suits them best. The forecast and “Stock for about” count them in.
+- The ship (the tow tug) comes into view 12 seconds ahead, with a message. Ordinary guests stop coming then, one for each Hauler, so the crew replaces them and there is a quiet moment to put patties on. With reduced motion the ship is simply there.
+- The four walk in 1.6 seconds apart, and wait outside while the queue is full; whoever still can't get in after 75 seconds goes without blame. Easy going: three of them, 6 seconds apart.
+- Normal pay and tips. When the whole crew eats perfectly the captain adds 20 cr. The night report says how many were perfect.
+- **Measured** (24 seasons a player): nobody is overwhelmed; late orders and lost guests stay the same as on other days. A flustered player earns about 20 cr less on a freighter day, average and quick players from nothing to about 15% less. The average player nearly always gets the captain's tip, the flustered one never did.
+- `eventOf()` rolls its own dice, so the other guests don't change with it. `test/freight.js` checks all this.
+
 ## Closing time
 
 Built on 25 December 2026, round one of `IMPROVEMENT_PLAN.md`.
@@ -206,7 +218,7 @@ Right after a deploy, the site can briefly answer requests for new files with th
 
 ## Space traffic
 
-Ships drift past behind the diner, in both looks. It is scenery only: nothing in the rules knows about them, and reduced motion switches them off. `3b-ships.js` holds the pixel art, the wireframes and the schedule; `5-modern.js` models each ship after its sprite.
+Ships drift past behind the diner, in both looks. It is scenery only: nothing in the rules knows about them, and reduced motion switches them off. Two ships are part of the story and hold station: Mei's junk and the ore freighter. `3b-ships.js` holds the pixel art, the wireframes and the schedule; `5-modern.js` models each ship after its sprite.
 
 - **Everywhere:** noodle freighter, soft-serve van, pizza-disc courier, rusty tow tug, and three wireframes of our own that roll as they fly (Boomslang, Bushmaster, Habu), a nod to 1984.
 - **Per venue:** milk tanker and pickle jar hauler (Rust Belt), ice-block tug and snowplough skiff (Frostbite Dock), gold party yacht and lucky dice cab (Casino Nova).

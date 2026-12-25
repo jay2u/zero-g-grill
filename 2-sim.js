@@ -201,11 +201,18 @@ const creamy=k=>clamp(SHAKE[k][0]*(1.7-S.mp/11.4),0,.85),shakeOdds=k=>S.shake?cr
 const SWEET={Hauler:.35,Gloop:.5,Quill:.45,Zib:.85,Unit:.15,Flurf:.45,Drift:.6,Vant:.3,Morrow:.9,Skrit:.4,Maw:.6,Lull:.7,Echo:.5,Sniff:.25,Babe:.3},sweet=k=>clamp(SWEET[k]*(1.7-S.pp/8.5),0,.85),pieOdds=k=>S.oven?sweet(k):0;
 const hungry=k=>clamp(WHO[k].fr*(1.75-S.fp/6.5),0,.9),friesOdds=k=>S.fries?hungry(k):0;
 /* how many of today's buyers would want each extra, whether or not it is on the counter */
-function demand(buy){const c=crowdOf(S.day).w,tot=Object.values(c).reduce((a,b)=>a+b),n=f=>Math.round(buy*Object.keys(c).reduce((a,k)=>a+f(k)*c[k]/tot,0));return{fries:n(hungry),drinks:n(thirst),oven:n(sweet),shake:n(creamy)}}
+function demand(buy){const c=crowdNow(),tot=Object.values(c).reduce((a,b)=>a+b),n=f=>Math.round(buy*Object.keys(c).reduce((a,k)=>a+f(k)*c[k]/tot,0));return{fries:n(hungry),drinks:n(thirst),oven:n(sweet),shake:n(creamy)}}
+/* ---------- the ore freighter ----------
+   Some days a hungry crew docks over lunch, and the morning says so. They come instead of the usual walk-ins, not on top of them.
+   The ship brings its own Haulers, whoever is in port. Its own dice, so nothing else in the day depends on who looked at which tab. Never on a day Mei is due: one star a day */
+const CREW=4,CREWKIND='Hauler',FREIGHT=.6,HAIL=12,CREWTIP=20;
+function eventOf(d=S.day){if(d<3||vexDue())return null;const r=rngOf(S.seed*17+d*4099);if(r()>=FREIGHT)return null;return{at:Math.round(32+r()*14),n:S.easy?CREW-1:CREW,gap:S.easy?6:1.6}}
+/* today's crowd, with the crew counted in: n visitors in all, some of them already known */
+function crowdNow(){const c=crowdOf(S.day).w,e=eventOf(),n=DUR*.9/gap();if(!e)return c;const tot=Object.values(c).reduce((a,b)=>a+b),o={};for(const k in c)o[k]=c[k]/tot*Math.max(0,n-e.n);o[CREWKIND]=(o[CREWKIND]||0)+Math.min(n,e.n);return o}
 const regOf=d=>{if(d<2)return null;const l=REG.filter(q=>port().includes(q.k)&&!S.perk[q.id]);return l.length?l[(d+S.seed)%l.length]:null};
 /* who would buy what today */
 function forecast(){
- const c=crowdOf(S.day).w,tot=Object.values(c).reduce((a,b)=>a+b),n=DUR*.9/gap(),f=S.menu.map(()=>0);let buy=0;
+ const c=crowdNow(),tot=Object.values(c).reduce((a,b)=>a+b),n=DUR*.9/gap(),f=S.menu.map(()=>0);let buy=0;
  for(const sp in c)for(let i=0;i<9;i++){const k=.86+i*.035,v=S.menu.map(b=>b.l.length?pull(worth(sp,b,k)-b.p):0),all=v.reduce((a,x)=>a+x,0);if(all){const q=n*c[sp]/tot/9;v.forEach((x,i)=>f[i]+=q*x/all);buy+=q}}
  let fr=0,dr=0,pi=0,sh=0;for(const sp in c){const d=drinkOdds(sp),m=shakeOdds(sp);pi+=pieOdds(sp)*c[sp]/tot;fr+=friesOdds(sp)*c[sp]/tot;dr+=d*(1-m/2)*c[sp]/tot;sh+=m*(1-d/2)*c[sp]/tot}const big=buy*bigOdds();for(let k=0;k<f.length;k++)f[k]*=1-bigOdds();return{big,sh:Math.round(buy*sh),pi:Math.round(buy*pi),dr:Math.round(buy*dr),n:Math.round(n),buy:Math.round(buy),f,fr:Math.round(buy*fr)};
 }
@@ -216,7 +223,7 @@ function need(){const q={bun:0};if(S.fries)q.potato=0;if(S.drinks||S.shake)q.cup
 
 function openDay(){
  const spent=cost();S.cash-=spent;for(const k in basket)S.stock[k]+=basket[k]*pack(k);basket={};
- D={bags:[],w:crowdOf(S.day),r:rngOf(S.seed*7+S.day),t:0,ppl:[],q:[],trays:[],next:.4,hand:null,brake:1,braking:false,grill:S.grill?[null,null,null,null]:[],hold:S.grill?[null,null]:[],fry:S.fries?[0,0]:[],tub:0,tap:S.drinks?[0,0,0,0]:[],oven:S.oven?[null,null]:[],mix:S.shake?{s:[],t:0,on:0,k:0}:null,plates:S.plates?{clean:S.gear.dishes?8:5,dirty:0,wash:null,back:[]}:null,rep:[],pop:null,run1:0,top1:0,news:[],sp:{},reg:regOf(S.day),vexAt:vexDue()?VEXAT:0,vex:null,regT:20+Math.random()*40,sold:0,perfect:0,rev:0,tips:0,spent,why:{},items:S.menu.map(b=>({n:b.n,l:[...b.l],m:worthOf(b),o:0,k:0})),cards:[],msg:S.day===1?(S.grill?'Tap the patty bin to start grilling. The belt waits for you on the first burger.':'Match the ticket from the bottom up. The belt waits for you on the first one.'):'Open for business. Try to look hygienic.',msgT:7,rep0:S.rep,id:0};
+ D={bags:[],w:crowdOf(S.day),r:rngOf(S.seed*7+S.day),t:0,ppl:[],q:[],trays:[],next:.4,hand:null,brake:1,braking:false,grill:S.grill?[null,null,null,null]:[],hold:S.grill?[null,null]:[],fry:S.fries?[0,0]:[],tub:0,tap:S.drinks?[0,0,0,0]:[],oven:S.oven?[null,null]:[],mix:S.shake?{s:[],t:0,on:0,k:0}:null,plates:S.plates?{clean:S.gear.dishes?8:5,dirty:0,wash:null,back:[]}:null,rep:[],pop:null,run1:0,top1:0,news:[],sp:{},reg:regOf(S.day),ev:(e=>e&&{...e,skip:e.n,sent:0,k:0,out:0})(eventOf()),vexAt:vexDue()?VEXAT:0,vex:null,regT:20+Math.random()*40,sold:0,perfect:0,rev:0,tips:0,spent,why:{},items:S.menu.map(b=>({n:b.n,l:[...b.l],m:worthOf(b),o:0,k:0})),cards:[],msg:S.day===1?(S.grill?'Tap the patty bin to start grilling. The belt waits for you on the first burger.':'Match the ticket from the bottom up. The belt waits for you on the first one.'):'Open for business. Try to look hygienic.',msgT:7,rep0:S.rep,id:0};
  phase='day';paused=false;ui();
 }
 /* ---------- customers ---------- */
@@ -246,7 +253,7 @@ function extras(p){const w={};if(S.day<2&&p.id<2)return w;
  if(D.r()<pieOdds(p.kind))w.pi={got:0};if(w.fr&&(w.dr||w.sh)&&w.pi)delete w[['fr',w.dr?'dr':'sh','pi'][Math.floor(D.r()*3)]];return w}
 function spawn(reg,ret){
  const r=D.r,w=D.w.w;let n=r()*Object.values(w).reduce((a,b)=>a+b),kind=port()[0];for(const k in w)if((n-=w[k])<0){kind=k;break}if(reg)kind=reg.k;if(ret)kind=ret.kind;
- const p={id:++D.id,kind,reg,v:reg?reg.v:r(),x:DOOR[0]-8,y:DOOR[1],f:r()*4,st:'in',k:ret?ret.k:.86+r()*.28,dir:[1,0],mt:0,back:ret?1:0};p.pat=p.max=WHO[kind].pat*(.9+r()*.25)*(S.gear.lamps?1.4:1)*(S.perk.blup?1.25:1)*(S.grill?1.15:1)*(S.fries?1.15:1)*(S.drinks?1.1:1)*(S.shake?1.08:1)*(S.oven?1.05:1)*(S.st===1?.85:1)*(reg?1.6:1)*(S.easy?1.25:1)*1.4;
+ const p={id:++D.id,kind,reg,v:reg?reg.v:r(),x:DOOR[0]-8,y:DOOR[1],f:r()*4,st:'in',k:ret?ret.k:.86+r()*.28,dir:[1,0],mt:0,back:ret?1:0,ev:ret&&ret.ev};p.pat=p.max=WHO[kind].pat*(.9+r()*.25)*(S.gear.lamps?1.4:1)*(S.perk.blup?1.25:1)*(S.grill?1.15:1)*(S.fries?1.15:1)*(S.drinks?1.1:1)*(S.shake?1.08:1)*(S.oven?1.05:1)*(S.st===1?.85:1)*(reg?1.6:1)*(S.easy?1.25:1)*1.4;
  if(kind==='Babe'&&S.day===1&&D.id===1)kind=port()[0];
  if(kind==='Babe'){const out=D.ppl.filter(o=>o.st!=='out').map(sisOf),free=[0,1,2].filter(i=>!out.includes(i)),n=free.length?pick(r,free):Math.floor(r()*3);p.v=(n+.5)/3;if(n===1&&S.day>=4)p.pat=p.max*=.7}/* her hurry waits out the gentle start */
  p.want=choose(p);
@@ -480,7 +487,7 @@ function serve(t){
  if(!p.hood){if(WHO[p.kind].strict&&acc<1)D.run1=0;if(acc<1&&D.run1>2&&acc<.7)say(`There goes a streak of ${D.run1}.`,3);if(acc<.7)D.run1=0}
  if(clanP(p)){if(acc===1)redeem(p);else if(p.vex&&!t.snub)punish('Lady Mei Vex: “Disappointing. No payment.”','Lady Mei Vex: “You failed the clan. Bow.”',p)}
  /* after the customer's own words, so that hers are what you read */obey(t);
- if(!p.hood){const k=sig(p.kind,b.l);D.sp[k]=(D.sp[k]||0)+1;D.sold++}if(f)D.fsold=(D.fsold||0)+1;if(dk)D.dsold=(D.dsold||0)+1;if(pe)D.psold=(D.psold||0)+1;if(sk)D.shsold=(D.shsold||0)+1;if(pay&&S.perk.hush&&(dk||sk))pay++;if(pay&&t.big&&S.perk.gorbo)pay+=10;if(brisk)pay=Math.round(pay*BRISK);if(brisk&&pay&&acc===1)plus.push(`Brisk ×${BRISK}`);if(acc===1&&!p.hood){const i=t.big?D.bigI:!t.cu&&D.items[t.b];if(i)i.k++}if(bare('plates')&&!t.hood){S.cash--;D.spent++;D.disp=(D.disp||0)+1}
+ if(!p.hood){const k=sig(p.kind,b.l);D.sp[k]=(D.sp[k]||0)+1;D.sold++}if(f)D.fsold=(D.fsold||0)+1;if(dk)D.dsold=(D.dsold||0)+1;if(pe)D.psold=(D.psold||0)+1;if(sk)D.shsold=(D.shsold||0)+1;if(pay&&S.perk.hush&&(dk||sk))pay++;if(pay&&t.big&&S.perk.gorbo)pay+=10;if(brisk)pay=Math.round(pay*BRISK);if(brisk&&pay&&acc===1)plus.push(`Brisk ×${BRISK}`);if(acc===1&&!p.hood){const i=t.big?D.bigI:!t.cu&&D.items[t.b];if(i)i.k++;if(p.ev)D.ev.k++}if(bare('plates')&&!t.hood){S.cash--;D.spent++;D.disp=(D.disp||0)+1}
  /* the money changes hands when the bag does */
  const card=p.hood?null:{kind:p.kind,vex:!!p.vex,who:who(p),acc,pay,tip,mood,faults,plus,said:D.msg};if(card&&acc<1)result(card);
  const settle=()=>{react(p,mood);if(card&&acc===1)result(card);S.cash+=tip+pay;D.tips+=tip;D.rev+=pay;snd(acc===1?'coin':acc<.7?'bad':'ok')},fries=!!f&&f.n>0,drink=dk&&dk.cup||null,shake=sk&&sk.got&&sk.got.f[0]||null,pie=!!pe&&!!pe.got;
@@ -490,6 +497,14 @@ function serve(t){
 /* packed at the counter: dropped in, rolled shut and stamped, then picked up. A bag nobody pays for stays behind */
 const PACK=1,LINGER=2.4;
 function pickup(p){const b=p.bag;p.st='out';b.settle();if(p.honor){honour(p);return}if(b.left){D.bags.push({x:p.x,b,t:0});p.bag=null}else p.food=1}
+/* the freighter: hail, dock, let the crew in as the queue has room, and cast off once they have all eaten */
+function freight(){const e=D.ev;
+ if(!e.hail&&D.t>=e.at-HAIL){e.hail=1;snd('hum')}
+ if(e.hail===1&&D.t<e.at&&!(D.msgT>1.2)){e.hail=2;say(`Ore freighter docking. ${e.n} Haulers, and they want meat.`,4)}
+ if(!e.shut&&e.sent<e.n&&D.t>=e.at+e.sent*e.gap){if(D.t>=Math.min(DUR,e.at+75))e.shut=1;else if(D.q.length<4){if(!e.sent&&!(D.msgT>1.2))say('Forty years of ore, one lunch break. Here comes the crew.',3);spawn(null,{kind:CREWKIND,k:.9+D.r()*.2,ev:1});e.sent++}}
+ if(!e.out&&(e.shut||e.sent>=e.n)&&D.t>e.at+4&&!D.ppl.some(p=>p.ev&&p.st!=='out')){e.out=D.t;if(e.k===e.n){S.cash+=CREWTIP;D.tips+=CREWTIP;D.news.push(`The whole freighter crew ate perfectly. The captain left ${CREWTIP} cr on the counter.`);say(`Freighter captain: “Not one complaint. Here’s ${CREWTIP} cr.”`,5);snd('coin')}}}
+/* where the freighter is: 0 to 1 coming in, 1 at the dock, 1 to 2 leaving. Null when it isn't there */
+const berth=()=>{const e=D&&phase==='day'&&D.ev;if(!e||D.t<e.at-HAIL)return null;if(!e.out)return Math.min(1,(D.t-e.at+HAIL)/(HAIL-1));const v=1+(D.t-e.out)/9;return v<2?v:null};
 const SOON=1,NEARLY=2,todo=t=>t.fly?0:right(t)?t.ord.length-t.lay.length+!frOk(t)+!drOk(t)+!piOk(t)+!shOk(t):9,idleHall=()=>D.trays.every(t=>todo(t)<=NEARLY)&&!D.ppl.some(p=>p.st==='in'||p.st==='ask');
 function step(dt){
  if(D.party)return partyStep(dt);
@@ -499,13 +514,14 @@ function step(dt){
  /* easy going: the whole diner holds still for the bow, so one mistake never causes the next */
  if(S.easy&&D.bow>0){D.run=false;if(D.msgT>0)D.msgT-=dt;else D.msg='';cardStep(dt);D.bow-=dt;if(D.bow<=0)D.pun=null;return}
  D.t+=dt;cardStep(dt);if(D.msgT>0)D.msgT-=dt;else D.msg='';if(D.bow>0)D.bow-=dt;if(D.bow<=0)D.pun=null;
- D.next-=dt;if(D.buzz>0){D.buzz-=dt;D.next-=dt*.7}if(D.next<=0&&D.t<DUR){spawn();D.next=gap()/(S.day===1?.8:rush(D.t/DUR))*(.7+D.r()*.6)}
+ D.next-=dt;if(D.buzz>0){D.buzz-=dt;D.next-=dt*.7}if(D.next<=0&&D.t<DUR){if(D.ev&&D.ev.skip&&D.t>D.ev.at-HAIL)D.ev.skip--;else spawn();D.next=gap()/(S.day===1?.8:rush(D.t/DUR))*(.7+D.r()*.6)}
  /* the first day keeps pace with the cook: nobody queueing and the last burger all but made brings the next guest in, so the walk to the counter costs no time. Whoever is behind never notices */
  if(S.day===1&&D.t<DUR&&D.next>SOON&&idleHall()&&S.menu.some(b=>b.l.length&&inStock(b)))D.next=SOON;
  /* and says once what to do about an empty bin, before it costs a guest */
  if(S.day===1&&!D.tipped&&D.t<DUR&&!(D.msgT>1.2)){const i=S.menu.flatMap(b=>b.l).find(i=>!S.stock[i]&&!making(i)&&!(i==='patty'&&pattiesOut())&&S.cash>=price(i)*REPN*REPX());if(i){D.tipped=1;say(`Out of ${nameOf(i)}. Tap the empty bin and the replicator makes ${REPN} more.`,6)}}
   if(!D.lr&&D.t>DUR*.1&&S.day>1){D.lr=1;if(!(D.msgT>1.2))say('Lunch rush. Here they come.',2.5)}
   if(D.lr===1&&D.t>DUR*.68&&S.day>1){D.lr=2;if(!(D.msgT>1.2))say('Dinner crowd at six. Brace.',2.5)}
+ if(D.ev)freight();
  if(D.later&&D.later.length&&D.t>=D.later[0].t&&D.t<DUR)spawn(null,D.later.shift());if(D.reg&&D.t>D.regT){const q=D.reg;D.reg=null;spawn(q);say(`${q.n} just walked in.`,3)}
  if(!D.lasto&&D.t>=DUR-LASTO&&!(D.msgT>1.2)){D.lasto=1;say('Last orders. The door closes at eight.',4)}if(!D.shut&&D.t>=DUR)shut();
  if(D.vexAt&&D.t>=D.vexAt)vexCome();
@@ -553,7 +569,7 @@ function advice(){const l=sold(),n=l.reduce((a,i)=>a+i.o,0),q=i=>`“${i.n}”`;
  const bad=l.filter(i=>i.o>2&&i.k/i.o<.5)[0],poor=l.find(i=>i.o>2&&i.m<=2&&i.n!=='The Big Mess'),none=l.find(i=>!i.o);
  if(bad)return`${q(bad)} went wrong more often than not. One layer less makes it easier.`;
  if(poor)return`${q(poor)} sells, but leaves only ${Math.max(0,poor.m)} cr each. Try a credit more.`;
- if(none&&n>7)return`Nobody ordered ${q(none)}. Change one ingredient, or give its place to something new.`;
+ if(none&&n>7)return`Nobody ordered ${q(none)} today. If that happens again, change an ingredient or let something new have its place.`;
  const rich=l.filter(i=>i.o>2).sort((a,b)=>b.m-a.m)[0];return rich&&rich.k===rich.o?`${q(rich)}: ${rich.o} orders, all perfect, ${rich.m} cr left over on each. Keep that one.`:''}
 function endDay(){
  phase='night';S.last=D.sold;for(const j of D.rep)S.stock[j.i]+=repN(j.i);D.rent=Math.round(rent(S.day));for(const k in S.tired){S.tired[k]-=.07;if(S.tired[k]<=.01)delete S.tired[k]}for(const k in D.sp)S.tired[k]=Math.min(.32,(S.tired[k]||0)+.035*D.sp[k]);S.cash-=D.rent;D.rot=0;if(!S.gear.fridge&&S.st!==1)for(const k in S.stock){if(SAUCE[k])continue;const n=Math.floor(S.stock[k]*.4);D.rot+=n;S.stock[k]-=n}

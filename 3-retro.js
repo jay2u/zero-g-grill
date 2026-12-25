@@ -387,7 +387,7 @@ const HEAD={Babe:50,Vex:66,Maw:42,Lull:54,Echo:50,Sniff:56,Hauler:44,Gloop:34,Qu
 const vexScene=()=>!!(D&&phase==='day'&&(D.vex&&D.vex.scene||D.honor)),vexGlow=()=>{const q=D.honor,t=q?q.t:D.vex.t,end=q?HONOR:SCENE;return calm?1:clamp(Math.min(t/1.2,(end-t)/.8),0,1)},
  /* who has the floor, and whether the clan should be bowing yet */
  vexStar=()=>(D.honor||D.vex).p,vexBow=()=>!!D.honor||D.vex.t>DOCK+1,
- moorShip=()=>{const v=D&&phase==='day'&&D.vex,here=v&&D.ppl.includes(v.p)&&v.p.st!=='out';FLEET.moor(here?v.scene&&!D.honor&&!calm?clamp(v.t/DOCK,0,1):1:null)};
+ moorShip=()=>{const v=D&&phase==='day'&&D.vex,here=v&&D.ppl.includes(v.p)&&v.p.st!=='out';FLEET.moor(here?v.scene&&!D.honor&&!calm?clamp(v.t/DOCK,0,1):1:null,calm&&berth()!==null?1:berth())};
 /* she is not there until her ship is; and every sister in the room kneels once she is */
 const unseen=p=>!!(p.vex&&D.vex&&D.vex.p===p&&D.vex.scene&&D.vex.t<LAND),kneels=p=>sisOf(p)>=0&&p.st!=='out'&&vexScene()&&vexBow(),
  sisterIn=n=>D.ppl.some(p=>sisOf(p)===n&&p.st!=='out');
@@ -413,7 +413,7 @@ function shameAdmin(){
 function drawDiner(){
  g=vg;ox=Math.round(VW/2)+2;oy=Math.round(VH/2)+26;const t=calm?0:clock;g.drawImage(space,0,0);moorShip();
  const st=S.st||0;if(st!==1)for(let i=0;i<14;i++)if((t*1.3+i)%4<.4)px((i*137)%VW,(i*59)%VH,2,1,'#fff');
- for(const q of FLEET.traffic(t,st,VW)){if(calm&&q.kind!=='vex')continue;const c=FLEET.image(q.kind,q.f,q.k,q.dim||0);g.save();g.translate(Math.round(q.x),Math.round(VH*q.y));if(q.dir>0)g.scale(-1,1);g.drawImage(c,-(c.width>>1),-(c.height>>1));g.restore()}
+ for(const q of FLEET.traffic(t,st,VW)){if(calm&&!q.still)continue;const c=FLEET.image(q.kind,q.f,q.k,q.dim||0);g.save();g.translate(Math.round(q.x),Math.round(VH*q.y));if(q.dir>0)g.scale(-1,1);g.drawImage(c,-(c.width>>1),-(c.height>>1));g.restore()}
  if(st===1)for(let i=0;i<70;i++){const k=jag(i,3),q=(t*(7+k*9)+jag(i,8)*VH)%VH;px(Math.round((jag(i,1)*VW+Math.sin(t*.8+i)*5+t*4)%VW),Math.round(q),k>.6?2:1,k>.6?2:1,'#fff')}
  g.drawImage(room,0,0);
  if(st===2){const on=i=>(Math.floor(t*4)+i)%3?'#ffd766':'#fff8d8';for(let i=0;i<23;i++){const[a,b]=P(X0+4+i*8,Y0,WH+1);px(Math.round(a),Math.round(b)-1,2,2,on(i))}for(let i=0;i<9;i++){const[a,b]=P(X0,Y0+4+i*8.5,WH+1);px(Math.round(a),Math.round(b)-1,2,2,on(-i+9))}}

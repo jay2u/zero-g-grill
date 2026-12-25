@@ -16,7 +16,7 @@ const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</t
   const lost=await ph.evaluate(marks=>marks.map(([q,x,y],i)=>{let px=x,py=y;if(q){const e=document.querySelector(q);if(!e)return q;const r=e.getBoundingClientRect();px=r.left+x;py=r.top+y}
    const m=document.createElement('i');m.className='mark';m.textContent=i+1;m.style.cssText=`position:fixed;z-index:99;left:${px-13}px;top:${py-13}px;width:22px;height:22px;border:2px solid #fff;border-radius:50%;background:#1b1438;color:#ffd84a;font:700 14px/22px sans-serif;text-align:center;font-style:normal`;document.body.append(m)}).filter(Boolean),marks);
   if(lost.length)console.log('ERR not found in',name,lost);shots[name]=(await ph.screenshot({type:'jpeg',quality:88})).toString('base64');await ph.evaluate(()=>document.querySelectorAll('.mark').forEach(e=>e.remove()))};
- await ph.setViewportSize({width:390,height:1330});const small=await ph.addStyleTag({content:'#app{grid-template:auto 190px minmax(0,1fr)/minmax(0,1fr)!important}'});await ph.evaluate(()=>{const S=T.S;S.seed=5;S.day=4;S.cash=400;S.rep=70;S.gear.screen=1;S.tired={'Gloop|cheese,lettuce,sauce,tomato':.2};T.ui()});
+ await ph.setViewportSize({width:390,height:1500});const small=await ph.addStyleTag({content:'#app{grid-template:auto 190px minmax(0,1fr)/minmax(0,1fr)!important}'});await ph.evaluate(()=>{const S=T.S;S.seed=5;S.day=4;S.cash=400;S.rep=70;S.gear.screen=1;S.tired={'Gloop|cheese,lettuce,sauce,tomato':.2};T.ui()});
  await shot('plan',[['#tabs',8,2],['#body .card',0,0],['.socks',0,-4],['.feed',0,0],['.menu',0,0],['#open',0,0]]);
  await ph.setViewportSize({width:390,height:1330});await ph.click('[data-m="1"]');await shot('edit',[['#lay',0,0],['.pal',0,-10],['div:has(>.pal) ~ .card',0,0],['div:has(>.pal) ~ .card ~ .card',0,0],['.tnote ~ .tnote',0,8],['div:has(>.pal) ~ .sum',0,4]],'#lay');
  await small.evaluate(e=>e.remove());await ph.setViewportSize({width:390,height:844});await ph.evaluate(()=>{T.preset();T.openDay();self.HOLD=1;for(let i=0;i<690;i++){T.fit();T.tick(1/30)}T.lay1(0);for(let i=0;i<90;i++){T.fit();T.tick(1/30)}T.D.msg='';T.D.msgT=0;T.D.cards=[];T.result({kind:'Zib',who:'Zib',acc:.8,pay:7,tip:0,mood:'meh',plus:[],faults:[{k:'swap',want:'cheese',got:'onion'},{k:'ice',k1:'cola',want:1}]});T.tick(0);T.tick(0);T.render(0)});
@@ -42,13 +42,14 @@ const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</t
  .page{break-before:page;display:grid;grid-template-columns:1fr 1fr;gap:0 9mm;align-items:start}.page h2{margin-top:0}img.shot{display:block;width:100%;height:178mm;object-fit:contain;object-position:top;image-rendering:auto;margin:0 0 4px}ol{margin:4px 0;padding-left:17px;font-size:9pt}</style>
  <h1>Zero-G Grill: the play card</h1><p><b>The short version:</b> keep two or three strong burgers, raise prices when the queue overflows, and change an ingredient when a species gets bored.</p>
  <h2>When to change the menu</h2>${table(['What you see','What to do'],[
-  ['“Gloops are bored of it” (Menu tab)','Open the burger: the hint names a change that wins them back. Or rest it. Reordering layers doesn’t count.'],
+  ['“Gloops are bored of it” (Menu tab)','Open the burger: the hint names a change that wins them back. Or rest it.'],
   ['“In fashion” and “Out” (from day 3, every 3 days)','Add the fashionable one where it suits. Drop the other.'],
   ['New ingredients (day 5)','Bacon and glow jelly arrive.'],
   ['“Queue too long” (day report)','Raise prices 1 or 2 cr. You can’t serve them all anyway.'],
   ['“Too expensive”','Lower the price, or drop a layer they dislike.'],
   ['“Nothing they like” or “Nothing yet”','Add a burger made of what that species likes.'],
   ['A regular visits today','Meet their wish. Two perfect orders earn a lasting favour.'],
+  ['“Ore freighter docks”','Have patties ready when the ship appears. All perfect pays 20 cr extra.'],
   ['“Forecast: mostly Haulers”','Have your best burger for them on, and stock for it.'],
   ['“Tomorrow in port” (evening report)','Cook for the newcomers before you open: see what they like below.'],
   ['Grill left out today',`Favour burgers without a patty: meat pays ${G.READY*100}% less.`]])}

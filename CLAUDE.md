@@ -34,7 +34,7 @@ Run `npm install` once, then `npx playwright install --with-deps chromium`. `npm
 - `node test/bot.js` runs the simulated players without a browser. `ST=1` or `ST=2` picks a station, `SCR=1` adds the order screen, `HOME1=1` sends the queue home at eight, and `KIT='[[1,1,1,1,1]]'` gives a list of kitchens to try, each switching the grill, fries, drinks, plate washer and oven.
 - `node test/play2.js` plays a day with the mouse, and `node test/touch.js` with touch.
 - `node test/season.js 0 5 touch retro 0 1` plays whole days in simulated time (station, days, mouse or touch, look, easy going, send the queue home). It reports what covers what on screen and why the belt was empty; `W=360 H=640` sets the phone.
-- `node test/shut.js` checks closing time, `node test/clan.js` the clan’s warning and the bow, `node test/first.js` the pace of day one, `node test/result.js` the result card and the burgers in the night report, `node test/next.js` that the order screen shows what really comes.
+- `node test/shut.js` checks closing time, `node test/clan.js` the clan’s warning and the bow, `node test/first.js` the pace of day one, `node test/result.js` the result card and the burgers in the night report, `node test/next.js` that the order screen shows what really comes, `node test/freight.js` the ore freighter.
 - `node test/mig.js` checks that old saves still load. `node test/why.js` checks the walk-out reasons, `node test/ask.js` the off-menu requests. `node test/pwa.js` checks installing and offline play.
 
 ## Versions
