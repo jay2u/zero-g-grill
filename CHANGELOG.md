@@ -2,6 +2,18 @@
 
 What changed for players. Versions before 1.11.0 were numbered afterwards, from the commit history, on 19 December 2026.
 
+## 1.20.0 (2026-12-25)
+- A career: three venues, each with a goal by day ten. Reach it and take one thing you earned along to the next.
+- The challenge of the day: three days, the same for everybody, with your best score and a line to share. Your own game stays as it was.
+- An ore freighter docks over lunch on some days, with four hungry Haulers at once. Feed them all perfectly for a bonus.
+- New in the kitchen: a prep board to start the next burger off the belt, and searing or slow grill plates.
+- Do the place up in three steps, and hang a pennant on the wall for every season you finish.
+- Every order now tells you what it earned, or what was wrong with it. The night report shows how each burger did, with one tip.
+- The order screen shows the next burger, and it is always the one that really comes.
+- At eight the door shuts and the queue is still served, or you send them home.
+- Tickets say when a sister of the clan goes first. In easy going the diner holds still while you bow.
+- The first day keeps pace with you, and explains empty bins.
+
 ## 1.19.0 (2026-12-22)
 - The clan is strict from day one: a flawed order, a walk-out, or serving somebody else first now means no pay and the bow, in every game, collar or not.
 - The wronged sister or Lady Mei steps up to the counter, says her piece and hangs the "I failed the clan" sign on you. Tap or press Space to skip to the bow.
