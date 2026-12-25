@@ -5,7 +5,7 @@ const rngOf=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math
 const pick=(r,a)=>a[Math.floor(r()*a.length)],esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 /* ---------- what things are ---------- */
-const DAYS=10,DUR=160;
+const DAYS=10,DUR=160,LASTO=20;
 /* the day has a shape: a quiet opening, a lunch rush, a lull and a smaller dinner rush. Averages about 1 */
 const rush=x=>.85+.55*Math.exp(-(((x-.2)/.12)**2))+.3*Math.exp(-(((x-.8)/.1)**2));
 /* c: price each, d: first day on sale, h: layer height, t: how it reads */
@@ -456,11 +456,14 @@ function step(dt){
  if(D.vex&&D.vex.scene)return vexStep(dt);
  if(D.honor)return honorStep(dt);
  if(D.pun&&D.pun.ph==='intro')return punStep(dt);
+ /* easy going: the whole diner holds still for the bow, so one mistake never causes the next */
+ if(S.easy&&D.bow>0){D.run=false;if(D.msgT>0)D.msgT-=dt;else D.msg='';D.bow-=dt;if(D.bow<=0)D.pun=null;return}
  D.t+=dt;if(D.msgT>0)D.msgT-=dt;else D.msg='';if(D.bow>0)D.bow-=dt;if(D.bow<=0)D.pun=null;
  D.next-=dt;if(D.buzz>0){D.buzz-=dt;D.next-=dt*.7}if(D.next<=0&&D.t<DUR){spawn();D.next=gap()/(S.day===1?.8:rush(D.t/DUR))*(.7+D.r()*.6)}
   if(!D.lr&&D.t>DUR*.1&&S.day>1){D.lr=1;if(!(D.msgT>1.2))say('Lunch rush. Here they come.',2.5)}
   if(D.lr===1&&D.t>DUR*.68&&S.day>1){D.lr=2;if(!(D.msgT>1.2))say('Dinner crowd at six. Brace.',2.5)}
  if(D.later&&D.later.length&&D.t>=D.later[0].t&&D.t<DUR)spawn(null,D.later.shift());if(D.reg&&D.t>D.regT){const q=D.reg;D.reg=null;spawn(q);say(`${q.n} just walked in.`,3)}
+ if(!D.lasto&&D.t>=DUR-LASTO&&!(D.msgT>1.2)){D.lasto=1;say('Last orders. The door closes at eight.',4)}if(!D.shut&&D.t>=DUR)shut();
  if(D.vexAt&&D.t>=D.vexAt)vexCome();
  if(D.hoodAt&&D.t>=D.hoodAt&&D.q.length<4&&!D.ppl.some(o=>o.kind==='Babe'&&!o.hood&&o.st!=='out'))hoodCome();
  heelStep(dt);
@@ -491,6 +494,14 @@ function step(dt){
  }
  S.rep=clamp(S.rep,S.endless?0:25,100);if(D.t>=DUR&&!D.ppl.length&&!D.trays.length&&!D.hoodAt)endDay();
 }
+/* ---------- closing ----------
+   At eight the door shuts: nobody new, nobody coming back, no more requests. Whoever is in the queue still gets served, unless you send them home. The clan doesn't go */
+const goable=p=>p.kind!=='Babe',toGo=()=>D.q.length+D.trays.filter(t=>!t.fly).length;
+function shut(){D.shut=1;D.lasto=1;D.later=[];D.hoodAt=0;if(D.ask){const p=D.ask.p;D.ask=null;p.st='out';react(p,'meh')}const n=toGo();if(n&&!(D.msgT>1.2))say(`The door is closed. ${n} to go.`,4);snd('door')}
+function sendHome(){
+ if(!D||!D.shut||D.party||D.honor||D.vex&&D.vex.scene||D.pun&&D.pun.ph==='intro')return 0;if(D.bow>0){say('Head down. She has not finished with you.',1.5);return 0}
+ const a=D.q.filter(goable);if(!a.length)return 0;D.q=D.q.filter(p=>!goable(p));for(const p of a){p.st='out';react(p,'meh')}D.home=(D.home||0)+a.length;
+ const c=D.q[0];say(c?`${who(c)}: “${c.vex||c.hood?'I':'We'} do not leave.”`:a.length>1?'“Closed? Fine. Tomorrow, then.”':`${who(a[0])}: “Closed? Fine. Tomorrow, then.”`,4);snd('ok');return a.length}
 function endDay(){
  phase='night';S.last=D.sold;for(const j of D.rep)S.stock[j.i]+=repN(j.i);D.rent=Math.round(rent(S.day));for(const k in S.tired){S.tired[k]-=.07;if(S.tired[k]<=.01)delete S.tired[k]}for(const k in D.sp)S.tired[k]=Math.min(.32,(S.tired[k]||0)+.035*D.sp[k]);S.cash-=D.rent;D.rot=0;if(!S.gear.fridge&&S.st!==1)for(const k in S.stock){if(SAUCE[k])continue;const n=Math.floor(S.stock[k]*.4);D.rot+=n;S.stock[k]-=n}
  const net=D.rev+D.tips-D.spent-D.rent;S.hist.push(net);S.earned+=D.rev+D.tips;S.day++;if(turnDay(S.day)){D.turn=rotate();S.turn={d:S.day,...D.turn}}
@@ -571,7 +582,8 @@ function skipPun(){const q=D&&D.pun;if(q&&q.ph==='intro'&&q.t>.45)punBow()}
 const plaqueK=()=>D&&D.pun&&D.pun.ph==='intro'?clamp((D.pun.t-(PUN-PUNPLACE))/PUNPLACE,0,1):1;
 function redeem(p){if(!S.shame)return;S.shame=p.vex?0:S.shame-1;if(!S.shame){D.news.push('The clan is satisfied. The sign comes off.');say('The clan is satisfied. The sign comes off.',5)}}
 /* finishing somebody else's order while a sister who ordered first is still waiting */
-function obey(t){if(clanP(t.c)||!ready(t))return;for(const o of D.trays)if(o!==t&&!o.fly&&!o.snub&&o.t0<t.t0&&clanP(o.c)){o.snub=1;punish(`${who(o.c)}: “Others before us? No payment.”`,`${who(o.c)}: “You failed the clan. Bow.”`,o.c)}}
+const before=(o,t)=>o!==t&&!o.fly&&!o.snub&&o.t0<t.t0&&clanP(o.c)&&!clanP(t.c),mustWait=t=>D.trays.some(o=>before(o,t));
+function obey(t){if(!ready(t))return;for(const o of D.trays)if(before(o,t)){o.snub=1;punish(`${who(o.c)}: “Others before us? No payment.”`,`${who(o.c)}: “You failed the clan. Bow.”`,o.c)}}
 
 /* ---------- sound ---------- */
 let ac,mute=true;

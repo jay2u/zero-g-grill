@@ -461,7 +461,7 @@ function fit(){
  const lh=ct/L,ys=[...Array(L)].map((_,l)=>Math.round(ct-lh*l-Math.max(11,tall?(lh-LH)/2+12:(lh-58)/2)));
  BG={K,W,H:HH,bins,kit,ys,by:ct,tall,row:(tall?14.5:20)*DPR/K,tw:(tall?92:124)*DPR/K,hero:!play};BG.row=Math.min(BG.row,(lh-6)/7.8,tall?Math.max(11.5*DPR/K,(lh-52)/(Math.max(...S.menu.map(b=>b.l.length))+2.2)):99);
  bv=canvas(W,HH);bx=bv.getContext('2d');bbg=null;
- $('upnext').style.bottom=(h-cut)/DPR+(slim?54:8)+'px';const b=$('bar');b.style.top=play?(cut/DPR-54)+'px':'auto';b.style.bottom=play?'auto':'10px';
+ $('upnext').style.bottom=(h-cut)/DPR+(slim?54:8)+'px';/* the closing sign sits right above the buttons, so a long message has room over it */$('shut').style.top=(slim&&innerHeight<=700?cut/DPR-54:Math.max(slim?50:58,cut/DPR-54-(slim?52:64)))+'px';const b=$('bar');b.style.top=play?(cut/DPR-54)+'px':'auto';b.style.bottom=play?'auto':'10px';
 }
 /* a tray rolls in quickly and only starts its slow ride once its ticket is readable */
 const trayX=t=>{const s=BG.tall?22:BG.tw+34;return t.u<.2?lerp(-46,s,t.u*5):lerp(s,BG.W-44,(t.u-.2)/.8)};
@@ -718,9 +718,9 @@ function labels(){
  if(BG.hero){if(look==='modern'&&three)return;heroTitle(c,RB.x+RB.w/2,RB.y);if(BG.lid)c.drawImage(FOOD.top,RB.x+BG.lid[0]*K,RB.y+BG.lid[1]*K,FOOD.top.width*K,FOOD.top.height*K);return}
  c.save();c.beginPath();c.rect(RB.x,RB.y,RB.w,RB.h);c.clip();
  const at=(x,y)=>[RB.x+x*K,RB.y+y*K],tw=BG.tw*K;
- const ticket=big=>{for(const t of D.trays){if(t.fly>.12||!!t.big!==big||t.hood)continue;const L=t.ord,n=L.length,[x0,y0]=at(trayX(t)-31,BG.ys[t.lane]+4),up=BG.tall?(stackY({lay:t.lay,an:[]},t.lay.length)+11)*K:0,lo=n>9?clamp(t.lay.length-1,0,n-7):0,hi=n>9?lo+7:n,more=n-hi,rows=hi-lo+(more?1:0),rh=Math.min(BG.row*K,(y0-up-RB.y-4*DPR)/(rows+(t.mod?1.15:.25))),fs=Math.min(rh*.86,17*DPR),hh=rh*rows+rh*(t.mod?1.15:.25),x=BG.tall?clamp(x0+31*K-tw/2,3*DPR,RB.w-tw-16*K):x0-tw,y=y0-hh-up;
+ const ticket=big=>{for(const t of D.trays){if(t.fly>.12||!!t.big!==big||t.hood)continue;const wn=mustWait(t),hd=(t.mod?1.15:.25)+(wn?1.08:0),L=t.ord,n=L.length,[x0,y0]=at(trayX(t)-31,BG.ys[t.lane]+4),up=BG.tall?(stackY({lay:t.lay,an:[]},t.lay.length)+11)*K:0,lo=n>9?clamp(t.lay.length-1,0,n-7):0,hi=n>9?lo+7:n,more=n-hi,rows=hi-lo+(more?1:0),rh=Math.min(BG.row*K,(y0-up-RB.y-4*DPR)/(rows+hd)),fs=Math.min(rh*.86,17*DPR),hh=rh*rows+rh*hd,x=BG.tall?clamp(x0+31*K-tw/2,3*DPR,RB.w-tw-16*K):x0-tw,y=y0-hh-up;
   if(m){c.save();c.shadowColor='rgba(20,10,40,.45)';c.shadowBlur=10*DPR;c.shadowOffsetY=3*DPR}c.fillStyle='#fffaf0';R0(x,y,tw,hh,6*DPR);c.fill();if(m)c.restore();else{c.strokeStyle=INK;c.lineWidth=2*DPR;c.strokeRect(x,y,tw,hh)}
-  let yy=y;c.textAlign='left';if(t.mod){c.fillStyle='#f23d2c';R0(x,y,tw,rh*1.05,5*DPR);c.fill();c.fillStyle='#fff';c.font=F(fs*.95);c.textAlign='center';c.fillText(t.mod[0].toUpperCase()+t.mod.slice(1),x+tw/2,y+rh*.56,tw*.94);c.textAlign='left';yy+=rh*1.08}
+  let yy=y;c.textAlign='left';/* a sister who ordered earlier comes first: say so before it goes wrong */for(const[s,bg,fg]of[...(wn?[['After the clan',INK,'#ffd84a']]:[]),...(t.mod?[[t.mod[0].toUpperCase()+t.mod.slice(1),'#f23d2c','#fff']]:[])]){c.fillStyle=bg;R0(x,yy,tw,rh*1.05,5*DPR);c.fill();c.fillStyle=fg;c.font=F(fs*.95);c.textAlign='center';c.fillText(s,x+tw/2,yy+rh*.56,tw*.94);c.textAlign='left';yy+=rh*1.08}
   const ok=right(t),done=t.lay.length;if(more){c.fillStyle='#8a85a8';c.font=F(fs*.9);c.textAlign='center';c.fillText(`+ ${more} more`,x+tw/2,yy+rh*.54,tw*.94);c.textAlign='left';yy+=rh}
   for(let k=hi-1;k>=lo;k--){const y1=yy+(hi-1-k)*rh,nx=ok&&k===done;
    if(nx){c.fillStyle='#ffc531';R0(x+DPR,y1,tw-2*DPR,rh,4*DPR);c.fill()}c.globalAlpha=ok&&k<done?.32:1;const iw=rh*1.7,im=ic[L[k]];c.drawImage(im,x+3*DPR,y1+rh*.5-iw*.224,iw,iw*.447);c.fillStyle=INK;c.font=F(fs);c.fillText(L[k]==='patty'&&t.od[k]?['','Rare patty','Medium patty','Well done'][t.od[k]]:NAME(L[k]),x+iw+6*DPR,y1+rh*.54,tw-iw-8*DPR);c.globalAlpha=1}
