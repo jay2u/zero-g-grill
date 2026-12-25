@@ -14,7 +14,7 @@ $('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();setLook('retr
 
 /* ---------- loop: fixed 60 Hz simulation, free-running drawing ---------- */
 let last=0,acc=0;const DT=1/60;
-function live(dt){const t=note||(paused?'Paused.':phase==='day'?D.msg:'');if($('say').textContent!==t)$('say').textContent=t;if(note&&(noteT-=dt)<=0)note='';head();nextUp();asking();shutUI();resUI();partyUI();vexUI();music();
+function live(dt){const t=note||(paused?'Paused.':phase==='day'?D.ask&&!D.party?''/* the request sits in the same corner */:D.msg:'');if($('say').textContent!==t)$('say').textContent=t;if(note&&(noteT-=dt)<=0)note='';head();nextUp();asking();shutUI();resUI();partyUI();vexUI();music();
  if(phase==='day'){if(D.run&&!paused&&!D.party)D.roll=(D.roll||0)+dt*BG.W*.8/travel();if(D.act>0)D.act-=dt;for(const p of D.grill)if(p&&p.hop>0)p.hop-=dt*2.6;const q=Math.round(D.brake*100)+'%',b=$('brake');if(b.dataset.q!==q){b.dataset.q=q;b.style.setProperty('--q',q)}b.classList.toggle('on',false)}}
 function render(dt){fit();look==='modern'&&three?three.draw(dt):drawRetro()}
 function tick(dt){if(phase==='day'&&!paused){acc+=dt;while(acc>=DT&&phase==='day'){step(DT);acc-=DT}}if(!paused)clock+=dt;live(dt)}

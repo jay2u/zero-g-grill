@@ -106,7 +106,7 @@ Built on 25 December 2026, round two of `IMPROVEMENT_PLAN.md`.
 - A second result waits until the first has been up for 1.8 seconds. If a third comes, it takes the waiting one's place.
 - The card never covers the buttons, the order screen or the tickets. When there is no room for the message too, on a short phone, the message steps aside; then the card shows one fault instead of two, then drops the face.
 - The hooded visitor gets no card. She was never there.
-- **The night report** has a row for each burger: how many ordered it, how many were perfect, and its price minus its ingredients. That is not profit: tips, extras and rent are left out. Requests, Mei's rite and her treat don't count; the Big Mess gets a row of its own on days it was ordered.
+- **The night report** has a row for each burger: how many ordered it, how many were perfect, and its price minus its ingredients. That is not profit: tips, extras and rent are left out. Requests, Mei's rite and her treat don't count; the Big Mess gets a row of its own on days it was ordered. One tip follows: when a burger went wrong mostly because of its fries, drink, shake or pie, or because the clan had to go first, it says so instead of blaming the layers.
 - Under it comes one line of advice at most, and none below four orders: a burger that goes wrong more often than not, then one that leaves 2 cr or less, then one nobody ordered, then praise for the one that earns best.
 
 ## The ore freighter

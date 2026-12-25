@@ -33,6 +33,8 @@ says('no fries, no pie',{fr:{s:['mayo'],n:0,got:[]},pi:{got:0}},['No fries','No 
 {open();const k=n=>G.result({n}),now=()=>G.D.cards.map(c=>c.n).join();k(1);k(2);want('the second waits its turn',now()==='1,2');k(3);want('the newest waits, not a whole queue',now()==='1,3');for(let i=0;i<60*G.CARDMIN+2;i++)G.step(1/60);want('and gets its turn',now()==='3')}
 /* the night report */
 {open();G.D.items[0].o=5;G.D.items[0].k=2;G.D.items[1].o=3;G.D.items[1].k=3;want('busiest first',G.sold()[0]===G.D.items[0]);want('advice names the one going wrong',G.advice().includes(G.D.items[0].n),G.advice());G.S.menu[0].n='Changed';G.S.menu[0].l.push('onion');want('changing the menu leaves last night alone',G.D.items[0].n!=='Changed'&&G.D.items[0].l.length!==G.S.menu[0].l.length)}
+{open();const run=(o,n)=>{for(let i=0;i<n;i++){G.D.items[0].o++;G.serve(tray(o))}};run({pi:{got:0}},4);want('a missing pie is not the burger’s fault',/was fine.*pie/.test(G.advice()),G.advice());run({lay:['onion','onion','onion','top'],pi:{got:0}},5);want('but wrong layers are',/One layer less/.test(G.advice()),G.advice())}
+{open();for(let i=0;i<4;i++){G.D.items[0].o++;G.serve(tray({snub:1,snubBy:'Zib'},'Babe'))}want('out of turn is named as such',/out of turn/.test(G.advice()),G.advice())}
 {open();want('an empty night has no advice',G.advice()==='');G.D.items[0].o=2;want('two orders are no evidence',G.advice()==='')}
 {open();const t=tray({});G.D.items[0].o++;G.serve(t);G.serve(tray({cu:{n:'Own idea',l:['cheese'],p:9}}));want('perfect counted once, special requests left out',G.D.items.reduce((a,i)=>a+i.k,0)===1&&G.D.perfect===2)}
 {const m=G.S.menu[1];want('left over is price minus ingredients',G.D.items[1].m===m.p-G.made(m))}

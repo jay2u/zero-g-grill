@@ -541,7 +541,9 @@ function serve(t){
  if(!p.hood){if(WHO[p.kind].strict&&acc<1)D.run1=0;if(acc<1&&D.run1>2&&acc<.7)say(`There goes a streak of ${D.run1}.`,3);if(acc<.7)D.run1=0}
  if(clanP(p)){if(acc===1)redeem(p);else if(p.vex&&!t.snub)punish('Lady Mei Vex: “Disappointing. No payment.”','Lady Mei Vex: “You failed the clan. Bow.”',p)}
  /* after the customer's own words, so that hers are what you read */obey(t);
- if(!p.hood){const k=sig(p.kind,b.l);D.sp[k]=(D.sp[k]||0)+1;D.sold++}if(f)D.fsold=(D.fsold||0)+1;if(dk)D.dsold=(D.dsold||0)+1;if(pe)D.psold=(D.psold||0)+1;if(sk)D.shsold=(D.shsold||0)+1;if(pay&&S.perk.hush&&(dk||sk))pay++;if(pay&&t.big&&S.perk.gorbo)pay+=10;if(brisk)pay=Math.round(pay*BRISK);if(brisk&&pay&&acc===1)plus.push(`Brisk ×${BRISK}`);if(acc===1&&!p.hood){const i=t.big?D.bigI:!t.cu&&D.items[t.b];if(i)i.k++;if(p.ev)D.ev.k++}if(bare('plates')&&!t.hood){S.cash--;D.spent++;D.disp=(D.disp||0)+1}
+ if(!p.hood){const k=sig(p.kind,b.l);D.sp[k]=(D.sp[k]||0)+1;D.sold++}if(f)D.fsold=(D.fsold||0)+1;if(dk)D.dsold=(D.dsold||0)+1;if(pe)D.psold=(D.psold||0)+1;if(sk)D.shsold=(D.shsold||0)+1;if(pay&&S.perk.hush&&(dk||sk))pay++;if(pay&&t.big&&S.perk.gorbo)pay+=10;if(brisk)pay=Math.round(pay*BRISK);if(brisk&&pay&&acc===1)plus.push(`Brisk ×${BRISK}`);if(acc===1&&!p.hood){const i=t.big?D.bigI:!t.cu&&D.items[t.b];if(i)i.k++;if(p.ev)D.ev.k++}
+ /* the burger itself was right: remember what wasn't, for the night report */
+ if(acc<1&&!p.hood&&faults.length&&faults.every(f=>ASIDE[f.k])){const i=t.big?D.bigI:!t.cu&&D.items[t.b],k=ASIDE[faults[0].k];if(i){i.x=i.x||{};i.x[k]=(i.x[k]||0)+1}}if(bare('plates')&&!t.hood){S.cash--;D.spent++;D.disp=(D.disp||0)+1}
  /* the money changes hands when the bag does */
  const card=p.hood?null:{kind:p.kind,vex:!!p.vex,who:who(p),acc,pay,tip,mood,faults,plus,said:D.msg};if(card&&acc<1)result(card);
  const settle=()=>{react(p,mood);if(card&&acc===1)result(card);S.cash+=tip+pay;D.tips+=tip;D.rev+=pay;snd(acc===1?'coin':acc<.7?'bad':'ok')},fries=!!f&&f.n>0,drink=dk&&dk.cup||null,shake=sk&&sk.got&&sk.got.f[0]||null,pie=!!pe&&!!pe.got;
@@ -619,8 +621,10 @@ function sendHome(){
  const c=D.q[0];say(c?`${who(c)}: “${c.vex||c.hood?'I':'We'} do not leave.”`:a.length>1?'“Closed? Fine. Tomorrow, then.”':`${who(a[0])}: “Closed? Fine. Tomorrow, then.”`,4);snd('ok');return a.length}
 /* last night's burgers, busiest first, and at most one thing to say about them */
 const sold=()=>[...D.items,...(D.bigI?[D.bigI]:[])].filter(i=>i.l.length).sort((a,b)=>b.o-a.o||b.k-a.k);
+const ASIDE={snub:'turn',fries:'fries',sauce:'fries',dips:'fries',drink:'drink',ice:'drink',shake:'shake',flav:'shake',thick:'shake',pie:'pie'},beside=i=>Object.values(i.x||{}).reduce((a,n)=>a+n,0);
 function advice(){const l=sold(),n=l.reduce((a,i)=>a+i.o,0),q=i=>`“${i.n}”`;if(n<4)return'';
  const bad=l.filter(i=>i.o>2&&i.k/i.o<.5)[0],poor=l.find(i=>i.o>2&&i.m<=2&&i.n!=='The Big Mess'),none=l.find(i=>!i.o);
+ if(bad&&beside(bad)*2>=bad.o-bad.k){const w=Object.keys(bad.x).sort((a,b)=>bad.x[b]-bad.x[a])[0];return w==='turn'?`${q(bad)} was fine, but out of turn. Serve the clan first.`:`${q(bad)} was fine, but the ${w} that went with it ${w==='fries'?'were':'was'}n’t. ${w==='pie'?'Bake one before anybody asks.':`Start with the ${w} next time.`}`}
  if(bad)return`${q(bad)} went wrong more often than not. One layer less makes it easier.`;
  if(poor)return`${q(poor)} sells, but leaves only ${Math.max(0,poor.m)} cr each. Try a credit more.`;
  if(none&&n>7)return`Nobody ordered ${q(none)} today. If that happens again, change an ingredient or let something new have its place.`;

@@ -13,9 +13,9 @@ await Promise.all([['retro',390,844],['modern',1280,800]].map(async([look,w,h])=
  {const q=await ev(()=>{T.fit();const[x,y]=T.roomAt(-86,0,14),r=document.getElementById('cv').getBoundingClientRect();return{x:r.left+x/devicePixelRatio,y:r.top+y/devicePixelRatio}});await run(1);await shot('0idle');await p.mouse.move(q.x,q.y);want('the pointer says there is something here',await ev(()=>document.getElementById('cv').style.cursor),'pointer');await run(1.1);await shot('0hint');await p.mouse.move(5,h-5)}
  await ev(()=>{T.D.ppl.length=0;T.D.q.length=0});
  for(let i=0;i<3;i++)await knock();want('an empty room does not start a party',await ev(()=>!!T.D.party),false);
- for(let i=0;i<120&&await ev(()=>T.D.ppl.length<3||!T.D.ppl.some(p=>p.st==="in"&&p.x>-50));i++)await run(1);
+ for(let i=0;i<120&&await ev(()=>T.D.ppl.length<3||!T.D.ppl.some(p=>p.st==="in"&&p.x>-50&&p.kind!=='Babe'));i++)await run(1);
  /* let one of them walk out angry, so there is somebody to turn round */
- await ev(()=>{/* not somebody still by the door, who would be gone before we look */const q=T.D.ppl.find(p=>p.st==='in'&&p.x>-50);if(q)q.pat=.01});await run(.3);
+ await ev(()=>{/* not somebody still by the door, who would be gone before we look, nor a sister: her scene takes the knocks */const q=T.D.ppl.find(p=>p.st==='in'&&p.x>-50&&p.kind!=='Babe');if(q)q.pat=.01});await run(.3);
  await knock();await knock();want('two knocks are not enough',await ev(()=>!!T.D.party),false);await knock();want('three knocks boot the cabinet',await ev(()=>T.D.party?.st),'boot');
  console.log("    in the room:",await ev(()=>T.D.ppl.map(p=>p.st).join()));const t0=await ev(()=>T.D.t);await run(2.7);await shot('1boot');await run(1);want('then the menu',await ev(()=>T.D.party.st),'menu');await shot('2menu');want('the shift stands still',await ev(()=>T.D.t),t0);
  await p.keyboard.press('0');await run(.1);want('not now closes it',await ev(()=>!T.D.party&&!T.D.partied),true);
