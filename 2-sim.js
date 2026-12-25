@@ -114,6 +114,7 @@ const GEAR={
  brake:{n:'Belt brake',c:45,t:'Hold it to stop the belt for up to 6 seconds. It recharges.'},
  fridge:{n:'Working fridge',c:50,warm:1,t:'Leftover stock survives the night. Now 40% doesn’t.'},
  screen:{n:'Order screen',c:35,s:1,t:'Shows the next burger, layer by layer, and the extras of the next two, while they’re still queueing.'},
+ prep:{n:'Prep board',c:45,t:'One spot off the belt to start the next burger. When a guest orders just that, tap the board and it slides onto their bun.'},
  neon:{n:'Fix the last neon letter',c:65,t:'A quarter more customers find you.'},
  belt:{n:'Second belt',c:110,t:'Two more trays at once. More money, more sweat.'}
 };
@@ -168,7 +169,22 @@ const fill=s=>{const f=fresh(false,false,false,false,0,false,false),o={...f,...s
  if(!s.port){o.port=null;o.seen=null;o.rot=o.begun?0:1}
  if(!s.has){o.has=Object.fromEntries(['grill','fries','drinks','plates','oven'].map(k=>[k,!!o[k]]));}/* the milkshake mixer arrives on the shelf of a game already under way */
  if(s.shake===undefined){o.shake=!o.begun;o.has={...o.has,shake:true}}delete o.free;if(o.begun)trim(o);return o};
-const KEY='zero-g-grill-1',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===1?fill(s):null}catch{return null}};
+/* three games side by side, each with a save of its own: your own game, the challenge of the day and the career. Your own keeps the key it always had */
+const KEY='zero-g-grill-1',SLOTK={own:'',daily:'-daily',career:'-career'};let slot='own';
+const save=()=>{try{localStorage.setItem(KEY+SLOTK[slot],JSON.stringify(S));localStorage.setItem(KEY+'-slot',slot)}catch{}},load=(k=slot)=>{try{const s=JSON.parse(localStorage.getItem(KEY+SLOTK[k]));return s&&s.v===1?fill(s):null}catch{return null}},
+ kept=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(KEY+k));localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}return null};
+/* a season runs from S.from to S.end, day 1 to 10 unless the game says otherwise. dayNo is the day as the player counts it */
+const lastDay=()=>S.end||DAYS,dayNo=d=>d-(S.from||1)+1,seasonOver=()=>S.day>lastDay()&&!S.endless;
+/* ---------- the challenge of the day ----------
+   One date, one seed: the same venue, guests, menu, gear and money for everyone. Three days, starting where a normal game gets busy, as often as you like */
+const D3=[4,6],DCASH=250,DGEAR=['lamps','brake','screen','neon','fryer','soda','burner'],
+ DW1=['Reheated','Lost','Crimson','Unlicensed','Floating','Second-hand','Polite','Midnight','Overdue','Suspicious','Quiet','Magnetic'],DW2=['Comet','Onion','Airlock','Pickle','Orbit','Invoice','Asteroid','Bun','Satellite','Gravy','Eclipse','Napkin'];
+const today=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,seedOf=k=>{let h=2166136261;for(const c of k)h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0)%1e6};
+function dailyOf(k=today()){const seed=seedOf(k),r=rngOf(seed*41),st=Math.floor(r()*3),l=DGEAR;const name=pick(r,DW1)+' '+pick(r,DW2),a=pick(r,l),b=pick(r,l.filter(i=>i!==a));return{k,seed,st,name,gear:[a,b]}}
+function dailyGame(k=today()){const q=dailyOf(k),s=trim({...fresh(true,true,true,true,q.st),seed:q.seed,day:D3[0],from:D3[0],end:D3[1],cash:DCASH,rep:60,begun:1,daily:k});for(const g of q.gear)s.gear[g]=1;return s}
+/* what the till holds after the last day is the score. The best one per date is kept, for the last thirty dates */
+const dailyBest=k=>(kept('-dailybest')||{})[k]||{c:0,n:0};
+function dailyDone(){const a=kept('-dailybest')||{},b=a[S.daily]||{c:0,n:0},c=Math.round(S.cash);S.won=c>b.c;a[S.daily]={c:Math.max(b.c,c),n:b.n+1};kept('-dailybest',Object.fromEntries(Object.entries(a).sort().slice(-30)))}
 const best=n=>{try{const K=KEY+'-best'+(S.st||'')+(S.easy?'e':''),b=+localStorage.getItem(K)||0;if(n>b)localStorage.setItem(K,n);return Math.max(b,n)}catch{return n}};
 const open4=d=>IDS.filter(i=>ING[i].d<=d&&local(ING[i])),price=i=>SAUCE[i]?4:i==='bun'||i==='mid'||i==='potato'||i==='cup'||i==='icecream'?1:i==='pie'?3:S.perk.twins&&(i==='house'||i==='mustard')?0:ING[i].c-(i==='patty'&&S.perk.rosa?1:0);
 const cost=()=>Object.keys(basket).reduce((a,k)=>a+basket[k]*price(k),0),have=k=>S.stock[k]/pack(k)+(basket[k]||0);
@@ -223,15 +239,15 @@ function need(){const q={bun:0};if(S.fries)q.potato=0;if(S.drinks||S.shake)q.cup
 
 function openDay(){
  const spent=cost();S.cash-=spent;for(const k in basket)S.stock[k]+=basket[k]*pack(k);basket={};
- D={bags:[],w:crowdOf(S.day),r:rngOf(S.seed*7+S.day),t:0,ppl:[],q:[],trays:[],next:.4,hand:null,brake:1,braking:false,grill:S.grill?[null,null,null,null]:[],hold:S.grill?[null,null]:[],fry:S.fries?[0,0]:[],tub:0,tap:S.drinks?[0,0,0,0]:[],oven:S.oven?[null,null]:[],mix:S.shake?{s:[],t:0,on:0,k:0}:null,plates:S.plates?{clean:S.gear.dishes?8:5,dirty:0,wash:null,back:[]}:null,rep:[],pop:null,run1:0,top1:0,news:[],sp:{},reg:regOf(S.day),ev:(e=>e&&{...e,skip:e.n,sent:0,k:0,out:0})(eventOf()),vexAt:vexDue()?VEXAT:0,vex:null,regT:20+Math.random()*40,sold:0,perfect:0,rev:0,tips:0,spent,why:{},items:S.menu.map(b=>({n:b.n,l:[...b.l],m:worthOf(b),o:0,k:0})),cards:[],msg:S.day===1?(S.grill?'Tap the patty bin to start grilling. The belt waits for you on the first burger.':'Match the ticket from the bottom up. The belt waits for you on the first one.'):'Open for business. Try to look hygienic.',msgT:7,rep0:S.rep,id:0};
+ D={bags:[],w:crowdOf(S.day),r:rngOf(S.seed*7+S.day),t:0,ppl:[],q:[],trays:[],next:.4,hand:null,brake:1,braking:false,grill:S.grill?[null,null,null,null]:[],hold:S.grill?[null,null]:[],fry:S.fries?[0,0]:[],tub:0,tap:S.drinks?[0,0,0,0]:[],oven:S.oven?[null,null]:[],mix:S.shake?{s:[],t:0,on:0,k:0}:null,prep:S.gear.prep?{lay:[],dn:[],an:0}:null,plates:S.plates?{clean:S.gear.dishes?8:5,dirty:0,wash:null,back:[]}:null,rep:[],pop:null,run1:0,top1:0,news:[],sp:{},reg:regOf(S.day),ev:(e=>e&&{...e,skip:e.n,sent:0,k:0,out:0})(eventOf()),vexAt:vexDue()?VEXAT:0,vex:null,regT:20+rngOf(S.seed*19+S.day)()*40,sold:0,perfect:0,rev:0,tips:0,spent,why:{},items:S.menu.map(b=>({n:b.n,l:[...b.l],m:worthOf(b),o:0,k:0})),cards:[],msg:S.day===1?(S.grill?'Tap the patty bin to start grilling. The belt waits for you on the first burger.':'Match the ticket from the bottom up. The belt waits for you on the first one.'):'Open for business. Try to look hygienic.',msgT:7,rep0:S.rep,id:0};
  phase='day';paused=false;ui();
 }
 /* ---------- customers ---------- */
 const DOOR=[-84,22],QX=i=>[-16-i*18,9],PX=i=>[8+i*19,9];
 const blame=k=>D.why[k]=(D.why[k]||0)+1,say=(t,s=4)=>{D.msg=t;D.msgT=s},react=(p,m)=>{p.mood=m;p.mt=2.4};
-const pattiesOut=()=>[...D.grill,...D.hold].filter(q=>q&&done(q)<4).length;
+const onBoard=i=>D.prep?D.prep.lay.filter(j=>j===i).length:0,pattiesOut=()=>[...D.grill,...D.hold].filter(q=>q&&done(q)<4).length;
 /* why somebody walked out, and what they say about it. Checked in order: what would have changed their mind */
-const short=b=>{const q={bun:1};for(const i of b.l){const j=i==='mid'?'bun':i;q[j]=(q[j]||0)+1}for(const t of D.trays)if(!t.fly){for(const i of t.ord)if(i!=='top'&&q[i]!==undefined)q[i]+=1;for(const i of t.lay)if(q[i]!==undefined&&t.ord.includes(i))q[i]-=1}return Object.keys(q).find(i=>S.stock[i]+(i==='patty'?pattiesOut():0)+(making(i)?REPN:0)<q[i])};
+const short=b=>{const q={bun:1};for(const i of b.l){const j=i==='mid'?'bun':i;q[j]=(q[j]||0)+1}for(const t of D.trays)if(!t.fly){for(const i of t.ord)if(i!=='top'&&q[i]!==undefined)q[i]+=1;for(const i of t.lay)if(q[i]!==undefined&&t.ord.includes(i))q[i]-=1}return Object.keys(q).find(i=>S.stock[i]+onBoard(i)+(i==='patty'?pattiesOut():0)+(making(i)?REPN:0)<q[i])};
 /* off-menu requests: someone who finds nothing they like may ask for their own burger, built from what they like and what's in stock */
 function wishOf(p){const w=WHO[p.kind].w,a=open4(S.day).filter(i=>w[i]>0&&S.stock[i]>0).sort((x,y)=>w[y]-w[x]),n=clamp(WHO[p.kind].i,2,4);if(a.length<2||S.stock.bun<1)return null;
  const l=a.slice(0,n);while(l.length<n&&S.stock[a[0]]>1)l.push(a[0]);l.sort((x,y)=>(y==='patty')-(x==='patty'));const c=1+l.reduce((s,i)=>s+price(i),0),b={n:`${p.kind}’s special`,l,p:0};b.p=Math.round(worth(p.kind,b,p.k,1)*.92);return b.p>=c+2?b:null}
@@ -241,23 +257,25 @@ function whyNot(p){const m=S.menu.filter(b=>b.l.length),ok=(b,k=p.k,f)=>worth(p.
  b=m.find(b=>inStock(b)&&ok(b,p.k,1));if(b)return['Bored of the menu',`${who(p)}: “The ${b.n} again? Had it yesterday.”`];
  b=m.filter(b=>inStock(b)&&appeal(p.kind,b.l)>=.4).sort((a,c)=>worth(p.kind,c,p.k)-c.p-(worth(p.kind,a,p.k)-a.p))[0];if(b)return['Too expensive',`${who(p)}: “${b.p} cr for the ${b.n}? I’ll pass.”`];
  return['Nothing they like',`${who(p)}: “Nothing here for a ${p.kind}.”`]}
-const inStock=b=>{const q={bun:1};for(const i of b.l){const j=i==='mid'?'bun':i;q[j]=(q[j]||0)+1}for(const t of D.trays)if(!t.fly){for(const i of t.ord)if(i!=='top'&&q[i]!==undefined)q[i]+=1;for(const i of t.lay)if(q[i]!==undefined&&t.ord.includes(i))q[i]-=1}return Object.keys(q).every(i=>S.stock[i]+(i==='patty'?pattiesOut():0)+(making(i)?REPN:0)>=q[i])};
+const inStock=b=>{const q={bun:1};for(const i of b.l){const j=i==='mid'?'bun':i;q[j]=(q[j]||0)+1}for(const t of D.trays)if(!t.fly){for(const i of t.ord)if(i!=='top'&&q[i]!==undefined)q[i]+=1;for(const i of t.lay)if(q[i]!==undefined&&t.ord.includes(i))q[i]-=1}return Object.keys(q).every(i=>S.stock[i]+onBoard(i)+(i==='patty'?pattiesOut():0)+(making(i)?REPN:0)>=q[i])};
 /* nobody always takes the best deal: any burger worth its price has a chance, the better the deal the bigger */
 const LOOSE=3,pull=v=>v>=0?(v+LOOSE)**2:0;
-function choose(p){let m=-1,w=-1;if(p.reg){S.menu.forEach((b,k)=>{if(b.l.length&&p.reg.ok(b.l,b.p)&&inStock(b)){const v=worth(p.kind,b,1);if(v>m){m=v;w=k}}});return w}const l=S.menu.map(b=>b.l.length&&inStock(b)?pull(worth(p.kind,b,p.k)-b.p):0);let n=D.r()*l.reduce((a,v)=>a+v,0);return l.findIndex(v=>v&&(n-=v)<0)}
+function choose(p){let m=-1,w=-1;if(p.reg){S.menu.forEach((b,k)=>{if(b.l.length&&p.reg.ok(b.l,b.p)&&inStock(b)){const v=worth(p.kind,b,1);if(v>m){m=v;w=k}}});return w}const l=S.menu.map(b=>b.l.length&&inStock(b)?pull(worth(p.kind,b,p.k)-b.p):0);let n=(p.r||D.r)()*l.reduce((a,v)=>a+v,0);return l.findIndex(v=>v&&(n-=v)<0)}
 /* what goes next to the burger, decided in the queue so the order screen can tell. Two extras at most, for everyone's sake */
-function extras(p){const w={};if(S.day<2&&p.id<2)return w;
- if(D.r()<friesOdds(p.kind)){const q=D.r(),a=[...SAUCES].sort(()=>D.r()-.5);w.fr={s:a.slice(0,S.day<2?1:q<.22?0:q<.75?1:2),n:0,got:[]}}
- if(D.r()<drinkOdds(p.kind)){const q=D.r(),t=THIRST[p.kind],l=t[1].split(' ');w.dr={k:l[q<.45?0:q<.75?1:q<.9?2:3],ice:D.r()<t[2],cup:null,gi:0}}
- if(S.shake&&D.r()<shakeOdds(p.kind)){const f=()=>D.r()<.55?SHAKE[p.kind][1]:FLAVS[Math.floor(D.r()*4)];w.sh={f:[f(),f()],th:+(D.r()<.5),got:null};if(w.dr){if(D.r()<.5)delete w.dr;else delete w.sh}}
- if(D.r()<pieOdds(p.kind))w.pi={got:0};if(w.fr&&(w.dr||w.sh)&&w.pi)delete w[['fr',w.dr?'dr':'sh','pi'][Math.floor(D.r()*3)]];return w}
-function spawn(reg,ret){
- const r=D.r,w=D.w.w;let n=r()*Object.values(w).reduce((a,b)=>a+b),kind=port()[0];for(const k in w)if((n-=w[k])<0){kind=k;break}if(reg)kind=reg.k;if(ret)kind=ret.kind;
- const p={id:++D.id,kind,reg,v:reg?reg.v:r(),x:DOOR[0]-8,y:DOOR[1],f:r()*4,st:'in',k:ret?ret.k:.86+r()*.28,dir:[1,0],mt:0,back:ret?1:0,ev:ret&&ret.ev};p.pat=p.max=WHO[kind].pat*(.9+r()*.25)*(S.gear.lamps?1.4:1)*(S.perk.blup?1.25:1)*(S.grill?1.15:1)*(S.fries?1.15:1)*(S.drinks?1.1:1)*(S.shake?1.08:1)*(S.oven?1.05:1)*(S.st===1?.85:1)*(reg?1.6:1)*(S.easy?1.25:1)*1.4;
+function extras(p){const w={},r=p.r||D.r;if(S.day<2&&p.id<2)return w;
+ if(r()<friesOdds(p.kind)){const q=r(),a=[...SAUCES].sort(()=>r()-.5);w.fr={s:a.slice(0,S.day<2?1:q<.22?0:q<.75?1:2),n:0,got:[]}}
+ if(r()<drinkOdds(p.kind)){const q=r(),t=THIRST[p.kind],l=t[1].split(' ');w.dr={k:l[q<.45?0:q<.75?1:q<.9?2:3],ice:r()<t[2],cup:null,gi:0}}
+ if(S.shake&&r()<shakeOdds(p.kind)){const f=()=>r()<.55?SHAKE[p.kind][1]:FLAVS[Math.floor(r()*4)];w.sh={f:[f(),f()],th:+(r()<.5),got:null};if(w.dr){if(r()<.5)delete w.dr;else delete w.sh}}
+ if(r()<pieOdds(p.kind))w.pi={got:0};if(w.fr&&(w.dr||w.sh)&&w.pi)delete w[['fr',w.dr?'dr':'sh','pi'][Math.floor(r()*3)]];return w}
+/* every guest brings their own dice, so who walks in and what they fancy doesn't depend on what the cook did before */
+const diceOf=n=>rngOf(S.seed*31+S.day*1013+n*7919);
+function spawn(reg,ret,r=diceOf(1000+D.id)){
+ const w=D.w.w;let n=r()*Object.values(w).reduce((a,b)=>a+b),kind=port()[0];for(const k in w)if((n-=w[k])<0){kind=k;break}if(reg)kind=reg.k;if(ret)kind=ret.kind;
+ const p={id:++D.id,kind,reg,v:reg?reg.v:r(),x:DOOR[0]-8,y:DOOR[1],f:r()*4,st:'in',k:ret?ret.k:.86+r()*.28,dir:[1,0],mt:0,back:ret?1:0,ev:ret&&ret.ev,r};p.pat=p.max=WHO[kind].pat*(.9+r()*.25)*(S.gear.lamps?1.4:1)*(S.perk.blup?1.25:1)*(S.grill?1.15:1)*(S.fries?1.15:1)*(S.drinks?1.1:1)*(S.shake?1.08:1)*(S.oven?1.05:1)*(S.st===1?.85:1)*(reg?1.6:1)*(S.easy?1.25:1)*1.4;
  if(kind==='Babe'&&S.day===1&&D.id===1)kind=port()[0];
  if(kind==='Babe'){const out=D.ppl.filter(o=>o.st!=='out').map(sisOf),free=[0,1,2].filter(i=>!out.includes(i)),n=free.length?pick(r,free):Math.floor(r()*3);p.v=(n+.5)/3;if(n===1&&S.day>=4)p.pat=p.max*=.7}/* her hurry waits out the gentle start */
  p.want=choose(p);
- if(!reg&&!ret&&p.id>2&&bigOn()&&D.r()<bigOdds()&&inStock(bigB())){p.cust=bigB();p.want=-2;p.pat=p.max*=1.5}
+ if(!reg&&!ret&&p.id>2&&bigOn()&&r()<bigOdds()&&inStock(bigB())){p.cust=bigB();p.want=-2;p.pat=p.max*=1.5}
  /* nobody should start their first day looking at an empty belt */
  if(S.day===1&&p.id===1)for(let i=0;p.want<0&&i<40;i++){p.kind=pick(r,port());p.k=.9+r()*.24;p.want=choose(p)}
  if(p.want<0&&!p.cust)p.st='look';else if(D.q.length>=4&&!reg){p.st='look';p.full=1}else{p.wish=extras(p);D.q.push(p)}
@@ -276,7 +294,7 @@ function orderHood(p){
 const freeSlot=p=>{let s=0;while(D.ppl.some(o=>(o.st==='wait'||o.st==='bag')&&o!==p&&o.slot===s))s++;return s};
 /* what exactly they will order, made up once and out of their own dice, so the order screen and the ticket always agree.
    A second helping the bins can't spare any more is dropped; nothing else changes on the way to the belt */
-const spare=i=>i==='mid'?S.stock.bun:S.stock[i]+(i==='patty'?pattiesOut():0);
+const spare=i=>i==='mid'?S.stock.bun:S.stock[i]+onBoard(i)+(i==='patty'?pattiesOut():0);
 function compose(p){
  const b=p.cust||S.menu[p.want],ord=[...b.l],r=rngOf(S.seed*13+S.day*997+p.id*7919);let mod='',add=0,x=null;const dn=p.vex?+(S.grill&&!!b.rare):S.grill&&S.day>2?WHO[p.kind].dn:0;
  /* Ren always wants one layer twice, and pays for it */
@@ -382,6 +400,18 @@ function put1(t,i,c){
  if(ok&&hot&&t.od[k]&&t.od[k]!==c)say(`${who(t.c)} asked for ${DN[t.od[k]].toLowerCase()}, this one is ${DN[c].toLowerCase()}. Close, but no tip.`,3);
  if(!ok&&S.day<=2)say('That isn’t the next one on the ticket. Tap the burger to peel it off.');
  if(i==='top'&&ready(t)){t.fly=.001;t.first=false}return true}
+/* ---------- the prep board ----------
+   One burger started off the belt, without its buns. It goes onto a tray only if it is exactly how that ticket begins, patty and all,
+   and only onto an empty bun. What is on it is used up, whatever happens next */
+const PREPMAX=6,prepOn=t=>{const b=D.prep;return!!b&&b.lay.length>0&&!t.fly&&!t.hood&&!t.lay.length&&t.ord.length>b.lay.length&&b.lay.every((i,k)=>i===t.ord[k]&&(!t.od[k]||t.od[k]===b.dn[k]))},prepFits=()=>D.prep&&live1().find(prepOn)||null;
+function prepPut(i,c){const b=D.prep;if(!b)return false;
+ if(i==='top'||i==='mid'){say('Buns go on at the belt.',2);return false}if(!ING[i]){say('Only burger layers on the prep board.',2);return false}
+ const hot=S.grill&&i==='patty';if(hot&&!(c>0)){say('That’s still raw. Grill it first, both sides.',3);return false}if(hot&&c===4){say('Burnt. Even the robots say no.',3);return false}
+ if(b.lay.length>=PREPMAX){say('The prep board is full.',2);return false}if(!hot){if(S.stock[i]<1)return false;S.stock[i]--}
+ b.lay.push(i);b.dn.push(hot?c:0);b.an=0;snd('plop');return true}
+function prepPeel(){const b=D.prep;if(!b||!b.lay.length)return;b.lay.pop();b.dn.pop();snd('peel')}
+function prepSend(t=prepFits()){const b=D.prep;if(!b||!t)return false;if(!prepOn(t)){say(t.lay.length?'That bun has a burger on it already.':'Not what this ticket starts with.',3);return false}
+ for(let k=0;k<b.lay.length;k++){t.lay.push(b.lay[k]);t.dn.push(b.dn[k]);t.an.push(0)}b.lay=[];b.dn=[];D.preps=(D.preps||0)+1;snd('ok');return true}
 function peel(t){if(!t||t.fly||!t.lay.length)return;const i=t.lay.pop(),c=t.dn.pop();t.an.pop();t.off={i:c?'patty'+c:i,t:0};snd('peel')}
 function dist(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const q=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]!==b[j-1]));p=q}}return d[b.length]}
 const LOVE=['“Five stars. All visible from here.”','“I have eaten worse in better places.”','“My compliments to the belt.”','“I’ll tell the whole hive.”','“Structurally sound. Delicious.”'],BAD=['“I ordered food.”','“Is this a puzzle?”','“My lawyer also eats here.”'];
@@ -514,11 +544,11 @@ function step(dt){
  /* easy going: the whole diner holds still for the bow, so one mistake never causes the next */
  if(S.easy&&D.bow>0){D.run=false;if(D.msgT>0)D.msgT-=dt;else D.msg='';cardStep(dt);D.bow-=dt;if(D.bow<=0)D.pun=null;return}
  D.t+=dt;cardStep(dt);if(D.msgT>0)D.msgT-=dt;else D.msg='';if(D.bow>0)D.bow-=dt;if(D.bow<=0)D.pun=null;
- D.next-=dt;if(D.buzz>0){D.buzz-=dt;D.next-=dt*.7}if(D.next<=0&&D.t<DUR){if(D.ev&&D.ev.skip&&D.t>D.ev.at-HAIL)D.ev.skip--;else spawn();D.next=gap()/(S.day===1?.8:rush(D.t/DUR))*(.7+D.r()*.6)}
+ D.next-=dt;if(D.buzz>0){D.buzz-=dt;D.next-=dt*.7}if(D.next<=0&&D.t<DUR){const g=diceOf(D.wn=(D.wn||0)+1);if(D.ev&&D.ev.skip&&D.t>D.ev.at-HAIL)D.ev.skip--;else spawn(null,null,g);D.next=gap()/(S.day===1?.8:rush(D.t/DUR))*(.7+g()*.6)}
  /* the first day keeps pace with the cook: nobody queueing and the last burger all but made brings the next guest in, so the walk to the counter costs no time. Whoever is behind never notices */
  if(S.day===1&&D.t<DUR&&D.next>SOON&&idleHall()&&S.menu.some(b=>b.l.length&&inStock(b)))D.next=SOON;
  /* and says once what to do about an empty bin, before it costs a guest */
- if(S.day===1&&!D.tipped&&D.t<DUR&&!(D.msgT>1.2)){const i=S.menu.flatMap(b=>b.l).find(i=>!S.stock[i]&&!making(i)&&!(i==='patty'&&pattiesOut())&&S.cash>=price(i)*REPN*REPX());if(i){D.tipped=1;say(`Out of ${nameOf(i)}. Tap the empty bin and the replicator makes ${REPN} more.`,6)}}
+ if(S.day===1&&!D.tipped&&D.t<DUR&&!(D.msgT>1.2)){const i=S.menu.flatMap(b=>b.l).find(i=>!S.stock[i]&&!making(i)&&!onBoard(i)&&!(i==='patty'&&pattiesOut())&&S.cash>=price(i)*REPN*REPX());if(i){D.tipped=1;say(`Out of ${nameOf(i)}. Tap the empty bin and the replicator makes ${REPN} more.`,6)}}
   if(!D.lr&&D.t>DUR*.1&&S.day>1){D.lr=1;if(!(D.msgT>1.2))say('Lunch rush. Here they come.',2.5)}
   if(D.lr===1&&D.t>DUR*.68&&S.day>1){D.lr=2;if(!(D.msgT>1.2))say('Dinner crowd at six. Brace.',2.5)}
  if(D.ev)freight();
@@ -573,9 +603,10 @@ function advice(){const l=sold(),n=l.reduce((a,i)=>a+i.o,0),q=i=>`“${i.n}”`;
  const rich=l.filter(i=>i.o>2).sort((a,b)=>b.m-a.m)[0];return rich&&rich.k===rich.o?`${q(rich)}: ${rich.o} orders, all perfect, ${rich.m} cr left over on each. Keep that one.`:''}
 function endDay(){
  phase='night';S.last=D.sold;for(const j of D.rep)S.stock[j.i]+=repN(j.i);D.rent=Math.round(rent(S.day));for(const k in S.tired){S.tired[k]-=.07;if(S.tired[k]<=.01)delete S.tired[k]}for(const k in D.sp)S.tired[k]=Math.min(.32,(S.tired[k]||0)+.035*D.sp[k]);S.cash-=D.rent;D.rot=0;if(!S.gear.fridge&&S.st!==1)for(const k in S.stock){if(SAUCE[k])continue;const n=Math.floor(S.stock[k]*.4);D.rot+=n;S.stock[k]-=n}
- const net=D.rev+D.tips-D.spent-D.rent;S.hist.push(net);S.earned+=D.rev+D.tips;S.day++;if(turnDay(S.day)){D.turn=rotate();S.turn={d:S.day,...D.turn}}
+ const net=D.rev+D.tips-D.spent-D.rent;S.hist.push(net);S.earned+=D.rev+D.tips;S.tot={o:(S.tot?S.tot.o:0)+D.sold,k:(S.tot?S.tot.k:0)+D.perfect};S.day++;if(turnDay(S.day)){D.turn=rotate();S.turn={d:S.day,...D.turn}}
  if(S.endless&&(S.cash<0||S.rep<10))D.over=1;
  else if(!S.endless&&S.cash<90||S.cash<25){D.gift=(S.endless?25:90)-Math.floor(S.cash);S.cash+=D.gift}
+ if(S.daily&&S.day===S.end+1)dailyDone();
  save();ui();
 }
 /* ---------- Lady Mei Vex, who leads the clan ----------

@@ -3,8 +3,9 @@ const {chromium}=require('playwright');(async()=>{const modern=process.argv.incl
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:phone?{width:390,height:844}:{width:1280,height:800},deviceScaleFactor:phone?2:1});p.on('pageerror',e=>console.log('ERR',e.message));
 await p.route(/three\.min\.js/,r=>r.fulfill({path:'node_modules/three/build/three.min.js',contentType:'text/javascript'}));await p.route(/fonts\.g/,r=>r.fulfill({path:__dirname+'/../fonts.css',contentType:'text/css'}));await p.goto('file://'+__dirname+'/../index.html#test');await p.waitForTimeout(400);await p.evaluate(()=>{self.HOLD=1});
 if(modern){await p.evaluate(()=>T.setLook('modern'));await p.waitForFunction(()=>T.three,{timeout:120000});await p.waitForTimeout(300)}
-const setup=()=>p.evaluate(()=>{const S=T.S;Object.assign(S,{begun:1,day:4,cash:500,grill:false,fries:false,drinks:false,plates:false,oven:false,seed:9});S.menu=[{n:'Garden Variety',l:['lettuce','tomato','cheese','sauce'],p:11}];for(const k in S.stock)S.stock[k]=20;T.ui();T.openDay();
- const D=T.D;for(let i=0;i<60*90&&!D.ask;i++)T.tick(1/60);return D.ask?{who:D.ask.p.kind,l:D.ask.b.l,p:D.ask.b.p}:null});
+/* the first seed that brings somebody with a wish */
+const setup=async()=>{for(let s=1;s<40;s++){const a=await setup1(s);if(a)return a}return null},setup1=s=>p.evaluate(seed=>{const S=T.S;Object.assign(S,{begun:1,day:4,cash:500,grill:false,fries:false,drinks:false,plates:false,oven:false,seed});S.menu=[{n:'Garden Variety',l:['lettuce','tomato','cheese','sauce'],p:11}];for(const k in S.stock)S.stock[k]=20;T.ui();T.openDay();
+ const D=T.D;for(let i=0;i<60*90&&!D.ask;i++)T.tick(1/60);return D.ask?{who:D.ask.p.kind,l:D.ask.b.l,p:D.ask.b.p}:null},s);
 const a=await setup();console.log('asked',JSON.stringify(a));if(!a)process.exit(1);
 await p.evaluate(()=>{T.fit();T.render&&T.render(0)});await p.waitForTimeout(300);await p.screenshot({path:`ask-${tag}.png`});
 console.log('box says',await p.locator('#askt').textContent());

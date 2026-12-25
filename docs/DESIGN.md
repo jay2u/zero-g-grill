@@ -121,6 +121,26 @@ The first docking event, built on 25 December 2026 (3A in `IMPROVEMENT_PLAN.md`)
 - **Measured** (24 seasons a player): nobody is overwhelmed; late orders and lost guests stay the same as on other days. A flustered player earns about 20 cr less on a freighter day, average and quick players from nothing to about 15% less. The average player nearly always gets the captain's tip, the flustered one never did.
 - `eventOf()` rolls its own dice, so the other guests don't change with it. `test/freight.js` checks all this.
 
+## The prep board
+
+Kitchen gear for 45 cr, built on 25 December 2026 (2B in `IMPROVEMENT_PLAN.md`).
+
+- One spot off the belt to start the next burger: up to six layers, no buns, no Big Mess, nothing for the side dishes. Tap it and it slides onto the first empty bun whose ticket begins exactly like that, doneness included. When nobody wants it a tap peels a layer, and you can also drag it to a tray.
+- Layers come out of stock when you put them down, and peeling refunds nothing. The ticket's clock isn't touched. What is on the board still counts as in stock when guests choose.
+- It is a tile among the kitchen tiles, because on a small phone the tickets ride across the whole wall. The rows are counted without it, so it never costs a row: bins, wall and belt keep their size with every pick of three stations.
+- Keys: Shift and a number puts a layer on it, U taps it.
+- **Measured** (ten seasons a player, both with the order screen): idle time drops from 24% to 19% for quick players and from 26% to 22% for average ones. Quick earns about 11% more, average about 3%, flustered nothing. `PREP=1 node test/bot.js` repeats it, `test/prep.js` checks the rules and the layout.
+
+## The challenge of the day
+
+Built on 25 December 2026 (4D in `IMPROVEMENT_PLAN.md`).
+
+- One date, one seed. The date decides the name, venue, two pieces of gear, guests, fashion and events, so everybody plays the same three days. It starts on what is day 4 of a normal game, with 250 cr. What the till holds after the third day is the score. Try as often as you like: the best score and the number of tries are kept per date, on this device only, and the end screen has a line to copy and share.
+- Every guest now brings their own dice (`diceOf()`), in every game, so who walks in and what they fancy no longer depends on what the cook did before. When a regular drops by is seeded too.
+- **Three games side by side:** your own, the challenge and the career each have a save (`zero-g-grill-1`, `…-daily`, `…-career`), and `…-slot` says which was open. Going to another never touches the one you leave.
+- An unfinished try from yesterday can be finished; after that comes today's.
+- **Measured:** flustered ends around 290 cr, average 1,080, quick 2,540. `test/daily.js` checks it.
+
 ## Closing time
 
 Built on 25 December 2026, round one of `IMPROVEMENT_PLAN.md`.

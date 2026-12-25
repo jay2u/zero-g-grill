@@ -56,7 +56,6 @@ JW likes all of these. Claude recommended the loadout first, then the daily fore
 ### Bigger moves
 
 - **Campaign:** start at Rust Belt, win a season to unlock the next station, and carry some upgrades over.
-- **Daily challenge:** the same game for everyone each day, with your best result saved.
 
 ## Parked: cleaning up the code, with Vite
 
