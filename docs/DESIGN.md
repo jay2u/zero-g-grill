@@ -96,6 +96,18 @@ Five species are in port at a time, out of a bigger pool, so the screens stay fi
 - **Easy going** is a switch under Advanced on the new-game screen: changes on days 4 and 8 (then every 4), no double reputation hit, a queue that waits 25% longer, rent 20% lower, the replicator at 1.5 times the price, and a best score of its own.
 - Games saved before this keep their five species.
 
+## After each order, and after the day
+
+Built on 25 December 2026, round two of `IMPROVEMENT_PLAN.md`.
+
+- **The result card** sits over the diner for 3.6 seconds, the same in both looks. A perfect order shows pay, tip and what earned them (fast, streak, Big Mess, Brisk, Jade, Suki) when the bag is paid for. A flawed one shows what it paid and up to two faults, then “+2 more”, the moment it leaves the belt.
+- `audit()` lists the faults as plain facts and `FAULT` puts them into words. `serve()` still does the scoring and never looks at them: a season plays out to the same credit as before. `test/result.js` tries 4000 random orders to check that a fault is named exactly when points were lost.
+- A second result waits until the first has been up for 1.8 seconds. If a third comes, it takes the waiting one's place.
+- The card never covers the buttons, the order screen or the tickets. When there is no room for the message too, on a short phone, the message steps aside; then the card shows one fault instead of two, then drops the face.
+- The hooded visitor gets no card. She was never there.
+- **The night report** has a row for each burger: how many ordered it, how many were perfect, and its price minus its ingredients. That is not profit: tips, extras and rent are left out. Requests, Mei's rite and her treat don't count; the Big Mess gets a row of its own on days it was ordered.
+- Under it comes one line of advice at most, and none below four orders: a burger that goes wrong more often than not, then one that leaves 2 cr or less, then one nobody ordered, then praise for the one that earns best.
+
 ## Closing time
 
 Built on 25 December 2026, round one of `IMPROVEMENT_PLAN.md`.
